@@ -25,6 +25,7 @@ button{font:700 17px "Atkinson Hyperlegible",sans-serif;min-height:52px;border:0
 </main>
 <script src="/vendor/supabase.js"></script><script src="/js/td.js"></script>
 <script>
+try{const q=new URLSearchParams(location.search).get("email");if(q)document.getElementById("em").value=q}catch(e){}
 {
 const q=new URLSearchParams(location.search),next=q.get("next")||"/app",f=document.getElementById("f"),msg=document.getElementById("msg");
 if(q.get("email"))document.getElementById("em").value=q.get("email");
