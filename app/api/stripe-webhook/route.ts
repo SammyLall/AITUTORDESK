@@ -27,7 +27,9 @@ export async function POST(req: Request) {
       const s = event.data.object as Stripe.Checkout.Session;
       if (s.subscription) await syncSubscription(await stripe().subscriptions.retrieve(s.subscription as string), s.client_reference_id);
     } else if (event.type === "customer.subscription.created" || event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
-      const sub = event.data.object as Stripe.Subscription;
+      // Events can arrive out of order, so always read the subscription's current state from Stripe.
+      const snap = event.data.object as Stripe.Subscription;
+      const sub = await stripe().subscriptions.retrieve(snap.id);
       await syncSubscription(sub, (sub.metadata && sub.metadata.user_id) || null);
     }
   } catch (e) {
