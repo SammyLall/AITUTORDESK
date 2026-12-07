@@ -57,3 +57,11 @@ begin
   return coalesce(n, -1);
 end $$;
 revoke execute on function public.use_ai(uuid, integer) from public, anon, authenticated;
+
+-- Give the app's roles access to the tables (row-level security above still limits each tutor to their own rows).
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.profiles to authenticated;
+grant all on public.profiles to service_role;
+grant select, insert, update, delete on public.records to authenticated;
+grant all on public.records to service_role;
+grant execute on function public.use_ai(uuid, integer) to service_role;
