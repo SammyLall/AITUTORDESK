@@ -1,0 +1,37 @@
+import Stripe from "stripe";
+import { stripe, supabaseAdmin, json } from "@/lib/server";
+import { planForPrice } from "@/lib/plans";
+export const runtime = "nodejs";
+
+/** Keeps each tutor's plan in step with Stripe. Point a Stripe webhook at /api/stripe-webhook. */
+export async function POST(req: Request) {
+  const sig = req.headers.get("stripe-signature") || "";
+  const raw = await req.text();
+  let event: Stripe.Event;
+  try { event = stripe().webhooks.constructEvent(raw, sig, process.env.STRIPE_WEBHOOK_SECRET!); }
+  catch { return json({ message: "Bad signature" }, 400); }
+  const db = supabaseAdmin();
+
+  async function syncSubscription(sub: Stripe.Subscription, userId?: string | null) {
+    const price = sub.items.data[0]?.price?.id;
+    const ended = ["canceled", "incomplete_expired", "unpaid"].includes(sub.status);
+    const update = { plan: ended ? "none" : planForPrice(price), status: sub.status,
+      stripe_subscription_id: sub.id, stripe_customer_id: typeof sub.customer === "string" ? sub.customer : sub.customer.id };
+    const q = db.from("profiles").update(update);
+    const { error } = userId ? await q.eq("id", userId) : await q.eq("stripe_customer_id", update.stripe_customer_id);
+    if (error) throw error;
+  }
+
+  try {
+    if (event.type === "checkout.session.completed") {
+      const s = event.data.object as Stripe.Checkout.Session;
+      if (s.subscription) await syncSubscription(await stripe().subscriptions.retrieve(s.subscription as string), s.client_reference_id);
+    } else if (event.type === "customer.subscription.created" || event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
+      const sub = event.data.object as Stripe.Subscription;
+      await syncSubscription(sub, (sub.metadata && sub.metadata.user_id) || null);
+    }
+  } catch (e) {
+    return json({ message: "Sync failed" }, 500);
+  }
+  return json({ received: true });
+}

@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tutor Desk</title>
+<script src="/vendor/supabase.js"></script>
+<script src="/js/td.js"></script>
+<script src="/app/shim.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;800&family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, capable colleague in the staffroom; practical, British, no fuss.
+   IDEA: a school exercise book: red cover, ruled pages, a red margin, teacher's marking.
+   PICTURE: the working tool itself; output lands on a ruled exercise-book page.
+   COLOUR and TYPE: exercise-book red cover, ruled white paper, highlighter yellow; Bitter 800 titles, Atkinson Hyperlegible body, Caveat for the marking pen.
+   LAYOUT: cover band with tabs, then form column beside the ruled page; stacks below 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#15171a);--paper:light-dark(#fffefb,#1f2226);--ink:light-dark(#1d1f24,#ecebe6);--soft:light-dark(#5b5f68,#a7abb3);--rule:light-dark(#cfe0f1,#2c3a49);--red:#c4161c;--redd:light-dark(#a80f15,#e5484d);--hi:#ffd60a;--line:light-dark(#dcd8cf,#343840);--field:light-dark(#fff,#191b1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bitter,Georgia,serif;line-height:1.1;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.cover{background:var(--red);color:#fff;padding:22px max(5vw,16px) 0;position:relative}
+.cover::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:linear-gradient(90deg,#0000 0 2%,#fff3 2% 2.4%,#0000 2.4%)}
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+.label{background:#fff;color:#1d1f24;border-radius:6px;padding:10px 18px 12px;box-shadow:0 3px 0 #0003;min-width:min(340px,100%)}
+.label small{display:block;font-size:13px;color:#6a6d74;border-bottom:1px solid #bbb;padding-bottom:2px;margin-bottom:4px}
+.label h1{font-size:clamp(32px,5vw,46px);font-weight:800;color:#1d1f24}
+.tagline{max-width:440px;color:#ffe9e9;margin:0 0 6px;font-size:16px}
+.tabs{display:flex;gap:6px;overflow-x:auto;max-width:1240px;margin:22px auto 0;scrollbar-width:none}
+.tabs button{flex:none;border:0;background:#ffffff26;color:#fff;padding:12px 18px;min-height:44px;border-radius:10px 10px 0 0;cursor:pointer;font-weight:700}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+@media(max-width:600px){.tabs{gap:4px;margin-top:16px}.tabs button{padding:10px 12px;font-size:15px}.tagline{font-size:15px}}
+.tabs button:not([aria-selected=true]):hover{background:#ffffff40}
+.subtabs{display:flex;gap:8px;overflow-x:auto;max-width:1240px;margin:0 auto;padding:16px max(5vw,16px) 0;scrollbar-width:none}
+.subtabs button{flex:none;min-height:40px;padding:8px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--paper);cursor:pointer;font-weight:700;font-size:14px}
+.subtabs button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.today{max-width:1240px;margin:auto;padding:28px max(5vw,16px) 40px;display:grid;gap:22px}
+.hero{display:grid;gap:8px}.hero .date{margin:0;color:var(--soft);font-weight:700}
+.hero h2{font-size:clamp(32px,5vw,48px);font-weight:800}.lede{margin:0;font-size:18px;max-width:60ch}
+.qa{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:4px;box-shadow:0 10px 24px -20px #0006}
+.kpi span{font-size:14px;color:var(--soft);font-weight:700}.kpi b{font:800 clamp(28px,3.6vw,40px)/1.05 Bitter,serif;white-space:nowrap}.kpi small{color:var(--soft);font-size:13px}
+.kpi.warn{border-color:#e8b923;box-shadow:inset 0 4px 0 #ffd60a}.kpi.good{background:var(--red);border-color:var(--red);color:#fff}.kpi.good span,.kpi.good small{color:#ffe3e3}
+.dash{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:12px}
+.panel h3{font-size:20px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.panel h3 small{font:400 14px "Atkinson Hyperlegible",sans-serif;color:var(--soft)}
+.att{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.att li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:var(--field);border:1.5px solid var(--line);border-left-width:5px}
+.att li.l3{border-left-color:var(--red)}.att li.l2{border-left-color:#e8920c}.att li.l1{border-left-color:#3b7dd8}.att li.l0{border-left-color:var(--line)}
+.att b{display:block;font-size:15px}.att small{color:var(--soft)}.att .x{flex:none}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:var(--red)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}.steps li{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
+.steps li.done span{text-decoration:line-through;color:var(--soft)}.steps em{font-style:normal;font-weight:700;color:#2f8a55;font-size:14px}
+.rec{list-style:none;margin:0;padding:0;display:grid;gap:6px}.rec button{width:100%;text-align:left;display:grid;gap:1px;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 2px;cursor:pointer}
+.rec small{color:var(--soft)}
+.sk{background:linear-gradient(90deg,var(--line),var(--paper),var(--line));background-size:200% 100%;animation:sh 1.2s infinite;border-radius:10px;height:22px}.sk.w60{width:60%;height:44px}.sk.w40{width:40%}.sk.h{height:110px}
+.wcard{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);border-radius:16px;padding:20px 22px;position:relative;overflow:hidden}
+.wcard::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,#ffd60a55,#0000 70%);pointer-events:none}
+.wcard>div{max-width:62ch;display:grid;gap:4px}.wcard h3{font-size:clamp(22px,2.6vw,28px)}.wcard p{margin:0;opacity:.85}
+.kick{font-size:13px;font-weight:700;color:#ffd60a}.btn.light{background:#ffd60a;color:#1d1f24;box-shadow:0 3px 0 #a88a00;position:relative;z-index:1}
+.whead{display:grid;gap:6px;justify-items:start}.whead h2{font-size:clamp(30px,4.5vw,44px);font-weight:800}
+.wopts fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}.wopts legend{font-weight:700;margin-bottom:8px}
+.wpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
+.ck{display:flex!important;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--field);cursor:pointer;font-weight:400!important}
+.ck input{width:20px;min-height:20px;margin-top:3px;flex:none;accent-color:var(--red)}.ck span{display:grid}.ck small{color:var(--soft);font-size:13px}
+.ck:has(input:checked){border-color:var(--red)}
+.wprog{list-style:none;margin:0;padding:0;display:grid;gap:6px}.wprog li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;background:var(--field)}
+.wprog small{color:var(--soft)}.w-working small,.w-waiting small{color:var(--redd);font-weight:700}.w-done small{color:#2f8a55;font-weight:700}
+.wsum{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.wsum>div:not(.go){background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:10px 16px;display:grid}
+.wsum b{font:800 28px/1.1 Bitter,serif}.wsum span{font-size:13px;color:var(--soft)}.wsum .go{margin-left:auto}
+.wgroup{display:grid;gap:10px}.wgroup h3{font-size:22px}.focus{margin:0;padding:10px 14px;border-radius:10px;background:light-dark(#fff7d6,#3a3214)}
+.plist2{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pi{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.pi.s-approved{border-color:#2f8a55;box-shadow:inset 5px 0 0 #2f8a55}.pi.s-dismissed{opacity:.55}
+.pih{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pih em{font-style:normal;font-weight:700;font-size:13px;color:#2f8a55}.s-dismissed .pih em{color:var(--soft)}
+.pi details summary{cursor:pointer;color:var(--soft);font-size:14px;min-height:28px}.pi .mini{padding-top:6px;max-height:420px;overflow:auto}
+.pi .mini table{border-collapse:collapse;width:100%;font-size:14px}.pi .mini th,.pi .mini td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+.badge.t-plan{background:light-dark(#dcebff,#1b2d45)}.badge.t-parent{background:light-dark(#efe1ff,#33224a)}.badge.t-practice{background:light-dark(#e3f5ea,#15301f)}.badge.t-reminder{background:light-dark(#fff4d1,#3a2f10)}
+.btn.sm{min-height:40px;padding:8px 14px;font-size:14px}.nact a.x{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+@keyframes sh{to{background-position:-200% 0}}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.att li{flex-direction:column;align-items:flex-start}}
+</style>
+<header class="cover">
+  <div class="top">
+    <div class="label"><small>Name / Subject / Class</small><h1>Tutor Desk</h1></div>
+    <p class="tagline">Plan, mark, report and invoice in minutes. Built for UK tutors, matched to every key stage and exam board.</p>
+  </div>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+</header>
+<nav class="subtabs" id="subtabs" hidden aria-label="AI tools"></nav>
+
+<style>
+.work{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:28px;max-width:1240px;margin:auto;padding:28px max(5vw,16px) 40px;align-items:start}
+@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}}
+form{display:grid;gap:14px}
+.intro{color:var(--soft);margin:0;font-size:15px}
+label{display:grid;gap:5px;font-weight:700;font-size:14px}
+label span.h{font-weight:400;color:var(--soft);font-size:13px}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;font-size:16px;border:1.5px solid var(--line);border-radius:8px;background:var(--field)}
+textarea{min-height:96px;resize:vertical}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1.5px solid var(--line);background:var(--field);border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.go{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:12px 20px;min-height:48px;font-weight:700;cursor:pointer;background:var(--red);color:#fff;box-shadow:0 3px 0 #7a0a0e}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #7a0a0e}
+.btn.alt{background:var(--field);color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.note{font-size:13px;color:var(--soft);margin:0}
+</style>
+<main class="work">
+  <section aria-label="Settings">
+    <form id="form" autocomplete="off"></form>
+  </section>
+
+<style>
+.book{background:var(--paper);border-radius:4px 12px 12px 4px;box-shadow:0 1px 0 var(--line),0 14px 30px -18px #0006;position:relative;min-height:520px}
+.book::before{content:"";position:absolute;top:0;bottom:0;left:64px;width:2px;background:#e5484d99}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:12px 16px 12px 84px;border-bottom:2px solid var(--rule)}
+.bar h2{font-size:18px}
+.bar .acts{display:flex;gap:6px;flex-wrap:wrap}
+.bar button{border:1.5px solid var(--line);background:var(--field);border-radius:8px;padding:6px 12px;min-height:40px;cursor:pointer;font-size:14px}
+.page{padding:14px 22px 28px 84px;background:repeating-linear-gradient(var(--paper) 0 31px,var(--rule) 31px 32px);background-position:0 6px;line-height:32px;overflow-wrap:anywhere}
+.page h3{font-size:21px;line-height:32px;margin:32px 0 0;color:var(--redd)}
+.page h4{font:700 17px/32px "Atkinson Hyperlegible",sans-serif;margin:16px 0 0}
+.page p,.page ul,.page ol{margin:0 0 0}
+.page ul,.page ol{padding-left:22px}
+.page strong{background:linear-gradient(transparent 55%,#ffd60a77 55%)}
+.page table{border-collapse:collapse;width:100%;margin:8px 0;line-height:1.4;font-size:15px;background:var(--paper)}
+.page th,.page td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.page th{background:light-dark(#f3f0e8,#272a30)}
+.tbl{overflow-x:auto}
+.pen{font-family:Caveat,cursive;color:var(--redd);font-size:24px;position:absolute;right:18px;top:62px;transform:rotate(-4deg)}
+.empty{color:var(--soft)}
+.status{font-size:14px;color:var(--soft);padding:0 16px 0 84px;min-height:24px}
+.audit{margin:4px 16px 8px 84px;border-radius:10px;padding:10px 14px;background:light-dark(#e8f6ee,#15301f);border:1.5px solid light-dark(#9fd5b4,#2f6b45);font-size:15px}
+.audit.fixed{background:light-dark(#fff7d6,#3a3214);border-color:light-dark(#e8cf6a,#7a6420)}
+.audit summary{cursor:pointer;font-weight:700;min-height:28px}
+.audit ul{margin:8px 0 2px;padding-left:20px;line-height:1.45}.audit li{margin-bottom:6px}
+.cam{border:2px dashed var(--line);border-radius:12px;padding:12px;display:grid;gap:10px}
+.cam.drag{border-color:var(--red);background:light-dark(#fff0f0,#2a1618)}
+.cam b{font-size:14px}.cam p{margin:0;font-size:13px;color:var(--soft)}
+.camb{display:flex;gap:8px;flex-wrap:wrap}
+.camb label{display:inline-flex;align-items:center;gap:8px;font-size:15px;padding:10px 16px;min-height:44px;cursor:pointer}
+.camb svg{width:20px;height:20px;flex:none}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.th{position:relative;width:84px;height:84px;border-radius:8px;overflow:hidden;border:1.5px solid var(--line);background:var(--field)}
+.th img{width:100%;height:100%;object-fit:cover}
+.th button{position:absolute;top:3px;right:3px;width:28px;height:28px;border-radius:50%;border:0;background:#000b;color:#fff;cursor:pointer;font-size:16px;line-height:1}
+.send{margin:4px 16px 10px 84px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--field);display:grid;gap:8px}
+.sbtn{display:flex;flex-wrap:wrap;gap:8px}
+.sbtn a,.sbtn button{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;cursor:pointer}
+.sbtn a:first-child{background:var(--red);border-color:var(--red);color:#fff}
+@media(max-width:600px){.send{margin-left:36px;margin-right:10px}}
+.auto{display:flex;gap:10px;align-items:center;font-weight:400;font-size:14px}.auto input{width:22px;min-height:22px}
+.cq{background:light-dark(#fff7d6,#3a3214);border-radius:10px;padding:8px 14px;margin:18px 0 6px;line-height:1.5}
+.cq p{margin:2px 0}.cq small{color:var(--soft)}
+.cq b,.ca>b{font:800 14px/1.4 Bitter,serif;color:var(--redd);display:block}
+.ca{margin:8px 0 4px}.ca>b{margin-top:8px}
+.savebar{margin:0 16px 0 84px;padding:16px 0;border-top:2px solid var(--rule);display:grid;gap:10px}
+.savebar b{font-family:Bitter,serif;font-size:18px}
+.sbx{display:flex;flex-wrap:wrap;gap:10px}.sbx .btn{display:inline-flex;align-items:center;gap:8px}.sbx svg{width:20px;height:20px;flex:none}
+@media(max-width:600px){.savebar{margin-left:36px;margin-right:12px}.sbx .btn{flex:1 1 140px;justify-content:center}}
+.refine{display:flex;gap:8px;padding:12px 16px 16px 84px;border-top:2px solid var(--rule)}
+.refine input{flex:1}
+@media(max-width:600px){.audit{margin-left:36px;margin-right:10px}.book::before{left:22px}.bar,.page,.status,.refine{padding-left:36px}.page{padding-right:14px}.pen{display:none}.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+  <section class="book" aria-live="polite">
+    <div class="bar"><h2 id="otitle">Lesson plan</h2>
+      <div class="acts"><button id="chk" type="button">Check for errors</button><button id="copy" type="button">Copy</button><button id="pdf" type="button" hidden>PDF</button><button id="docx" type="button" hidden>Word</button><button id="hist" type="button">History</button><button id="clear" type="button">Clear</button></div>
+    </div>
+    <div class="status" id="status"></div>
+    <details class="audit" id="audit" hidden><summary id="asum"></summary><ul id="alist"></ul></details>
+    <div class="send" id="send" hidden><b>Send to parents</b><div class="sbtn"><a id="mGmail" target="_blank" rel="noopener">Gmail</a><a id="mOut" target="_blank" rel="noopener">Outlook</a><a id="mApp">Email app</a><button type="button" id="mCopy">Copy email</button><button type="button" id="mPdf" hidden>Save as PDF</button><button type="button" id="mDoc" hidden>Save as Word</button></div><p class="note" id="mNote"></p></div>
+    <span class="pen" id="pen">Sample</span>
+    <article class="page" id="out"></article>
+    <div class="savebar" id="savebar" hidden><b>Save this</b><div class="sbx"><button type="button" class="btn" id="sPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>Save as PDF</button><button type="button" class="btn alt" id="sDoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M8.5 12l1.5 6 2-4 2 4 1.5-6"/></svg>Save as Word</button><button type="button" class="btn alt" id="sCopy">Copy text</button></div><p class="note" id="snote"></p></div>
+    <form class="refine" id="refine"><input id="rin" placeholder="Spotted a mistake or want a change? Describe it here" aria-label="Refine the result"><button class="btn" id="rgo">Refine</button></form>
+  </section>
+</main>
+
+<style>
+.side{display:grid;gap:16px;align-content:start}
+.card{border:1.5px solid var(--line);border-radius:12px;padding:14px;background:var(--paper);display:grid;gap:12px}
+.card h3{font-size:19px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.card h3 small{font:400 14px "Atkinson Hyperlegible",sans-serif;color:var(--soft)}
+details.card summary{cursor:pointer;min-height:28px}details.card form{display:grid;gap:12px;margin-top:12px}
+.plist{display:grid;gap:8px}
+.pc{text-align:left;border:1.5px solid var(--line);background:var(--field);border-radius:10px;padding:10px 12px;min-height:56px;cursor:pointer;display:grid;gap:2px}
+.pc small{color:var(--soft);font-size:13px}.pc.on{border-color:var(--red);box-shadow:inset 5px 0 0 var(--red)}
+.pbody{padding:16px 22px 28px 84px;display:grid;gap:16px}
+.pbody h3{font-size:21px;color:var(--redd)}
+.meta{margin:0;color:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stats div{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--field)}
+.stats b{display:block;font:800 clamp(24px,3vw,32px)/1.1 Bitter,serif;white-space:nowrap}.stats span{font-size:13px;color:var(--soft)}
+.fig{position:relative;height:230px}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.notes{display:grid;gap:12px}
+.nadd{display:grid;gap:8px}.nadd textarea{min-height:76px}.nadd .row{grid-template-columns:minmax(0,1fr) auto}
+.notes .chips button.on{border-color:var(--red);background:var(--red);color:#fff}
+.nlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.nitem{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--field);display:grid;gap:6px}
+.nitem.pin{border-color:#e8b923;box-shadow:inset 5px 0 0 #ffd60a}
+.nitem p{margin:0;line-height:1.5}.nh{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.nh small{color:var(--soft)}
+.nact{display:flex;flex-wrap:wrap;gap:6px}.nitem.e form{display:grid;gap:8px}
+.tag{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:light-dark(#eceae4,#2c2f35)}
+.tag.t1{background:light-dark(#dcebff,#1b2d45)}.tag.t2{background:light-dark(#efe1ff,#33224a)}.tag.t3{background:light-dark(#e3f5ea,#15301f)}.tag.t4{background:light-dark(#ffe3e3,#45191b)}.tag.t5{background:light-dark(#fff4d1,#3a2f10)}
+.ai{display:grid;gap:10px;justify-items:start}.mini{width:100%}.mini h3{font-size:18px;margin-top:12px}.mini ul{margin:4px 0;padding-left:20px}.mini p{margin:4px 0}
+.pbody table{border-collapse:collapse;width:100%;min-width:600px;font-size:14px;line-height:1.4}
+.pbody th,.pbody td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.pbody th{background:light-dark(#f3f0e8,#272a30)}
+.nw{white-space:nowrap}
+.x{border:1.5px solid var(--line);background:var(--field);border-radius:8px;padding:6px 10px;min-height:36px;cursor:pointer;font-size:13px}
+.sure{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}
+.ilist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ilist li{display:flex;gap:8px;align-items:stretch}
+.ilist li>button:first-child{flex:1;text-align:left;border:1.5px solid var(--line);background:var(--field);border-radius:8px;padding:8px 10px;cursor:pointer;display:grid}
+.ilist small{color:var(--soft)}.ilist .on{border-color:var(--red)}
+.pill{flex:none;border:1.5px solid #c98a00;background:light-dark(#fff4d1,#3a2f10);color:var(--ink);border-radius:99px;padding:0 14px;min-height:44px;cursor:pointer;font-weight:700;font-size:13px}
+.pill.paid{border-color:#2f8a55;background:light-dark(#e3f5ea,#15301f)}
+.book .send{margin:12px 16px 4px 84px}
+.flow{list-style:none;counter-reset:f;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.flow li{counter-increment:f;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--field);display:grid;gap:6px;align-content:start}
+.flow li::before{content:counter(f);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font:800 15px Bitter,serif}
+.flow span{font-size:14px;color:var(--soft);line-height:1.4}.flow .btn{min-height:44px;padding:8px 12px;font-size:14px;justify-self:start}
+.sites{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.site{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--paper);display:grid;gap:8px;align-content:start}
+.site p{margin:0;font-size:14px;line-height:1.45;color:var(--soft)}.sh{display:flex;gap:8px;align-items:start;justify-content:space-between}
+.badge{flex:none;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px}.badge.off{background:var(--red);color:#fff}.badge.free{background:light-dark(#e3f5ea,#15301f)}.badge.mix{background:light-dark(#fff4d1,#3a2f10)}
+.open{display:inline-flex;align-items:center;gap:6px;justify-self:start;min-height:44px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--ink);color:var(--ink);font-weight:700;text-decoration:none}
+.open svg{width:16px;height:16px}.open:hover{background:var(--ink);color:var(--paper)}
+.dlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.dlist li{display:grid;border-bottom:1px solid var(--line);padding-bottom:6px}.dlist small{color:var(--soft)}
+@media(max-width:700px){.flow{grid-template-columns:minmax(0,1fr)}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:#1d1f24;color:#fff;padding:12px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;z-index:9;box-shadow:0 8px 24px #0004}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){.pbody{padding:12px 12px 24px 36px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.book .send{margin-left:36px;margin-right:10px}}
+</style>
+<section id="dv" class="today" hidden aria-label="Today"></section>
+<section id="wv" class="today" hidden aria-label="Week prep"></section>
+<section class="work" id="pv" hidden aria-label="Pupils"></section>
+<section class="work" id="iv" hidden aria-label="Invoices"></section>
+<section class="work" id="ppv" hidden aria-label="Past papers"></section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<style>
+.foot{max-width:1240px;margin:auto;padding:0 max(5vw,16px) 40px;color:var(--soft);font-size:14px}
+dialog{border:0;border-radius:14px;max-width:min(560px,92vw);width:100%;background:var(--paper);color:var(--ink);padding:20px}
+dialog::backdrop{background:#0008}
+.hl{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px;max-height:60vh;overflow:auto}
+.hl button{width:100%;text-align:left;border:1.5px solid var(--line);background:var(--field);border-radius:8px;padding:10px;cursor:pointer}
+.hl small{display:block;color:var(--soft)}
+</style>
+<footer class="foot">
+  <p>Use first names only and keep pupil notes to what you need for teaching, in line with UK GDPR. AI output can contain errors: check exam-board details against the current specification before using them with students.</p>
+</footer>
+<dialog id="dlg"><h2 style="font-size:22px">Recent work</h2><ul class="hl" id="hlist"></ul><button class="btn alt" id="dclose" type="button">Close</button></dialog>
+
+<script>
+{
+const LEVELS=["EYFS / Reception","KS1 (Years 1–2)","KS2 (Years 3–6)","11+ entrance","KS3 (Years 7–9)","GCSE Foundation","GCSE Higher","IGCSE","A-level / AS","Scottish National 5","Scottish Higher","Adult / Functional Skills"];
+const BOARDS=["Not exam-specific","AQA","Pearson Edexcel","OCR","WJEC / Eduqas","CCEA","SQA","Cambridge International","GL Assessment (11+)","CEM / ISEB (11+)"];
+const SUBJ=["Maths","English Language","English Literature","Biology","Chemistry","Physics","Combined Science","History","Geography","French","Spanish","Computer Science","Economics","Psychology","Verbal reasoning","Non-verbal reasoning"];
+const common=[
+ {id:"subject",l:"Subject",t:"list",o:SUBJ,v:"Maths"},
+ {id:"level",l:"Level",t:"select",o:LEVELS,v:"GCSE Higher"},
+ {id:"board",l:"Exam board",t:"select",o:BOARDS,v:"AQA"}];
+const TOOLS={
+ ask:{n:"Ask AI",btn:"Ask",cam:"Photograph a question, a page of notes or a pupil's work, then ask about it.",d:"Ask anything, like you would a knowledgeable colleague: subject knowledge, teaching ideas, tricky parents, running your business. Keep asking follow-ups below.",
+  f:[{id:"q",l:"Your question",t:"area",v:"",chips:["How do I explain negative numbers to a Year 5?","Ideas to motivate a reluctant Year 10","How should I raise my rates politely?","What changes between GCSE Foundation and Higher maths?"]}],
+  p:v=>v.q},
+ plan:{n:"Lesson plan",cam:"Photograph a past paper, textbook page or the pupil's recent work to plan around it.",d:"A timed one-to-one or small-group session with starter, teaching, practice and a check for understanding.",
+  f:[...common,{id:"topic",l:"Topic",v:"Solving quadratic equations by factorising and the formula",chips:["Simultaneous equations","Pythagoras and trigonometry","Persuasive writing","Macbeth: ambition","Electrolysis"]},
+   {id:"mins",l:"Length",t:"select",o:["30 minutes","45 minutes","60 minutes","90 minutes"],v:"60 minutes"},
+   {id:"who",l:"About the student",h:"optional",t:"area",v:"Year 11, confident with expanding brackets but rushes negatives. Predicted grade 6, aiming for 7."}],
+  p:v=>`Write a lesson plan for a ${v.mins} tutoring session.\nSubject: ${v.subject}. Level: ${v.level}. Exam board: ${v.board}.\nTopic: ${v.topic}.\nStudent: ${v.who||"not given"}.\nInclude: learning objectives; a timed table (time, activity, tutor does, student does); a starter/retrieval task; worked examples with full working; 4–6 practice questions rising in difficulty with answers; common misconceptions; an exit check; homework; and how it links to the specification.`},
+ qs:{n:"Practice questions",cam:"Photograph a question and it will write more like it, with a mark scheme.",d:"Exam-style questions with marks and a mark scheme you can hand straight over.",
+  f:[...common,{id:"topic",l:"Topic",v:"Circle theorems",chips:["Fractions of amounts","Ratio and proportion","Cell biology","Comprehension: inference","Moles and concentration"]},
+   {id:"n",l:"Number of questions",t:"select",o:["5","8","10","15","20"],v:"8"},
+   {id:"style",l:"Style",t:"select",o:["Exam-style, mixed difficulty","Quick-fire recall","Problem solving / unfamiliar contexts","Multiple choice","Extended writing"],v:"Exam-style, mixed difficulty"}],
+  p:v=>`Write ${v.n} ${v.style} practice questions.\nSubject: ${v.subject}. Level: ${v.level}. Exam board: ${v.board}.\nTopic: ${v.topic}.\nNumber them, show the marks for each in square brackets, and match the command words and style of that board. Then give a full mark scheme with method marks (M1, A1, B1 or the board's equivalent) and points that earn credit.`},
+ report:{n:"Parent update",cam:"Photograph marked work or a test score to draw evidence from.",d:"A warm, specific progress note for parents or carers, ready to send.",
+  f:[{id:"name",l:"Student's first name",v:"Amira"},{id:"subject",l:"Subject",t:"list",o:SUBJ,v:"English Language"},{id:"level",l:"Level",t:"select",o:LEVELS,v:"KS3 (Years 7–9)"},
+   {id:"period",l:"Period covered",v:"Autumn term, 10 sessions"},
+   {id:"good",l:"Strengths and progress",t:"area",v:"Much better at using quotations; paragraphs now have clear topic sentences. Scored 31/40 on last reading paper, up from 22."},
+   {id:"next",l:"Areas to develop",t:"area",v:"Analysing language effects rather than spotting techniques. Spelling of homophones."},
+   {id:"tone",l:"Tone",t:"select",o:["Warm and encouraging","Professional and concise","Honest about concerns"],v:"Warm and encouraging"},
+   {id:"tutor",l:"Your name",h:"for the sign-off",v:""},{id:"email",l:"Parent's email",h:"optional, to prefill the email",v:""}],
+  p:v=>`Write a progress update to the parents or carers of ${v.name}, who I tutor in ${v.subject} at ${v.level}.\nPeriod: ${v.period}.\nStrengths and progress: ${v.good}\nAreas to develop: ${v.next}\nTone: ${v.tone}.\nWrite it as an email. The very first line must be "Subject: " followed by a short subject line, then a blank line, then the email itself: a greeting, 180–250 words covering what we covered, specific progress, next steps, and one or two ways they can help at home, then a sign-off from ${v.tutor||"[Your name]"}. Use plain paragraphs, with at most one short bullet list and no headings. No invented scores or facts beyond those given.`},
+ mark:{n:"Mark & feedback",cam:"Photograph the question and the pupil's handwritten answer. The typed boxes are then optional.",d:"Paste a question and the student's answer to get a mark, what went well and even better if.",
+  f:[...common,{id:"q",l:"Question",t:"area",v:"Explain why the rate of reaction increases when temperature increases. [3 marks]"},
+   {id:"max",l:"Marks available",v:"3"},
+   {id:"ans",l:"Student's answer",t:"area",v:"The particles get more energy so they move faster and collide more. So the reaction is faster."}],
+  p:v=>`Mark this student answer as an experienced ${v.board} examiner would.\nSubject: ${v.subject}. Level: ${v.level}.\nQuestion: ${v.q}\nMarks available: ${v.max}\nStudent answer: ${v.ans}\nGive: the mark awarded and why, point by point against a likely mark scheme; What went well (2 points); Even better if (2 points); a model full-mark answer; and one follow-up question to close the gap. Address the student directly in the WWW/EBI.`},
+ explain:{n:"Explain it",cam:"Photograph a question the pupil is stuck on.",d:"A clear explanation at the right level, with an analogy and check-in questions.",
+  f:[...common,{id:"topic",l:"Concept",v:"Why we flip the inequality sign when dividing by a negative",chips:["Photosynthesis","Iambic pentameter","Supply and demand","The French perfect tense","Fractions of a number"]},
+   {id:"style",l:"Approach",t:"select",o:["Step by step","Analogy first","Common mistakes first","Explain to a struggling student","Stretch and challenge"],v:"Step by step"}],
+  p:v=>`Explain this to a student. Approach: ${v.style}.\nSubject: ${v.subject}. Level: ${v.level}. Exam board: ${v.board}.\nConcept: ${v.topic}.\nGive: a plain explanation pitched at that level; a worked example; an everyday analogy; the misconception tutors most often see; three check-for-understanding questions with answers; and one way to word it in the exam.`}};
+const ASK=`You are a knowledgeable, friendly AI assistant inside Tutor Desk, an app for UK private tutors. Help with anything they ask: subject knowledge at any level, explaining concepts, teaching strategies, SEND support, exam boards and specifications, 11+, parent communication, safeguarding basics, and running a tutoring business (pricing, tax basics, marketing). Use British spelling and UK terms. Be concise and practical, using Markdown with short headings, bullet points or tables when they help. If you're unsure about a specification detail, regulation or figure, say so and suggest the official source to check. Don't ask for full names or sensitive personal details about children.`;
+const SYS=`You are an experienced UK tutor and examiner helping a private tutor. Use British spelling and UK terms (Year 9, key stage, mark scheme, maths). Align with the National Curriculum for England unless the level is Scottish (Curriculum for Excellence/SQA), Welsh or Northern Irish. When naming an exam board's paper structure or assessment objectives, use only what you are confident is in the current specification and say "check the specification" if unsure. Format in Markdown: ### headings, bullet lists, **bold** for key terms, tables where useful. Be practical and concise; no preamble.`;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let tab=store.get("td-tab","plan"),sample=null,ctl=null,convo=[],raw="";
+const SAMPLE=`### Objectives
+- Solve quadratics by **factorising**, including when a ≠ 1
+- Choose and use the **quadratic formula** when factorising fails
+- Give answers to a stated degree of accuracy
+
+### Session plan
+| Time | Activity | Tutor | Student |
+|---|---|---|---|
+| 0–8 | Retrieval starter | Five quick expand-and-simplify questions | Answers on mini whiteboard |
+| 8–25 | Factorising | Model x² + 5x + 6 = 0, then 2x² + 7x + 3 = 0 | Explains each step aloud |
+| 25–45 | The formula | Derive when to use it; model 3x² − 4x − 2 = 0 | Tries 4 graded questions |
+| 45–55 | Exam question | Sets an AQA-style 4-mark question | Works independently |
+| 55–60 | Exit check | Two questions, one each method | Self-assesses |
+
+### Watch for
+- Sign errors with **−b** when b is negative: insist on brackets, −(−4)
+- Dividing only part of the numerator by 2a`;
+
+const NAV=[["today","Today"],["pupils","Pupils"],["tools","AI tools"],["papers","Past papers"],["invoice","Invoices"]];
+function tabs(){const cur=view==="tool"?"tools":view==="prep"?"today":view;$("#tabs").innerHTML=NAV.map(([k,n])=>`<button role="tab" data-k="${k}" aria-selected="${cur===k}">${n}</button>`).join("");
+ const st=$("#subtabs");st.hidden=view!=="tool";st.innerHTML=Object.entries(TOOLS).map(([k,t])=>`<button type="button" data-t="${k}" aria-pressed="${k===tab}">${t.n}</button>`).join("")}
+function field(f){const saved=store.get("td-f-"+tab,{});const v=esc(saved[f.id]??f.v??"");
+ const lab=`${esc(f.l)}${f.h?` <span class="h">(${f.h})</span>`:""}`;let c;
+ if(f.t==="select")c=`<select id="${f.id}">${f.o.map(o=>`<option${o===(saved[f.id]??f.v)?" selected":""}>${esc(o)}</option>`).join("")}</select>`;
+ else if(f.t==="area")c=`<textarea id="${f.id}">${v}</textarea>`;
+ else if(f.t==="list")c=`<input id="${f.id}" list="l-${f.id}" value="${v}"><datalist id="l-${f.id}">${f.o.map(o=>`<option value="${esc(o)}">`).join("")}</datalist>`;
+ else c=`<input id="${f.id}" value="${v}">`;
+ const ch=f.chips?`<div class="chips">${f.chips.map(x=>`<button type="button" data-chip="${f.id}">${esc(x)}</button>`).join("")}</div>`:"";
+ return `<label>${lab}${c}</label>${ch}`}
+function form(){const t=TOOLS[tab];const fs=t.f;let h=`<p class="intro">${t.d}</p><div id="psw">${pupilSelHtml()}</div>`,i=0;
+ while(i<fs.length){const a=fs[i],b=fs[i+1];
+  if(a.t==="select"&&b&&b.t==="select"&&!a.chips){h+=`<div class="row">${field(a)}${field(b)}</div>`;i+=2}else{h+=field(a);i++}}
+ h+=`<div class="cam" id="cam"><div><b>Add photos</b> <span class="note">(optional, up to 4)</span><p>${esc(t.cam||"Photograph a question, a worksheet or a pupil's work.")}</p></div>
+  <div class="camb"><label class="btn alt" for="camIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Take photo</label><input class="vh" type="file" id="camIn" accept="image/*" capture="environment">
+  <label class="btn alt" for="upIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg>Upload image</label><input class="vh" type="file" id="upIn" accept="image/*" multiple></div>
+  <div class="thumbs" id="thumbs"></div><p id="cammsg" hidden></p></div>`;
+ if(tab!=="ask")h+=`<label class="auto"><input type="checkbox" id="autochk"${store.get("td-auto",true)?" checked":""}> Automatically check every result for errors</label>`;
+ h+=`<div class="go"><button class="btn" id="gen">${t.btn||"Generate"}</button>${tab==="ask"?`<button class="btn alt" type="button" id="newchat">New chat</button>`:""}<button class="btn alt" type="button" id="stop" hidden>Stop</button><button class="btn alt" type="button" id="cp">Copy prompt</button></div><p class="note" id="aimsg"></p>`;
+ $("#form").innerHTML=h;$("#otitle").textContent=t.n;$("#refine").hidden=$("#chk").hidden=tab==="ask";if(tab==="ask"){const q=$("#q");if(q){q.placeholder="Type your question… (Ctrl+Enter to send)";q.rows=4}}aiState();thumbs()}
+let photos=[],imgOK=null;
+function thumbs(){const el=$("#thumbs");if(!el)return;
+ el.innerHTML=photos.map((p,i)=>`<div class="th"><img src="${p.url}" alt="Photo ${i+1}"><button type="button" data-rm="${i}" aria-label="Remove photo ${i+1}">×</button></div>`).join("");
+ const m=$("#cammsg");if(imgOK===false){m.hidden=false;m.textContent="Photo reading isn't available in this view."}}
+async function shrink(file){const url=URL.createObjectURL(file);
+ try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+  const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement("canvas");
+  c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  const b=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.85));return b||file}
+ finally{URL.revokeObjectURL(url)}}
+async function addFiles(list){const fs=[...list].filter(f=>/^image\//.test(f.type));if(!fs.length)return;
+ for(const f of fs){if(photos.length>=4){status("Up to 4 photos at a time.");break}
+  try{const b=await shrink(f);photos.push({blob:b,url:URL.createObjectURL(b)})}catch(e){status("That image couldn't be read. Try a JPEG or PNG.")}}
+ thumbs()}
+function vals(){const o={};for(const f of TOOLS[tab].f){const e=document.getElementById(f.id);o[f.id]=e?e.value.trim():""}return o}
+function md(s){const L=esc(s).split("\n");let h="",list=null,tbl=[];
+ const inl=x=>x.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*])\*(?!\s)(.+?)\*/g,"$1<em>$2</em>").replace(/`(.+?)`/g,"<code>$1</code>");
+ const close=()=>{if(list){h+=`</${list}>`;list=null}};
+ const flushT=()=>{if(!tbl.length)return;const rows=tbl.filter(r=>!/^\|?\s*:?-{2,}/.test(r)).map(r=>r.replace(/^\||\|$/g,"").split("|").map(c=>inl(c.trim())));
+  h+=`<div class="tbl"><table><thead><tr>${rows[0].map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;tbl=[]};
+ for(const l of L){
+  if(/^\s*\|/.test(l)){close();tbl.push(l.trim());continue}flushT();
+  let m;
+  if(m=l.match(/^#{1,3}\s+(.*)/)){close();h+=`<h3>${inl(m[1])}</h3>`}
+  else if(m=l.match(/^#{4,6}\s+(.*)/)){close();h+=`<h4>${inl(m[1])}</h4>`}
+  else if(m=l.match(/^\s*[-*•]\s+(.*)/)){if(list!=="ul"){close();h+="<ul>";list="ul"}h+=`<li>${inl(m[1])}</li>`}
+  else if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(list!=="ol"){close();h+="<ol>";list="ol"}h+=`<li>${inl(m[1])}</li>`}
+  else if(!l.trim()){close()}
+  else{close();h+=`<p>${inl(l)}</p>`}}
+ flushT();close();return h}
+function show(text,isSample){raw=text;curSample=!!isSample;queueMicrotask(sendPanel);queueMicrotask(saveBar);if(isSample||!text)$("#audit").hidden=true;$("#out").innerHTML=text?md(text):`<p class="empty">Fill in the form and press Generate. Your result appears here.</p>`;$("#pen").hidden=!isSample}
+function status(t){$("#status").textContent=t;if(t&&view!=="tool")toast(t)}
+function aiState(){const m=$("#aimsg");if(!m)return;const g=$("#gen");
+ if(sample===false){imgOK=false;g.disabled=true;$("#rgo").disabled=true;m.textContent="AI generation isn't available in this view. Refresh the page or sign in again."}
+ else if(sample===null){m.textContent="Connecting…"}else m.textContent=""}
+async function run(msgs,title){if(!sample)return;ctl=new AbortController();$("#gen").disabled=true;$("#rgo").disabled=true;$("#stop").hidden=false;status("Writing…");$("#audit").hidden=true;$("#pen").hidden=true;
+ try{const r=await sample(msgs,{...imgOpts(),signal:ctl.signal,cache:false,onText:({text})=>{show(text,false)}});
+  show(r.text,false);convo=[...msgs,{role:"assistant",content:r.text}];track(tab);status(r.truncated?"Stopped early: the answer was long. Ask it to continue.":"");
+  let final=r.text;const ac=$("#autochk");if(ac&&ac.checked&&!r.truncated)final=await check(msgs)||final;
+  const h=store.get("td-hist",[]);h.unshift({k:tab,title,text:final,at:new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})});store.set("td-hist",h.slice(0,25))}
+ catch(e){if(e&&e.text)show(e.text,false);
+  status(e&&e.code==="rate_limited"?"Too many requests just now. Wait a minute and try again.":e&&e.code==="not_granted"?"Your plan doesn't include this right now. See your account page.":e&&e.name==="AbortError"?"Stopped.":"Something went wrong. Try again.");
+  if(e&&e.code==="not_granted"){sample=false;aiState()}}
+ finally{$("#gen").disabled=sample===false;$("#rgo").disabled=sample===false;const s=$("#stop");if(s)s.hidden=true;ctl=null;saveBar()}}
+const CHECK=`You are a meticulous UK senior examiner and subject specialist checking AI-written tutoring material before a tutor uses it with a pupil. Do not trust the draft.
+1. Re-solve every question, worked example and calculation yourself from scratch, step by step, before comparing with the draft's answer.
+2. Check mark allocations add up and match the mark scheme; method/accuracy marks are sensible.
+3. Check facts, definitions, quotations, dates and scientific/grammatical rules.
+4. Check it fits the stated level and exam board; flag any claim about a specification, paper or assessment objective that may be wrong and soften it to "check the current specification".
+5. Check timings add up, British spelling, and that nothing is invented about the pupil.
+Reply in exactly this format and nothing else:
+ISSUES:
+- <where>: <what was wrong> → <what it should be>
+(or the single line "- None found")
+---CORRECTED---
+<the complete corrected material in the same Markdown format, or the single word UNCHANGED if there were no issues>`;
+function auditShow(items,fixed,note){const a=$("#audit");a.hidden=false;a.classList.toggle("fixed",fixed);a.open=fixed;
+ $("#asum").textContent=note;$("#alist").innerHTML=items.map(i=>`<li>${esc(i)}</li>`).join("")}
+async function check(msgs){if(!sample||!raw)return null;const draft=raw;
+ const ctx=msgs?msgs.filter(m=>m.role==="user").map(m=>m.content).join("\n\n"):prompt();
+ status("Checking for errors: re-solving every answer…");$("#chk").disabled=true;
+ try{const r=await sample(`${CHECK}\n\nWHAT THE TUTOR ASKED FOR:\n${ctx}${photos.length&&imgOK?"\n\n(The same photos are attached: check the transcription against them too.)":""}\n\nDRAFT TO CHECK:\n${draft}`,{...imgOpts(),cache:false,modelTier:"complex"});
+  const t=r.text||"";const parts=t.split(/-{3}\s*CORRECTED\s*-{3}/i);
+  const issues=(parts[0]||"").split("\n").map(l=>l.replace(/^\s*[-*•]\s*/,"").trim()).filter(l=>l&&!/^ISSUES:?$/i.test(l));
+  const none=!issues.length||issues.every(i=>/^none found/i.test(i));const corr=(parts[1]||"").trim();
+  if(none||!corr||/^UNCHANGED$/i.test(corr)){auditShow([],false,"✓ Checked: every answer re-solved, no errors found");status("");return draft}
+  show(corr,false);convo=[...(convo.length?convo.slice(0,-1):[]),{role:"assistant",content:corr}];
+  auditShow(issues,true,`Checked: ${issues.length} ${issues.length===1?"correction":"corrections"} made (tap to see)`);status("");return corr}
+ catch(e){status(e&&e.code==="rate_limited"?"Too busy to check right now. Try Check for errors in a minute.":"The error check couldn't run. Press Check for errors to try again.");return null}
+ finally{$("#chk").disabled=false}}
+/* ---------- export: email, PDF, Word ---------- */
+let dl=null,curSample=false;
+function splitSubject(md){const m=md.match(/^\s*\**\s*Subject\s*:?\**\s*:?\s*(.+)\n/i);return m?{subj:m[1].replace(/\*+/g,"").trim(),body:md.slice(m[0].length).trim()}:{subj:"",body:md.trim()}}
+function runs(t){return t.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map(x=>/^\*\*.*\*\*$/.test(x)?{t:x.slice(2,-2),b:1}:{t:x.replace(/\*(\S.*?)\*/g,"$1").replace(/`/g,""),b:0})}
+function blocks(md){const out=[];let tbl=null;
+ for(const l of md.split("\n")){
+  if(/^\s*\|/.test(l)){if(/^\s*\|?\s*:?-{2,}/.test(l))continue;const cells=l.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim());
+   if(!tbl){tbl={k:"t",rows:[]};out.push(tbl)}tbl.rows.push(cells);continue}tbl=null;let m;
+  if(m=l.match(/^#{1,6}\s+(.*)/))out.push({k:"h",r:runs(m[1])});
+  else if(m=l.match(/^\s*[-*•]\s+(.*)/))out.push({k:"li",p:"•",r:runs(m[1])});
+  else if(m=l.match(/^\s*(\d+[.)])\s+(.*)/))out.push({k:"li",p:m[1],r:runs(m[2])});
+  else if(l.trim())out.push({k:"p",r:runs(l.trim())});}
+ return out}
+const plain=r=>r.map(x=>x.t).join("");
+function toText(md){return blocks(md).map(b=>b.k==="t"?b.rows.map(r=>r.join(" | ")).join("\n"):b.k==="li"?`${b.p} ${plain(b.r)}`:plain(b.r)).join("\n\n").replace(/\n\n(?=(•|\d+[.)]) )/g,"\n")}
+function fname(ext){const v=vals();const base=tab==="ask"?`AI chat ${new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}`:tab==="report"?`${v.name||"Student"} progress update`:`${TOOLS[tab].n} ${v.topic||v.subject||""}`;
+ return base.replace(/[^\p{L}\p{N} ._-]/gu," ").replace(/\s+/g," ").trim().slice(0,80)+"."+ext}
+function loadLib(src,test){return test()?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=()=>test()?ok():no(new Error("lib"));s.onerror=no;document.head.appendChild(s)})}
+const pdfSafe=t=>t.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-").replace(/[→]/g,"->").replace(/[≠]/g,"!=").replace(/[≤]/g,"<=").replace(/[≥]/g,">=").replace(/[×]/g,"x").replace(/[÷]/g,"/").replace(/[²]/g,"^2").replace(/[³]/g,"^3").replace(/[√]/g,"sqrt").replace(/[π]/g,"pi").replace(/[θ]/g,"theta").replace(/[^\x00-\xff€£]/g,"");
+async function makePdf(md){await loadLib("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",()=>window.jspdf&&window.jspdf.jsPDF);
+ const {subj,body}=splitSubject(md);const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});const W=210,M=20,CW=W-2*M,BOT=297-18;let y=22;
+ const need=h=>{if(y+h>BOT){doc.addPage();y=20}};
+ doc.setFillColor(196,22,28);doc.rect(0,0,W,8,"F");
+ doc.setFont("helvetica","bold");doc.setFontSize(17);doc.setTextColor(29,31,36);
+ const title=pdfSafe(subj||TOOLS[tab].n);for(const ln of doc.splitTextToSize(title,CW)){need(8);doc.text(ln,M,y);y+=7.5}
+ doc.setFont("helvetica","normal");doc.setFontSize(10);doc.setTextColor(110);doc.text(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),M,y);y+=9;doc.setTextColor(29,31,36);
+ for(const b of blocks(body)){
+  if(b.k==="t"){const n=Math.max(...b.rows.map(r=>r.length)),cw=CW/n;doc.setFontSize(9.5);
+   b.rows.forEach((row,ri)=>{doc.setFont("helvetica",ri?"normal":"bold");const cells=[...Array(n)].map((_,i)=>doc.splitTextToSize(pdfSafe((row[i]||"").replace(/\*+/g,"")),cw-3));
+    const h=Math.max(...cells.map(c=>c.length))*4.3+3;need(h);
+    cells.forEach((c,i)=>{if(!ri){doc.setFillColor(243,240,232);doc.rect(M+i*cw,y,cw,h,"FD")}else doc.rect(M+i*cw,y,cw,h);doc.text(c,M+i*cw+1.5,y+4.3)});y+=h});y+=8;continue}
+  const head=b.k==="h",txt=pdfSafe(plain(b.r)),bold=head||(b.r.length===1&&b.r[0].b);
+  doc.setFont("helvetica",bold?"bold":"normal");doc.setFontSize(head?13:11);if(head)doc.setTextColor(168,15,21);
+  const ind=b.k==="li"?6:0,lines=doc.splitTextToSize(txt,CW-ind),lh=head?6:5.2;
+  if(head)y+=2;need(lines.length*lh+(head?2:0));
+  if(b.k==="li"){if(b.p==="•"){doc.setFillColor(29,31,36);doc.circle(M+2,y-1.4,0.8,"F")}else doc.text(pdfSafe(b.p),M+1,y)}
+  lines.forEach(ln=>{doc.text(ln,M+ind,y);y+=lh});doc.setTextColor(29,31,36);y+=b.k==="li"?1:3}
+ const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8.5);doc.setTextColor(140);doc.text(`Page ${i} of ${pages}`,W-M,290,{align:"right"})}
+ return doc.output("blob")}
+const xe=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function wRun(r,o={}){return `<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>${r.b||o.b?"<w:b/>":""}${o.c?`<w:color w:val="${o.c}"/>`:""}<w:sz w:val="${o.sz||22}"/></w:rPr><w:t xml:space="preserve">${xe(r.t)}</w:t></w:r>`}
+function wPara(rs,o={}){return `<w:p><w:pPr><w:spacing w:after="${o.after??160}" w:line="276" w:lineRule="auto"/>${o.ind?`<w:ind w:left="${o.ind}" w:hanging="360"/>`:""}</w:pPr>${rs.map(r=>wRun(r,o)).join("")}</w:p>`}
+function docXml(md){const {subj,body}=splitSubject(md);let x=wPara([{t:subj||TOOLS[tab].n,b:1}],{sz:34,after:80})+wPara([{t:new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}],{c:"6A6D74",sz:20,after:280});
+ for(const b of blocks(body)){
+  if(b.k==="h")x+=wPara(b.r,{b:1,sz:26,c:"A80F15",after:100});
+  else if(b.k==="li")x+=wPara([{t:b.p+"\t"},...b.r],{ind:360,after:60});
+  else if(b.k==="p")x+=wPara(b.r);
+  else{const n=Math.max(...b.rows.map(r=>r.length)),cw=Math.floor(9000/n);const bd=`<w:tblBorders>${["top","left","bottom","right","insideH","insideV"].map(s=>`<w:${s} w:val="single" w:sz="4" w:color="BFBFBF"/>`).join("")}</w:tblBorders>`;
+   x+=`<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/>${bd}<w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${"<w:gridCol w:w=\""+cw+"\"/>".repeat(n)}</w:tblGrid>`+
+    b.rows.map((row,ri)=>`<w:tr>${[...Array(n)].map((_,i)=>`<w:tc><w:tcPr><w:tcW w:w="${cw}" w:type="dxa"/>${ri?"":'<w:shd w:val="clear" w:color="auto" w:fill="F3F0E8"/>'}</w:tcPr>${wPara(runs(row[i]||""),{b:!ri,sz:20,after:40})}</w:tc>`).join("")}</w:tr>`).join("")+`</w:tbl>`+wPara([{t:""}],{after:80})}}
+ return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${x}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1300" w:right="1300" w:bottom="1300" w:left="1300" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`}
+async function makeDocx(md){await loadLib("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",()=>window.JSZip);const z=new window.JSZip();
+ z.file("[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`);
+ z.file("_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
+ z.file("word/document.xml",docXml(md));return z.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"})}
+async function saveAs(kind,mdx=raw,name){if(!mdx)return;if(!dl){status("Saving files isn't available in this view. Use Copy instead.");return}
+ status(kind==="pdf"?"Making PDF…":"Making Word document…");
+ try{const blob=kind==="pdf"?await makePdf(mdx):await makeDocx(mdx);const r=await dl.save({filename:name?name.replace(/[^\p{L}\p{N} ._-]/gu," ").replace(/\s+/g," ").trim()+"."+kind:fname(kind),data:blob});status(r.status==="saved"?"Saved.":"Sent.")}
+ catch(e){const c=e&&e.code;status(c==="declined"?"Save cancelled.":c==="rate_limited"?"A save is already open. Try again in a moment.":c==="host_unavailable"?"This app can't save files. Open the page in a browser or on a computer to save it.":c==="unavailable"||c==="not_granted"?"Saving files isn't available in this view.":e&&e.message==="lib"||e&&e.type==="error"?"Couldn't load the file maker. Check your connection and try again.":"Couldn't make the file. Try again.")}}
+function sendPanel(){const sp=$("#send");const on=tab==="report"&&raw&&!curSample;sp.hidden=!on;if(!on)return;
+ const {subj,body}=splitSubject(raw),text=toText(body),to=(vals().email||"").trim(),e=encodeURIComponent;
+ $("#mGmail").href=`https://mail.google.com/mail/?view=cm&fs=1&to=${e(to)}&su=${e(subj)}&body=${e(text)}`;
+ $("#mOut").href=`https://outlook.live.com/mail/0/deeplink/compose?to=${e(to)}&subject=${e(subj)}&body=${e(text)}`;
+ $("#mApp").href=`mailto:${e(to)}?subject=${e(subj)}&body=${e(text)}`;
+ $("#mPdf").hidden=$("#mDoc").hidden=!dl;
+ $("#mNote").textContent=`${to?`To: ${to}. `:"Add the parent's email in the form to fill in the To line. "}This opens a draft in your email so you can check it. Nothing is sent until you press Send there.`}
+function saveBar(){const b=$("#savebar");const on=!!raw&&!curSample&&!ctl;b.hidden=!on;if(!on)return;
+ $("#sPdf").hidden=$("#sDoc").hidden=!dl;
+ $("#snote").textContent=dl?`Saves as “${fname("pdf").replace(/\.pdf$/,"")}”. Word files can be edited before you print or send them.`:"Saving files isn't available in this view. Copy the text, or open the page in a browser."}
+let chat=store.get("td-chat",[]);
+function chatText(){return chat.map(m=>m.role==="user"?`**You:** ${m.show}`:m.content).join("\n\n")}
+function chatRender(partial){const h=chat.map(m=>m.role==="user"?`<div class="cq"><b>You</b><p>${esc(m.show)}</p>${m.photos?`<small>${m.photos} photo${m.photos>1?"s":""} attached</small>`:""}</div>`:`<div class="ca"><b>AI</b>${md(m.content)}</div>`).join("")
+  +(partial!=null?`<div class="ca"><b>AI</b>${partial?md(partial):`<p class="empty">Thinking…</p>`}</div>`:"");
+ $("#out").innerHTML=h||`<p class="empty">Ask anything. Your conversation appears here, and you can keep asking follow-up questions.</p>`;
+ raw=chat.length?chatText():"";curSample=false;$("#pen").hidden=true;saveBar()}
+async function ask(){const qi=$("#q"),q=(qi?qi.value:"").trim();if(!q&&!photos.length){qi&&qi.focus();return}
+ if(!sample){status("AI isn't available in this view.");return}
+ const first=!chat.length,np=photos.length&&imgOK?photos.length:0;
+ chat.push({role:"user",show:q||"(see photo)",photos:np,content:(first?ASK+pupilCtx()+"\n\n":"")+(q||"Please look at the attached photo.")+(np?photoNote():"")});
+ const opts=imgOpts();qi.value="";store.set("td-f-ask",{q:""});photos=[];thumbs();
+ ctl=new AbortController();$("#gen").disabled=true;$("#stop").hidden=false;status("");chatRender("");
+ const out=$("#out");out.lastElementChild&&out.lastElementChild.scrollIntoView({block:"nearest"});
+ try{const r=await sample(chat.map(m=>({role:m.role,content:m.content})),{...opts,signal:ctl.signal,cache:false,onText:({text})=>chatRender(text)});chat.push({role:"assistant",content:r.text});track("ask")}
+ catch(e){if(e&&e.text)chat.push({role:"assistant",content:e.text+"\n\n*(Stopped.)*"});else{const u=chat.pop();if(qi&&u)qi.value=u.show==="(see photo)"?"":u.show}
+  status(e&&e.code==="rate_limited"?"Too many questions just now. Wait a minute and try again.":e&&e.code==="not_granted"?"Your plan doesn't include this right now. See your account page.":e&&e.name==="AbortError"?"Stopped.":e&&e.text?"":"Something went wrong. Try again.")}
+ finally{ctl=null;$("#gen").disabled=sample===false;const s=$("#stop");if(s)s.hidden=true;store.set("td-chat",chat.slice(-40));chatRender()}}
+function photoNote(){return photos.length?`\n\nPHOTOS: The tutor has attached ${photos.length} photo${photos.length>1?"s":""} (for example a question, worksheet or a pupil's handwritten work). Read ${photos.length>1?"them":"it"} carefully. Start your reply with a short "### From the photo" section transcribing the relevant text and working exactly as written (keep the pupil's own spelling and errors), and say plainly if anything is unclear or unreadable rather than guessing. Where the photos show the question or the pupil's answer, use the photos instead of any typed example in the fields above.`:""}
+function imgOpts(){return photos.length&&imgOK?{images:photos.map(p=>p.blob)}:{}}
+function prompt(){const v=vals();return SYS+"\n\n"+TOOLS[tab].p(v)+pupilCtx()+photoNote()}
+
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;if(k==="tools")openTool(tab);else goView(k)});
+$("#form").addEventListener("input",()=>{store.set("td-f-"+tab,vals());if(tab==="report")sendPanel()});
+$("#form").addEventListener("click",e=>{const c=e.target.closest("[data-chip]");if(c){const i=document.getElementById(c.dataset.chip);i.value=c.textContent;store.set("td-f-"+tab,vals())}
+ if(e.target.id==="stop"&&ctl)ctl.abort();
+ if(e.target.id==="cp"){navigator.clipboard.writeText(prompt()).then(()=>status("Prompt copied."),()=>status("Couldn't copy: select and copy manually."))}});
+$("#form").addEventListener("submit",e=>{e.preventDefault();if(tab==="ask"){ask();return}const v=vals();run([{role:"user",content:prompt()}],v.topic||v.name||v.q||TOOLS[tab].n)});
+$("#refine").addEventListener("submit",e=>{e.preventDefault();const t=$("#rin").value.trim();if(!t||!raw)return;
+ const base=convo.length?convo:[{role:"user",content:prompt()},{role:"assistant",content:raw}];
+ $("#rin").value="";run([...base,{role:"user",content:t+"\n\nReturn the full revised version."}],"Refined: "+t)});
+$("#form").addEventListener("click",e=>{if(e.target.id==="newchat"){if(ctl)ctl.abort();chat=[];store.set("td-chat",[]);chatRender();status("New chat started.");$("#q")&&$("#q").focus()}});
+$("#form").addEventListener("keydown",e=>{if(tab==="ask"&&e.target.id==="q"&&e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();ask()}});
+$("#form").addEventListener("change",e=>{if(e.target.id==="autochk")store.set("td-auto",e.target.checked);
+ if(e.target.id==="pupilSel"){curPupil=e.target.value;store.set("td-pupil",curPupil);applyPupil(pById(curPupil));sendPanel()}
+ if(e.target.id==="camIn"||e.target.id==="upIn"){addFiles(e.target.files).finally(()=>{e.target.value=""})}});
+$("#form").addEventListener("click",e=>{const r=e.target.closest("[data-rm]");if(!r)return;const p=photos.splice(+r.dataset.rm,1)[0];if(p)URL.revokeObjectURL(p.url);thumbs()});
+for(const ev of ["dragover","dragleave","drop"])$("#form").addEventListener(ev,e=>{const c=e.target.closest&&e.target.closest("#cam");if(!c)return;e.preventDefault();
+ c.classList.toggle("drag",ev==="dragover");if(ev==="drop")addFiles(e.dataTransfer.files)});
+document.addEventListener("paste",e=>{const f=[...(e.clipboardData?.files||[])];if(f.length&&f.some(x=>/^image\//.test(x.type))){addFiles(f)}});
+$("#chk").addEventListener("click",async()=>{if(!raw)return;if(!sample){status("Checking needs the AI, which isn't available right now.");return}
+ const fixed=await check(convo.length?convo.filter(m=>m.role==="user"):null);
+ if(fixed){const h=store.get("td-hist",[]);if(h[0]&&h[0].k===tab){h[0].text=fixed;store.set("td-hist",h)}}});
+$("#sPdf").addEventListener("click",()=>saveAs("pdf"));$("#sDoc").addEventListener("click",()=>saveAs("docx"));$("#sCopy").addEventListener("click",()=>$("#copy").click());
+$("#pdf").addEventListener("click",()=>saveAs("pdf"));$("#docx").addEventListener("click",()=>saveAs("docx"));
+$("#mPdf").addEventListener("click",()=>saveAs("pdf"));$("#mDoc").addEventListener("click",()=>saveAs("docx"));
+$("#mCopy").addEventListener("click",()=>{const {subj,body}=splitSubject(raw);navigator.clipboard.writeText(`Subject: ${subj}\n\n${toText(body)}`).then(()=>status("Email copied. Paste it into a new message."),()=>status("Couldn't copy: select the text instead."))});
+$("#copy").addEventListener("click",()=>{if(!raw)return;navigator.clipboard.writeText(raw).then(()=>status("Copied as text, ready to paste."),()=>status("Couldn't copy: select the text instead."))});
+$("#clear").addEventListener("click",()=>{if(tab==="ask"){chat=[];store.set("td-chat",[]);chatRender();status("");return}show("",false);convo=[];status("")});
+const dlg=$("#dlg");
+$("#hist").addEventListener("click",()=>{const h=store.get("td-hist",[]);
+ $("#hlist").innerHTML=h.length?h.map((x,i)=>`<li><button data-i="${i}"><strong>${esc(TOOLS[x.k]?.n||"")}</strong>: ${esc(x.title)}<small>${esc(x.at)}</small></button></li>`).join(""):`<li class="empty">Nothing saved yet. Generated work is kept in this browser.</li>`;dlg.showModal()});
+$("#hlist").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;const x=store.get("td-hist",[])[+b.dataset.i];
+ tab=x.k;view="tool";store.set("td-view2",view);setView();form();show(x.text,false);$("#audit").hidden=true;convo=[];dlg.close()});
+$("#dclose").addEventListener("click",()=>dlg.close());
+
+/* ---------- pupils, sessions, invoices ---------- */
+let view=store.get("td-view2","today"),DB=null,UID=null,pupils=[],sessions=[],invoices=[],notes=[],settings={},dataReady=false,editNote=null,noteTag="all",storeWhere="";
+let curPupil=store.get("td-pupil",""),selP=store.get("td-selp",""),invP=store.get("td-invp",""),invShow=null,chartRO=null,toastT=0;
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const today=()=>ymd(new Date());
+const pd=s=>{const [y,m,d]=String(s||"").split("-").map(Number);return new Date(y||2000,(m||1)-1,d||1)};
+const fd=(s,o={day:"numeric",month:"short",year:"numeric"})=>s?pd(s).toLocaleDateString("en-GB",o):"";
+const LONG={day:"numeric",month:"long",year:"numeric"};
+const gbp=n=>"£"+(Math.round((+n||0)*100)/100).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=s=>{s=String(s||"");let m=s.match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);if(m&&+m[2]>0)return Math.min(100,+m[1]/+m[2]*100);m=s.match(/(\d+(?:\.\d+)?)\s*%/);return m?Math.min(100,+m[1]):null};
+const LSK={pupils:"td-pupils",sessions:"td-sessions",invoices:"td-invoices",notes:"td-notes",preps:"td-preps"};
+const arr=n=>n==="pupils"?pupils:n==="sessions"?sessions:n==="notes"?notes:n==="preps"?preps:invoices;
+const base=()=>DB.doc(`data/users/${UID}/profile`);
+const pById=id=>pupils.find(p=>p.id===id);
+const pSess=id=>sessions.filter(s=>s.pid===id).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),3500)}
+function twoStep(btn,fn){if(btn.classList.contains("sure")){fn();return}const t=btn.textContent;btn.classList.add("sure");btn.textContent="Tap again to delete";setTimeout(()=>{btn.classList.remove("sure");btn.textContent=t},4000)}
+async function dataInit(){
+ try{const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);if(db&&user){const id=await user.id();if(id){DB=db;UID=id}}}catch(e){}
+ if(DB){try{const to=new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),10000));
+   const [p,s,i,st,nt,pr]=await Promise.race([Promise.all([base().collection("pupils").get(),base().collection("sessions").get(),base().collection("invoices").get(),base().get(),base().collection("notes").get(),base().collection("preps").get()]),to]);
+   const m=q=>q.docs.map(d=>({...d.data(),id:d.id}));pupils=m(p);sessions=m(s);invoices=m(i);notes=m(nt);preps=m(pr);settings=(st.exists&&st.data().settings)||{};
+   storeWhere="Records are saved securely to your Tutor Desk account."}
+  catch(e){DB=null}}
+ if(!DB){pupils=store.get(LSK.pupils,[]);sessions=store.get(LSK.sessions,[]);notes=store.get(LSK.notes,[]);preps=store.get(LSK.preps,[]);invoices=store.get(LSK.invoices,[]);settings=store.get("td-settings",{});
+  storeWhere="We couldn't reach your account just now, so changes are being kept in this browser only. Refresh the page to reconnect."}
+ dataReady=true;sortP();fillPupilSel();renderView()}
+function sortP(){pupils.sort((a,b)=>(a.name||"").localeCompare(b.name||""))}
+async function put(n,o){if(!o.id)o.id=nid();const a=arr(n),i=a.findIndex(x=>x.id===o.id);if(i<0)a.push(o);else a[i]=o;
+ if(DB){try{await base().collection(n).doc(o.id).set(JSON.parse(JSON.stringify(o)));return true}
+  catch(e){toast(e&&e.code==="quota_exceeded"?"Storage is full. Delete old records to save new ones.":"Couldn't save. Check your connection and try again.");return false}}
+ store.set(LSK[n],a);return true}
+async function del(n,id){const a=arr(n),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);
+ if(DB){try{await base().collection(n).doc(id).delete()}catch(e){toast("Couldn't delete. Try again.")}}else store.set(LSK[n],a)}
+async function saveSettings(){if(DB){try{await base().set({settings:JSON.parse(JSON.stringify(settings))})}catch(e){toast("Couldn't save your details.")}}else store.set("td-settings",settings)}
+
+/* pupil context for the AI tools */
+const NTAGS=["General","Parent contact","Learning needs","Homework","Exam info","Wellbeing"];
+const pNotes=id=>notes.filter(x=>x.pid===id).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.at||"").localeCompare(a.at||""));
+function noteCtx(id){const ns=pNotes(id),use=[...ns.filter(x=>x.pinned),...ns.filter(x=>!x.pinned).slice(0,6)];
+ return use.length?`\nTutor's notes (pinned first):\n${use.map(x=>`- [${x.tag||"General"}${x.pinned?", pinned":""}] ${fd(x.date)}: ${x.text}`).join("\n")}`:""}
+function pupilCtx(id=curPupil,n=8){const p=pById(id);if(!p)return"";const ss=pSess(p.id).slice(0,n);
+ return `\n\nPUPIL RECORD (use it to personalise; don't invent anything beyond it):\nName: ${p.name}. ${[p.level,p.subject,p.board].filter(Boolean).join(", ")}. Working at: ${p.current||"not given"}. Target: ${p.target||"not given"}.\nNeeds and notes: ${p.notes||"none"}\nRecent sessions, newest first:\n${ss.length?ss.map(s=>`- ${fd(s.date)} (${s.mins||60} min): ${s.topic||"no topic"}${s.score?`; score ${s.score}`:""}${s.notes?`; notes: ${s.notes}`:""}${s.next?`; next time: ${s.next}`:""}`).join("\n"):"- none logged yet"}`+noteCtx(p.id)}
+function pupilSelHtml(){return `<label>Pupil <span class="h">(optional, personalises the result)</span><select id="pupilSel"><option value="">No pupil selected</option>${pupils.map(p=>`<option value="${esc(p.id)}"${p.id===curPupil?" selected":""}>${esc(p.name)}</option>`).join("")}</select></label>`}
+function fillPupilSel(){const w=$("#psw");if(w)w.innerHTML=pupilSelHtml()}
+function applyPupil(p){if(!p)return;const set=(id,v)=>{const el=document.getElementById(id);if(el&&v)el.value=v};
+ set("subject",p.subject);set("level",p.level);set("board",p.board);
+ for(const id of ["who","good","next","period"]){const el=document.getElementById(id),f=TOOLS[tab].f.find(x=>x.id===id);if(el&&f&&el.value===f.v)el.value=""}
+ if(tab==="report"){const el=$("#name");if(el)el.value=p.name;set("email",p.email);set("tutor",settings.name);
+  const ss=pSess(p.id);const pr=$("#period");if(pr&&!pr.value&&ss.length)pr.value=`${Math.min(ss.length,10)} sessions since ${fd(ss[Math.min(ss.length,10)-1].date,{day:"numeric",month:"long"})}`}
+ store.set("td-f-"+tab,vals())}
+function goTool(k,topic){view="tool";store.set("td-view2","tool");tab=k;store.set("td-tab",k);setView();form();applyPupil(pById(curPupil));
+ if(topic&&$("#topic")){$("#topic").value=topic;store.set("td-f-"+tab,vals())}
+ convo=[];show("",false);const p=pById(curPupil);status(p?`${p.name}'s record is attached. Check the form, then press Generate.`:"");window.scrollTo(0,0)}
+
+/* views */
+const XT=()=>[["pupils","Pupils"],...Object.entries(TOOLS).map(([k,t])=>[k,t.n]),["papers","Past papers"],["invoice","Invoices"]];
+function setView(){$("main.work").hidden=view!=="tool";$("#dv").hidden=view!=="today";$("#wv").hidden=view!=="prep";$("#pv").hidden=view!=="pupils";$("#iv").hidden=view!=="invoice";$("#ppv").hidden=view!=="papers";tabs();if(view!=="tool")renderView()}
+function renderView(){if(view==="today")renderToday();else if(view==="prep")renderPrep();else if(view==="pupils")renderPupils();else if(view==="invoice")renderInv();else if(view==="papers")renderPapers()}
+const opts=(list,cur)=>list.map(o=>`<option${o===cur?" selected":""}>${esc(o)}</option>`).join("");
+function profileForm(p){p=p||{};return `<form class="card" id="pform"><h3>${p.id?"Edit "+esc(p.name):"New pupil"}</h3>
+ <label>First name<input id="p_name" required value="${esc(p.name||"")}" autocomplete="off"></label>
+ <div class="row"><label>Subject<input id="p_subject" list="l-psub" value="${esc(p.subject||"")}"><datalist id="l-psub">${SUBJ.map(o=>`<option value="${esc(o)}">`).join("")}</datalist></label>
+ <label>Level<select id="p_level">${opts(LEVELS,p.level||"GCSE Higher")}</select></label></div>
+ <label>Exam board<select id="p_board">${opts(BOARDS,p.board||"Not exam-specific")}</select></label>
+ <div class="row"><label>Working at<input id="p_current" value="${esc(p.current||"")}" placeholder="e.g. Grade 5"></label><label>Target<input id="p_target" value="${esc(p.target||"")}" placeholder="e.g. Grade 7"></label></div>
+ <div class="row"><label>Parent's name<input id="p_parent" value="${esc(p.parent||"")}"></label><label>Rate per hour (£)<input id="p_rate" type="number" min="0" step="0.5" inputmode="decimal" value="${esc(p.rate??"")}"></label></div>
+ <label>Parent's email<input id="p_email" type="email" value="${esc(p.email||"")}"></label>
+ <label>Needs and notes <span class="h">(optional)</span><textarea id="p_notes" placeholder="e.g. dyslexic, prefers sans-serif worksheets; loves football examples">${esc(p.notes||"")}</textarea></label>
+ <div class="go"><button class="btn">Save pupil</button>${p.id?`<button type="button" class="btn alt" id="pdel">Delete pupil</button>`:""}</div></form>`}
+function sessionForm(){return `<form class="card" id="sform"><h3>Log a session</h3>
+ <div class="row"><label>Date<input type="date" id="s_date" value="${today()}" required></label><label>Length<select id="s_mins">${[30,45,60,75,90,120].map(m=>`<option value="${m}"${m===60?" selected":""}>${m} min</option>`).join("")}</select></label></div>
+ <label>Topic covered<input id="s_topic" placeholder="e.g. Simultaneous equations"></label>
+ <label>Score <span class="h">(optional, e.g. 31/40 or 72%)</span><input id="s_score" inputmode="text"></label>
+ <label>How it went<textarea id="s_notes" placeholder="What clicked, what didn't, homework set"></textarea></label>
+ <label>Next time<input id="s_next" placeholder="e.g. Elimination with negative coefficients"></label>
+ <button class="btn">Save session</button></form>`}
+function pupilBook(p){const ss=pSess(p.id),sc=ss.filter(s=>pct(s.score)!=null),hrs=ss.reduce((a,s)=>a+(+s.mins||0),0)/60;
+ const change=sc.length>1?pct(sc[0].score)-pct(sc[sc.length-1].score):null;
+ return `<section class="book"><div class="bar"><h2>${esc(p.name)}</h2><div class="acts"><button type="button" data-go="plan">Plan next lesson</button><button type="button" data-go="qs">Practice questions</button><button type="button" data-go="report">Parent update</button><button type="button" data-go="invoice">Invoice</button></div></div>
+ <div class="pbody">
+ <p class="meta">${esc([p.level,p.subject,p.board&&p.board!=="Not exam-specific"?p.board:""].filter(Boolean).join(" · "))}${p.current||p.target?` · working at ${esc(p.current||"?")}, target ${esc(p.target||"?")}`:""}</p>
+ <div class="stats"><div><b>${ss.length}</b><span>sessions</span></div><div><b>${+hrs.toFixed(1)}</b><span>hours taught</span></div><div><b>${sc.length?Math.round(pct(sc[0].score))+"%":"–"}</b><span>latest score</span></div><div><b>${change==null?"–":(change>0?"+":"")+Math.round(change)}</b><span>points since first score</span></div></div>
+ ${sc.length>1?`<div class="fig"><svg id="psvg" role="img" aria-label="${esc(p.name)}'s scores over time"></svg></div>`:`<p class="note">Log a score in two or more sessions to see a progress chart.</p>`}
+ ${notesHtml(p)}
+ <div class="ai"><button class="btn alt" type="button" id="prev">AI progress review</button><div id="prevout" class="mini"></div></div>
+ <h3>Sessions</h3>
+ ${ss.length?`<div class="tbl"><table><thead><tr><th>Date</th><th>Topic</th><th>Score</th><th>How it went</th><th>Next time</th><th></th></tr></thead><tbody>${ss.map(s=>`<tr><td class="nw">${esc(fd(s.date))}<br><small>${esc(s.mins||60)} min</small></td><td>${esc(s.topic||"")}</td><td class="nw">${esc(s.score||"")}</td><td>${esc(s.notes||"")}</td><td>${esc(s.next||"")}</td><td><button type="button" class="x" data-sdel="${esc(s.id)}">Delete</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="empty">No sessions logged yet. Use “Log a session” after each lesson.</p>`}
+ </div></section>`}
+function notesHtml(p){const all=pNotes(p.id),ns=noteTag==="all"?all:all.filter(x=>(x.tag||"General")===noteTag);
+ const used=NTAGS.filter(t=>all.some(x=>(x.tag||"General")===t));
+ const item=x=>editNote===x.id?`<li class="nitem e"><form class="nedit" data-nid="${esc(x.id)}"><div class="row"><select id="ne_tag" aria-label="Note type">${opts(NTAGS,x.tag||"General")}</select><input type="date" id="ne_date" value="${esc(x.date||today())}" aria-label="Date"></div><textarea id="ne_text" aria-label="Note">${esc(x.text)}</textarea><div class="nact"><button class="btn">Save</button><button type="button" class="btn alt" data-ncancel="1">Cancel</button></div></form></li>`
+  :`<li class="nitem${x.pinned?" pin":""}"><div class="nh"><span class="tag t${NTAGS.indexOf(x.tag||"General")}">${esc(x.tag||"General")}</span><small>${esc(fd(x.date))}${x.pinned?" · pinned":""}</small></div><p>${esc(x.text).replace(/\n/g,"<br>")}</p>
+   <div class="nact"><button type="button" class="x" data-npin="${esc(x.id)}">${x.pinned?"Unpin":"Pin"}</button><button type="button" class="x" data-nedit="${esc(x.id)}">Edit</button><button type="button" class="x" data-ndel="${esc(x.id)}">Delete</button></div></li>`;
+ return `<div class="notes"><h3>Notes</h3>
+ <form class="nadd" id="nform"><textarea id="n_text" placeholder="e.g. Mum emailed: mock exam moved to 12 January. Prefers diagrams to written explanations." aria-label="New note"></textarea>
+ <div class="row"><select id="n_tag" aria-label="Note type">${opts(NTAGS,"General")}</select><button class="btn">Add note</button></div></form>
+ ${all.length>2&&used.length>1?`<div class="chips">${["all",...used].map(t=>`<button type="button" data-ntag="${esc(t)}" class="${t===noteTag?"on":""}">${t==="all"?`All (${all.length})`:`${esc(t)} (${all.filter(x=>(x.tag||"General")===t).length})`}</button>`).join("")}</div>`:""}
+ ${ns.length?`<ul class="nlist">${ns.map(item).join("")}</ul>`:`<p class="empty">${all.length?"No notes of this type.":"No notes yet. Pinned notes are always shared with the AI tools."}</p>`}</div>`}
+function renderPupils(){const el=$("#pv");if(!dataReady){el.innerHTML=`<p class="intro">Loading your pupils…</p>`;return}
+ const p=pById(selP);
+ const list=pupils.map(x=>{const ss=pSess(x.id);return `<button type="button" class="pc${x.id===selP?" on":""}" data-p="${esc(x.id)}"><b>${esc(x.name)}</b><small>${esc([x.level,x.subject].filter(Boolean).join(" · ")||"No details yet")}${ss[0]?` · last seen ${esc(fd(ss[0].date,{day:"numeric",month:"short"}))}`:""}</small></button>`}).join("");
+ const left=`<div class="side"><p class="intro">Keep a record for each pupil: level, targets and every session. The AI tools use it to personalise plans, questions and parent updates.</p>
+  <div class="plist">${list||`<p class="empty">No pupils yet. Add your first one.</p>`}</div>
+  <button class="btn alt" type="button" id="padd">Add a pupil</button>
+  ${p||selP==="new"?profileForm(p):""}${p?sessionForm():""}
+  <p class="note">${esc(storeWhere)} Use first names only.</p></div>`;
+ const right=p?pupilBook(p):`<section class="book"><div class="bar"><h2>Pupil record</h2></div><article class="page"><p class="empty">Choose a pupil or add a new one to see their sessions and progress.</p></article></section>`;
+ el.innerHTML=left+right;if(p)drawChart(p)}
+function drawChart(p){const s=$("#psvg");if(chartRO){chartRO.disconnect();chartRO=null}if(!s)return;
+ const pts=pSess(p.id).filter(x=>pct(x.score)!=null).reverse();
+ const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const L=40,R=14,T=12,B=26,iw=W-L-R,ih=H-T-B;
+  const t0=pd(pts[0].date).getTime(),t1=pd(pts[pts.length-1].date).getTime(),span=t1-t0;
+  const X=(d,i)=>L+(span?(pd(d).getTime()-t0)/span:i/(pts.length-1))*iw,Y=v=>T+ih-v/100*ih;
+  let g="";for(const v of [0,25,50,75,100])g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--soft)">${v}%</text>`;
+  const xy=pts.map((x,i)=>[X(x.date,i),Y(pct(x.score))]);
+  g+=`<path d="${xy.map(([x,y],i)=>`${i?"L":"M"}${x.toFixed(1)},${y.toFixed(1)}`).join("")}" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  g+=pts.map((x,i)=>`<circle cx="${xy[i][0]}" cy="${xy[i][1]}" r="4.5" fill="var(--paper)" stroke="var(--red)" stroke-width="2.5"><title>${esc(fd(x.date))}: ${esc(x.score)}</title></circle>`).join("");
+  const f=d=>esc(fd(d,{day:"numeric",month:"short"}));
+  g+=`<text x="${L}" y="${H-6}" font-size="12" fill="var(--soft)">${f(pts[0].date)}</text><text x="${W-R}" y="${H-6}" font-size="12" text-anchor="end" fill="var(--soft)">${f(pts[pts.length-1].date)}</text>`;
+  s.innerHTML=g};
+ chartRO=new ResizeObserver(draw);chartRO.observe(s);draw()}
+async function review(p){const out=$("#prevout");if(!sample){out.innerHTML=`<p class="empty">AI isn't available in this view.</p>`;return}
+ const b=$("#prev");b.disabled=true;out.innerHTML=`<p class="empty">Reviewing ${esc(p.name)}'s sessions…</p>`;
+ try{const r=await sample(SYS+`\n\nReview this pupil's progress for their tutor. Give: ### Trend (2–3 sentences using the scores and notes); ### Strengths; ### Gaps to close (most important first); ### Plan for the next 3 sessions (one line each: topic and activity); ### Line for parents (one sentence). Be specific to the record. If there's too little data, say exactly what to log next time.`+pupilCtx(p.id,20),{cache:false,onText:({text})=>{out.innerHTML=md(text)}});out.innerHTML=md(r.text);track("review")}
+ catch(e){out.innerHTML=`<p class="empty">${e&&e.code==="rate_limited"?"Too busy right now. Try again in a minute.":"The review couldn't run. Try again."}</p>`}
+ finally{b.disabled=false}}
+
+$("#pv").addEventListener("click",async e=>{const t=e.target;let b;
+ if(b=t.closest("[data-p]")){noteTag="all";editNote=null;selP=b.dataset.p;store.set("td-selp",selP);renderPupils();return}
+ if(t.id==="padd"){selP="new";renderPupils();$("#p_name").focus();return}
+ if(t.id==="pdel"){twoStep(t,async()=>{const id=selP;for(const s of pSess(id))await del("sessions",s.id);for(const n of pNotes(id))await del("notes",n.id);await del("pupils",id);if(curPupil===id){curPupil="";store.set("td-pupil","")}selP="";store.set("td-selp","");fillPupilSel();renderPupils();toast("Pupil deleted.")});return}
+ if(b=t.closest("[data-sdel]")){twoStep(b,async()=>{await del("sessions",b.dataset.sdel);renderPupils()});return}
+ if(t.id==="prev"){const p=pById(selP);if(p)review(p);return}
+ if(b=t.closest("[data-ntag]")){noteTag=b.dataset.ntag;renderPupils();return}
+ if(b=t.closest("[data-npin]")){const x=notes.find(n=>n.id===b.dataset.npin);if(x&&await put("notes",{...x,pinned:!x.pinned}))renderPupils();return}
+ if(b=t.closest("[data-nedit]")){editNote=b.dataset.nedit;renderPupils();$("#ne_text")&&$("#ne_text").focus();return}
+ if(t.closest("[data-ncancel]")){editNote=null;renderPupils();return}
+ if(b=t.closest("[data-ndel]")){twoStep(b,async()=>{await del("notes",b.dataset.ndel);renderPupils();toast("Note deleted.")});return}
+ if(b=t.closest("[data-go]")){const k=b.dataset.go,p=pById(selP);if(!p)return;
+  if(k==="invoice"){invP=p.id;store.set("td-invp",invP);view="invoice";store.set("td-view2",view);setView();return}
+  curPupil=p.id;store.set("td-pupil",curPupil);const last=pSess(p.id)[0];goTool(k,k==="report"?"":(last&&(last.next||last.topic))||"")}});
+$("#pv").addEventListener("submit",async e=>{e.preventDefault();const v=id=>(document.getElementById(id)?.value||"").trim();
+ if(e.target.id==="pform"){if(!v("p_name")){$("#p_name").focus();return}
+  const o={...(pById(selP)||{}),name:v("p_name"),subject:v("p_subject"),level:v("p_level"),board:v("p_board"),current:v("p_current"),target:v("p_target"),parent:v("p_parent"),rate:v("p_rate")===""?"":+v("p_rate"),email:v("p_email"),notes:v("p_notes")};
+  if(await put("pupils",o)){selP=o.id;store.set("td-selp",selP);sortP();fillPupilSel();renderPupils();toast(`${o.name} saved.`)}}
+ if(e.target.id==="nform"){const t=v("n_text");if(!t){$("#n_text").focus();return}
+  const d=new Date();if(await put("notes",{pid:selP,text:t,tag:v("n_tag")||"General",date:today(),at:d.toISOString(),pinned:false})){noteTag="all";renderPupils();toast("Note added.")}return}
+ if(e.target.classList.contains("nedit")){const x=notes.find(n=>n.id===e.target.dataset.nid),t=v("ne_text");if(!x)return;if(!t){$("#ne_text").focus();return}
+  if(await put("notes",{...x,text:t,tag:v("ne_tag")||"General",date:v("ne_date")||x.date})){editNote=null;renderPupils();toast("Note saved.")}return}
+ if(e.target.id==="sform"){if(!v("s_date")){$("#s_date").focus();return}
+  const o={pid:selP,date:v("s_date"),mins:+v("s_mins")||60,topic:v("s_topic"),score:v("s_score"),notes:v("s_notes"),next:v("s_next")};
+  if(await put("sessions",o)){renderPupils();toast("Session saved.")}}});
+
+/* invoices */
+function monthRange(){const d=new Date();return [ymd(new Date(d.getFullYear(),d.getMonth(),1)),ymd(new Date(d.getFullYear(),d.getMonth()+1,0))]}
+function invLines(pid,from,to){const p=pById(pid),rate=+(p&&p.rate)||0;
+ return pSess(pid).filter(s=>s.date>=from&&s.date<=to).reverse().map(s=>({date:s.date,topic:s.topic||"Tutoring session",mins:+s.mins||60,rate,amount:Math.round((+s.mins||60)/60*rate*100)/100}))}
+function invoiceMd(i){const b=i.biz||settings;
+ return `Subject: Invoice ${i.no} – tutoring for ${i.pname}
+
+**From:** ${[b.name,b.email].filter(Boolean).join(", ")||"Add your details under “Your details on invoices”"}${b.addr?`\n${b.addr.replace(/\s*\n\s*/g,", ")}`:""}
+
+**To:** ${i.parent?`${i.parent}, parent or carer of ${i.pname}`:`Parent or carer of ${i.pname}`}
+
+**Invoice date:** ${fd(i.date,LONG)}. **Due:** ${fd(i.due,LONG)}
+
+**Period:** ${fd(i.from,LONG)} to ${fd(i.to,LONG)}
+
+| Date | Session | Length | Rate | Amount |
+|---|---|---|---|---|
+${i.lines.map(l=>`| ${fd(l.date)} | ${String(l.topic).replace(/\|/g,"/")} | ${l.mins} min | ${gbp(l.rate)}/hr | ${gbp(l.amount)} |`).join("\n")}
+| | | | **Total** | **${gbp(i.total)}** |
+
+### How to pay
+${(b.pay||"Add your payment details under “Your details on invoices”.").replace(/\s*\n\s*/g,", ")}
+
+Please use **${i.no}** as the payment reference. Thank you.`}
+function setMail(pre,to,subj,text){const e=encodeURIComponent;
+ $(`#${pre}G`).href=`https://mail.google.com/mail/?view=cm&fs=1&to=${e(to)}&su=${e(subj)}&body=${e(text)}`;
+ $(`#${pre}O`).href=`https://outlook.live.com/mail/0/deeplink/compose?to=${e(to)}&subject=${e(subj)}&body=${e(text)}`;
+ $(`#${pre}A`).href=`mailto:${e(to)}?subject=${e(subj)}&body=${e(text)}`}
+function invEmail(i){const {subj,body}=splitSubject(invoiceMd(i)),b=i.biz||settings;
+ return {subj,text:`Dear ${i.parent||"parent or carer"},\n\nPlease find invoice ${i.no} for ${i.pname}'s tutoring below. The total is ${gbp(i.total)}, due by ${fd(i.due,LONG)}.\n\n${toText(body)}\n\nKind regards,\n${b.name||""}`.trim()}}
+function invPreview(){const el=$("#i_prev");if(!el)return;const pid=$("#i_p").value,p=pById(pid),ls=invLines(pid,$("#i_from").value,$("#i_to").value);
+ const tot=ls.reduce((a,l)=>a+l.amount,0),h=ls.reduce((a,l)=>a+l.mins,0)/60;
+ el.textContent=!ls.length?"No sessions logged for these dates.":`${ls.length} session${ls.length>1?"s":""}, ${+h.toFixed(2)} hours, ${gbp(tot)}.`+(p&&!p.rate?` ${p.name} has no hourly rate yet: add one on the Pupils tab.`:"")}
+function renderInv(){const el=$("#iv");if(!dataReady){el.innerHTML=`<p class="intro">Loading…</p>`;return}
+ const [a,b]=monthRange(),st=settings,owed=invoices.filter(i=>!i.paid).reduce((s,i)=>s+(+i.total||0),0);
+ const sorted=[...invoices].sort((x,y)=>(y.date||"").localeCompare(x.date||"")||(y.no||"").localeCompare(x.no||""));
+ const i=invoices.find(x=>x.id===invShow);
+ const left=`<div class="side"><p class="intro">Turn logged sessions into an invoice in one tap, then email it or save it as a PDF.</p>
+ ${pupils.length?`<form class="card" id="iform"><h3>New invoice</h3>
+  <label>Pupil<select id="i_p">${pupils.map(p=>`<option value="${esc(p.id)}"${p.id===invP?" selected":""}>${esc(p.name)}${p.rate?` (${gbp(p.rate)}/hr)`:""}</option>`).join("")}</select></label>
+  <div class="row"><label>From<input type="date" id="i_from" value="${a}" required></label><label>To<input type="date" id="i_to" value="${b}" required></label></div>
+  <p class="note" id="i_prev"></p><button class="btn">Create invoice</button></form>`
+  :`<div class="card"><p class="empty">Add a pupil and log some sessions first.</p><button class="btn alt" type="button" data-view="pupils">Go to Pupils</button></div>`}
+ ${sorted.length?`<div class="card"><h3>Invoices<small>${gbp(owed)} unpaid</small></h3><ul class="ilist">${sorted.map(x=>`<li><button type="button" data-inv="${esc(x.id)}" class="${x.id===invShow?"on":""}"><b>${esc(x.no)} · ${esc(x.pname)}</b><small>${esc(fd(x.date))} · ${gbp(x.total)}</small></button><button type="button" class="pill${x.paid?" paid":""}" data-paid="${esc(x.id)}" aria-label="${x.paid?"Paid. Tap to mark unpaid":"Unpaid. Tap to mark paid"}">${x.paid?"Paid":"Unpaid"}</button></li>`).join("")}</ul></div>`:""}
+ <details class="card"${st.name?"":" open"}><summary><b>Your details on invoices</b></summary><form id="bform">
+  <label>Your name or business<input id="b_name" value="${esc(st.name||"")}"></label>
+  <label>Email<input id="b_email" type="email" value="${esc(st.email||"")}"></label>
+  <label>Address <span class="h">(optional)</span><textarea id="b_addr">${esc(st.addr||"")}</textarea></label>
+  <label>Payment details<textarea id="b_pay" placeholder="e.g. Bank transfer to J Smith, sort code 00-00-00, account 00000000">${esc(st.pay||"")}</textarea></label>
+  <div class="row"><label>Pay within (days)<input id="b_days" type="number" min="0" value="${esc(st.days??14)}"></label><label>Next invoice number<input id="b_no" type="number" min="1" value="${esc(st.next??1)}"></label></div>
+  <button class="btn alt">Save details</button></form></details>
+ <p class="note">${esc(storeWhere)}</p></div>`;
+ const right=i?`<section class="book"><div class="bar"><h2>${esc(i.no)}</h2><div class="acts"><button type="button" id="icopy">Copy</button>${dl?`<button type="button" id="ipdf">PDF</button><button type="button" id="idoc">Word</button>`:""}<button type="button" id="idel">Delete</button></div></div>
+  <div class="send"><b>Send to ${esc(i.parent||"parents")}</b><div class="sbtn"><a id="iG" target="_blank" rel="noopener">Gmail</a><a id="iO" target="_blank" rel="noopener">Outlook</a><a id="iA">Email app</a><button type="button" id="iC">Copy email</button></div>
+  <p class="note">${i.email?`To: ${esc(i.email)}. `:"Add the parent's email on the Pupils tab to fill in the To line. "}Save the PDF first if you want to attach it. Nothing is sent until you press Send.</p></div>
+  <article class="page">${md(splitSubject(invoiceMd(i)).body)}</article></section>`
+  :`<section class="book"><div class="bar"><h2>Invoice</h2></div><article class="page"><p class="empty">Create an invoice or pick one from your list to see it here.</p></article></section>`;
+ el.innerHTML=left+right;invPreview();
+ if(i){const m=invEmail(i);setMail("i",i.email||"",m.subj,m.text)}}
+$("#iv").addEventListener("change",e=>{if(["i_p","i_from","i_to"].includes(e.target.id)){if(e.target.id==="i_p"){invP=e.target.value;store.set("td-invp",invP)}invPreview()}});
+$("#iv").addEventListener("submit",async e=>{e.preventDefault();const v=id=>(document.getElementById(id)?.value||"").trim();
+ if(e.target.id==="bform"){settings={...settings,name:v("b_name"),email:v("b_email"),addr:v("b_addr"),pay:v("b_pay"),days:Math.max(0,+v("b_days")||0),next:Math.max(1,parseInt(v("b_no"))||1)};await saveSettings();renderInv();toast("Details saved.");return}
+ if(e.target.id==="iform"){const pid=v("i_p"),p=pById(pid),from=v("i_from"),to=v("i_to");if(!p)return;if(from>to){toast("The From date is after the To date.");return}
+  const lines=invLines(pid,from,to);if(!lines.length){toast(`No sessions logged for ${p.name} in those dates.`);return}
+  const n=settings.next||1,d=new Date(),due=new Date(d.getFullYear(),d.getMonth(),d.getDate()+(+settings.days>=0&&settings.days!==""?+settings.days:14));
+  const inv={no:`INV-${String(n).padStart(4,"0")}`,pid,pname:p.name,parent:p.parent||"",email:p.email||"",from,to,date:today(),due:ymd(due),lines,total:Math.round(lines.reduce((a,l)=>a+l.amount,0)*100)/100,paid:false,
+   biz:{name:settings.name||"",email:settings.email||"",addr:settings.addr||"",pay:settings.pay||""}};
+  if(await put("invoices",inv)){settings={...settings,next:n+1};await saveSettings();invShow=inv.id;renderInv();track("invoice");toast(`${inv.no} created.`);
+   if(!p.rate)toast(`${p.name} has no hourly rate, so the total is £0. Add a rate on the Pupils tab and create it again.`)}}});
+$("#iv").addEventListener("click",async e=>{const t=e.target;let b;const i=invoices.find(x=>x.id===invShow);
+ if(b=t.closest("[data-view]")){view=b.dataset.view;store.set("td-view2",view);setView();return}
+ if(b=t.closest("[data-inv]")){invShow=b.dataset.inv;renderInv();return}
+ if(b=t.closest("[data-paid]")){const x=invoices.find(y=>y.id===b.dataset.paid);if(!x)return;const o={...x,paid:!x.paid,paidOn:x.paid?"":today()};if(await put("invoices",o))renderInv();return}
+ if(!i)return;
+ if(t.id==="icopy")navigator.clipboard.writeText(toText(splitSubject(invoiceMd(i)).body)).then(()=>toast("Invoice copied."),()=>toast("Couldn't copy."));
+ if(t.id==="iC"){const m=invEmail(i);navigator.clipboard.writeText(`Subject: ${m.subj}\n\n${m.text}`).then(()=>toast("Email copied."),()=>toast("Couldn't copy."))}
+ if(t.id==="ipdf")saveAs("pdf",invoiceMd(i),`${i.no} ${i.pname}`);
+ if(t.id==="idoc")saveAs("docx",invoiceMd(i),`${i.no} ${i.pname}`);
+ if(t.id==="idel")twoStep(t,async()=>{await del("invoices",i.id);invShow=null;renderInv();toast("Invoice deleted.")})});
+
+/* ---------- past papers ---------- */
+const SME={"AQA":"aqa","Pearson Edexcel":"edexcel","OCR":"ocr","SQA":"sqa"};
+const SITES=[
+ {n:"AQA past paper finder",u:"https://www.aqa.org.uk/find-past-papers-and-mark-schemes",k:"Official",lv:["GCSE","A-level"],b:["AQA"],d:"Question papers, mark schemes and examiner reports for every AQA subject. Most stay online for about three years."},
+ {n:"Pearson Edexcel past papers",u:"https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html",k:"Official",lv:["GCSE","IGCSE","A-level"],b:["Pearson Edexcel"],d:"Search by qualification and subject. The most recent year's papers are kept for schools only."},
+ {n:"OCR past paper finder",u:"https://www.ocr.org.uk/qualifications/past-paper-finder/",k:"Official",lv:["GCSE","A-level"],b:["OCR"],d:"Papers, mark schemes and examiner reports, usually kept online for five years."},
+ {n:"Eduqas past papers",u:"https://eduqas.co.uk/home/past-papers",k:"Official",lv:["GCSE","A-level"],b:["WJEC / Eduqas"],d:"Eduqas papers and mark schemes for England, plus Online Exam Review with marked answers."},
+ {n:"WJEC",u:"https://www.wjec.co.uk/",k:"Official",lv:["GCSE","A-level"],b:["WJEC / Eduqas"],d:"Wales's exam board. Past papers are linked from each qualification's page."},
+ {n:"CCEA",u:"https://ccea.org.uk/",k:"Official",lv:["GCSE","A-level"],b:["CCEA"],d:"Northern Ireland's exam board. Past papers are on each qualification's page."},
+ {n:"SQA past papers",u:"https://www.sqa.org.uk/pastpapers/findpastpaper.htm",k:"Official",lv:["Scottish"],b:["SQA"],d:"National 5, Higher and Advanced Higher papers with marking instructions."},
+ {n:"Cambridge International",u:"https://www.cambridgeinternational.org/programmes-and-qualifications/",k:"Official",lv:["IGCSE","A-level"],b:["Cambridge International"],d:"Open the syllabus (e.g. IGCSE Maths 0580) and choose Past papers. Schools get more on the School Support Hub."},
+ {n:"KS1 and KS2 SATs (GOV.UK)",u:"https://www.gov.uk/government/collections/national-curriculum-assessments-practice-materials",k:"Official",lv:["SATs"],d:"The last three years of SATs papers, mark schemes and scaled-score tables from the Standards and Testing Agency."},
+ {n:"GL Assessment 11+ familiarisation",u:"https://11plus.gl-assessment.co.uk/free-materials/",k:"Official",lv:["11+"],b:["GL Assessment (11+)"],d:"Free familiarisation booklets for English, maths, verbal and non-verbal reasoning."},
+ {n:"Physics & Maths Tutor",u:"https://www.physicsandmathstutor.com/past-papers",k:"Free",lv:["GCSE","IGCSE","A-level"],d:"Past papers sorted by subject and board, plus past-paper questions grouped by topic. Maths, sciences, computer science, English, geography and more."},
+ {n:"Maths Genie",u:"https://www.mathsgenie.co.uk/gcse.php",k:"Free",lv:["GCSE","IGCSE","A-level","SATs"],maths:1,d:"Maths past papers with mark schemes and video solutions for every UK board."},
+ {n:"Corbettmaths practice papers",u:"https://corbettmaths.com/tag/gcse-practice-papers/",k:"Free",lv:["GCSE"],maths:1,d:"Free GCSE maths practice papers with answers. Exam-style, not real past papers."},
+ {n:"Save My Exams",u:"https://www.savemyexams.com/",k:"Free + paid",lv:["GCSE","IGCSE","A-level","Scottish"],d:"Past papers for most boards and subjects, free to download. Revision notes and topic tests need a subscription.",bu:b=>SME[b]?`https://savemyexams.com/learn/past-papers/${SME[b]}-past-papers`:""},
+ {n:"SATs-Papers.co.uk",u:"https://www.sats-papers.co.uk/11-plus-papers/",k:"Free",lv:["11+","SATs"],d:"A large free collection of 11+ and SATs papers with answers, including GL-style practice packs."},
+ {n:"Atom Learning free 11+ tests",u:"https://atomlearning.com/free-11-plus-familiarisation",k:"Free",lv:["11+"],d:"Downloadable full-length 11+ practice tests to sit at home."}];
+const PLV=["All levels","SATs","11+","GCSE","IGCSE","A-level","Scottish"];
+const lvOf=l=>/EYFS|KS1|KS2/.test(l||"")?"SATs":/11\+/.test(l||"")?"11+":/IGCSE/.test(l||"")?"IGCSE":/GCSE|Adult/.test(l||"")?"GCSE":/A-level/.test(l||"")?"A-level":/Scottish/.test(l||"")?"Scottish":"All levels";
+let pf=store.get("td-pf",{lv:"GCSE",b:"Any board",s:"",pid:""});
+const isPaper=s=>s.paper||/^Past paper:/i.test(s.topic||"");
+function siteOK(x){if(pf.lv!=="All levels"&&!x.lv.includes(pf.lv))return false;
+ if(pf.b!=="Any board"&&x.b&&!x.b.includes(pf.b))return false;
+ if(x.maths&&pf.s&&!/math/i.test(pf.s))return false;return true}
+function siteCard(x){const u=(x.bu&&pf.b!=="Any board"&&x.bu(pf.b))||x.u;
+ return `<li class="site"><div class="sh"><b>${esc(x.n)}</b><span class="badge ${x.k==="Official"?"off":x.k==="Free"?"free":"mix"}">${esc(x.k)}</span></div><p>${esc(x.d)}</p><a class="open" href="${esc(u)}" target="_blank" rel="noopener">Open site<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg></a></li>`}
+function renderPapers(){const el=$("#ppv");if(!dataReady){el.innerHTML=`<p class="intro">Loading…</p>`;return}
+ const p=pById(pf.pid),list=SITES.filter(siteOK),off=list.filter(x=>x.k==="Official"),oth=list.filter(x=>x.k!=="Official");
+ const done=p?pSess(p.id).filter(isPaper):[];
+ const left=`<div class="side"><p class="intro">Find real past papers for each pupil, then mark them with the camera and track the scores.</p>
+ <form class="card" id="pfform"><h3>Find papers</h3>
+  <label>Pupil <span class="h">(optional, fills in the rest)</span><select id="pf_pid"><option value="">No pupil selected</option>${pupils.map(x=>`<option value="${esc(x.id)}"${x.id===pf.pid?" selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
+  <div class="row"><label>Level<select id="pf_lv">${opts(PLV,pf.lv)}</select></label><label>Exam board<select id="pf_b">${opts(["Any board",...BOARDS.filter(b=>b!=="Not exam-specific")],pf.b)}</select></label></div>
+  <label>Subject<input id="pf_s" list="l-pfs" value="${esc(pf.s)}" placeholder="e.g. Maths"><datalist id="l-pfs">${SUBJ.map(o=>`<option value="${esc(o)}">`).join("")}</datalist></label></form>
+ ${pupils.length?`<form class="card" id="plog"><h3>Log a past paper</h3>
+  <label>Pupil<select id="pl_pid">${pupils.map(x=>`<option value="${esc(x.id)}"${x.id===pf.pid?" selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
+  <label>Paper<input id="pl_name" required placeholder="e.g. AQA June 2023 Paper 1 Higher"></label>
+  <div class="row"><label>Score<input id="pl_score" placeholder="e.g. 54/80"></label><label>Date<input type="date" id="pl_date" value="${today()}"></label></div>
+  <label>Notes <span class="h">(optional)</span><input id="pl_notes" placeholder="e.g. Lost marks on Q14 vectors"></label>
+  <button class="btn">Save to pupil's record</button><p class="note">Saved scores appear in the pupil's progress chart.</p></form>`:`<div class="card"><p class="empty">Add a pupil on the Pupils tab to track which papers they've done.</p></div>`}
+ ${p?`<div class="card"><h3>${esc(p.name)}'s papers<small>${done.length} done</small></h3>${done.length?`<ul class="dlist">${done.map(s=>`<li><span>${esc((s.topic||"").replace(/^Past paper:\s*/i,""))}</span><small>${esc(fd(s.date))}${s.score?` · ${esc(s.score)}`:""}</small></li>`).join("")}</ul>`:`<p class="empty">None logged yet.</p>`}</div>`:""}
+ </div>`;
+ const right=`<section class="book"><div class="bar"><h2>Past paper sites</h2><span class="note">${list.length} match${list.length===1?"":"es"}</span></div><div class="pbody">
+  <ol class="flow"><li><b>Open a paper</b><span>Pick a site below. It opens in a new tab.</span></li><li><b>Mark it here</b><span>Photograph the pupil's answers and the mark scheme.</span><button type="button" class="btn alt" data-pgo="mark">Mark with camera</button></li><li><b>Fix the gaps</b><span>Turn weak questions into fresh practice.</span><button type="button" class="btn alt" data-pgo="qs">Make similar questions</button></li></ol>
+  ${off.length?`<h3>Official exam boards</h3><ul class="sites">${off.map(siteCard).join("")}</ul>`:""}
+  ${oth.length?`<h3>Free and other sites</h3><ul class="sites">${oth.map(siteCard).join("")}</ul>`:""}
+  ${list.length?"":`<p class="empty">No sites match. Try “Any board” or “All levels”.</p>`}
+  <p class="note">Tutor Desk links to these sites and isn't connected to or endorsed by them. Papers are copyright of the exam boards: use them for your own teaching and don't re-share them publicly.</p>
+ </div></section>`;
+ el.innerHTML=left+right}
+$("#ppv").addEventListener("change",e=>{const id=e.target.id;
+ if(id==="pf_pid"){pf.pid=e.target.value;const p=pById(pf.pid);if(p){pf.lv=lvOf(p.level);pf.b=p.board&&p.board!=="Not exam-specific"?p.board:"Any board";pf.s=p.subject||""}}
+ if(id==="pf_lv")pf.lv=e.target.value;if(id==="pf_b")pf.b=e.target.value;
+ if(["pf_pid","pf_lv","pf_b"].includes(id)){store.set("td-pf",pf);renderPapers()}});
+$("#ppv").addEventListener("input",e=>{if(e.target.id==="pf_s"){pf.s=e.target.value;store.set("td-pf",pf);clearTimeout(pf._t);pf._t=setTimeout(()=>{const pos=e.target.selectionStart;renderPapers();const i=$("#pf_s");i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}},350)}});
+$("#ppv").addEventListener("submit",async e=>{e.preventDefault();if(e.target.id!=="plog")return;const v=id=>(document.getElementById(id)?.value||"").trim();
+ const name=v("pl_name");if(!name){$("#pl_name").focus();return}
+ const o={pid:v("pl_pid"),date:v("pl_date")||today(),mins:60,topic:"Past paper: "+name,score:v("pl_score"),notes:v("pl_notes"),next:"",paper:true};
+ if(await put("sessions",o)){pf.pid=o.pid;store.set("td-pf",pf);renderPapers();toast("Paper saved to "+(pById(o.pid)?.name||"pupil")+"'s record.")}});
+$("#ppv").addEventListener("click",e=>{const b=e.target.closest("[data-pgo]");if(!b)return;if(pf.pid){curPupil=pf.pid;store.set("td-pupil",curPupil)}goTool(b.dataset.pgo,"")});
+
+/* ---------- today dashboard + usage ---------- */
+const SAVE={plan:30,qs:25,report:15,mark:10,explain:10,ask:5,review:15,invoice:10};
+function usage(){const m=today().slice(0,7),u=store.get("td-usage",{});if(u.m!==m){u.m=m;u.min=0;u.n=0}return u}
+function track(k){const u=usage();u.min=(u.min||0)+(SAVE[k]||5);u.n=(u.n||0)+1;u.total=(u.total||0)+1;store.set("td-usage",u)}
+function openTool(k){tab=k;store.set("td-tab",tab);view="tool";store.set("td-view2",view);setView();form();convo=[];$("#audit").hidden=true;
+ const last=store.get("td-hist",[]).find(h=>h.k===tab);show(last?last.text:(tab==="plan"?SAMPLE:""),!last&&tab==="plan");if(tab==="ask")chatRender();status("");window.scrollTo(0,0)}
+function goView(v){view=v;store.set("td-view2",v);setView();window.scrollTo(0,0)}
+const daysAgo=d=>Math.round((pd(today())-pd(d))/864e5);
+function attention(){const out=[],t=today();
+ for(const i of invoices.filter(i=>!i.paid&&i.due&&i.due<t))out.push({lvl:3,txt:`${i.no} for ${i.pname} is ${daysAgo(i.due)} day${daysAgo(i.due)===1?"":"s"} overdue`,sub:gbp(i.total),act:`inv:${i.id}`,btn:"View invoice"});
+ for(const p of pupils){const ss=pSess(p.id),sc=ss.filter(s=>pct(s.score)!=null);
+  if(sc.length>1){const d=pct(sc[0].score)-pct(sc[1].score);if(d<=-5)out.push({lvl:2,txt:`${p.name}'s latest score fell ${Math.round(-d)} points`,sub:`${sc[1].score} → ${sc[0].score}`,act:`review:${p.id}`,btn:"Review progress"})}
+  if(!ss.length)out.push({lvl:1,txt:`No sessions logged for ${p.name} yet`,sub:"Log one after your next lesson",act:`pupil:${p.id}`,btn:"Log session"});
+  else{const d=daysAgo(ss[0].date);if(d>=14)out.push({lvl:1,txt:`${p.name} hasn't had a session for ${d} days`,sub:`Last: ${ss[0].topic||"session"}`,act:`pupil:${p.id}`,btn:"Open record"})}
+  const lastTo=invoices.filter(i=>i.pid===p.id).map(i=>i.to).sort().pop()||"";const un=ss.filter(s=>s.date>lastTo&&s.date<=t);
+  if(un.length>=3)out.push({lvl:1,txt:`${un.length} of ${p.name}'s sessions aren't invoiced`,sub:p.rate?`About ${gbp(un.reduce((a,s)=>a+(+s.mins||60)/60*p.rate,0))}`:"Add an hourly rate first",act:`bill:${p.id}`,btn:"Create invoice"});
+  if(ss.length&&!p.rate)out.push({lvl:0,txt:`${p.name} has no hourly rate`,sub:"Needed for invoices",act:`pupil:${p.id}`,btn:"Add rate"})}
+ return out.sort((a,b)=>b.lvl-a.lvl)}
+function renderToday(){const el=$("#dv");
+ if(!dataReady){el.innerHTML=`<div class="hero"><div class="sk w60"></div><div class="sk w40"></div></div><div class="kpis">${'<div class="kpi sk h"></div>'.repeat(4)}</div>`;return}
+ const n=new Date(),hr=n.getHours(),t=today(),wk0=ymd(new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+6)%7))),mo0=t.slice(0,8)+"01";
+ const wk=sessions.filter(s=>s.date>=wk0&&s.date<=t),mo=sessions.filter(s=>s.date>=mo0&&s.date<=t);
+ const hrs=mo.reduce((a,s)=>a+(+s.mins||60),0)/60,earned=mo.reduce((a,s)=>a+(+s.mins||60)/60*(+(pById(s.pid)?.rate)||0),0);
+ const owed=invoices.filter(i=>!i.paid).reduce((a,i)=>a+(+i.total||0),0),u=usage(),saved=(u.min||0)/60;
+ const att=attention(),recent=[...sessions].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,5);
+ const steps=[["Add your first pupil",pupils.length>0,"go:pupils"],["Log a session",sessions.length>0,"go:pupils"],["Create something with AI",(u.total||0)>0,"tool:plan"],["Add your invoice details",!!settings.name,"go:invoice"]];
+ const left=steps.filter(s=>!s[1]).length;
+ const greet=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening",who=settings.name?`, ${esc(settings.name.split(" ")[0])}`:"";
+ const line=pupils.length?`${wk.length} session${wk.length===1?"":"s"} this week${att.length?` and ${att.length} thing${att.length===1?"":"s"} that need${att.length===1?"s":""} you`:", and nothing needs your attention"}.`:"Set up in two minutes, then let the admin take care of itself.";
+ el.innerHTML=`<div class="hero"><p class="date">${esc(n.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}))}</p><h2>${greet}${who}.</h2><p class="lede">${esc(line)}</p>
+  <div class="qa"><button class="btn" data-a="go:pupils">Log a session</button><button class="btn alt" data-a="tool:plan">Plan a lesson</button><button class="btn alt" data-a="tool:mark">Mark work</button><button class="btn alt" data-a="tool:ask">Ask AI</button></div></div>
+ <div class="kpis">
+  <div class="kpi"><span>Sessions this week</span><b>${wk.length}</b><small>${+hrs.toFixed(1)} hours this month</small></div>
+  <div class="kpi"><span>Earned this month</span><b>${gbp(earned).replace(/\.00$/,"")}</b><small>${pupils.length} pupil${pupils.length===1?"":"s"}</small></div>
+  <div class="kpi${owed?" warn":""}"><span>Unpaid invoices</span><b>${gbp(owed).replace(/\.00$/,"")}</b><small>${invoices.filter(i=>!i.paid).length} outstanding</small></div>
+  <div class="kpi good"><span>Time saved by AI</span><b>${saved?+saved.toFixed(1)+" h":"0 h"}</b><small>${u.n||0} result${u.n===1?"":"s"} this month</small></div></div>
+${prepCard()}
+ <div class="dash">
+  <section class="panel"><h3>Needs your attention</h3>${att.length?`<ul class="att">${att.slice(0,7).map(a=>`<li class="l${a.lvl}"><div><b>${esc(a.txt)}</b><small>${esc(a.sub)}</small></div><button class="x" data-a="${esc(a.act)}">${esc(a.btn)}</button></li>`).join("")}</ul>`:`<p class="empty">${pupils.length?"All clear. Everyone's been seen recently and nothing is overdue.":"Add a pupil and this list will flag missed sessions, falling scores and unpaid invoices."}</p>`}</section>
+  <section class="panel">${left?`<h3>Getting started<small>${4-left} of 4 done</small></h3><div class="prog"><i style="width:${(4-left)*25}%"></i></div><ol class="steps">${steps.map(s=>`<li class="${s[1]?"done":""}"><span>${esc(s[0])}</span>${s[1]?"<em>Done</em>":`<button class="x" data-a="${s[2]}">Start</button>`}</li>`).join("")}</ol>`
+   :`<h3>Recent sessions</h3>${recent.length?`<ul class="rec">${recent.map(s=>`<li><button data-a="pupil:${esc(s.pid)}"><b>${esc(pById(s.pid)?.name||"Pupil")}</b><span>${esc(s.topic||"Session")}</span><small>${esc(fd(s.date,{day:"numeric",month:"short"}))}${s.score?` · ${esc(s.score)}`:""}</small></button></li>`).join("")}</ul>`:`<p class="empty">No sessions yet.</p>`}`}</section></div>
+ <p class="note">${esc(storeWhere)} “Time saved” is an estimate: about 30 minutes per lesson plan, 15 per parent update and 10 per piece of marking.</p>`}
+$("#dv").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const [a,id]=b.dataset.a.split(":");
+ if(a==="go")goView(id);
+ if(a==="tool")openTool(id);
+ if(a==="pupil"){selP=id;store.set("td-selp",selP);goView("pupils")}
+ if(a==="review"){selP=id;store.set("td-selp",selP);goView("pupils");const p=pById(id);if(p)review(p)}
+ if(a==="inv"){invShow=id;goView("invoice")}
+ if(a==="bill"){invP=id;store.set("td-invp",invP);goView("invoice")}});
+$("#subtabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b)openTool(b.dataset.t)});
+
+/* ---------- week prep agent ---------- */
+let preps=[],prepRun=null,prepRunning=null,prog={},prepOpts=store.get("td-prepopts",{plan:true,par:true,prac:false,rem:true}),prepNew=false,prepSel=null;
+const weekStart=()=>{const n=new Date();return ymd(new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+6)%7)))};
+const latestPrep=()=>[...preps].sort((a,b)=>(b.created||"").localeCompare(a.created||""))[0]||null;
+const sleepMs=ms=>new Promise(r=>setTimeout(r,ms));
+function mailHrefs(to,subj,text){const e=encodeURIComponent;return{g:`https://mail.google.com/mail/?view=cm&fs=1&to=${e(to)}&su=${e(subj)}&body=${e(text)}`,o:`https://outlook.live.com/mail/0/deeplink/compose?to=${e(to)}&subject=${e(subj)}&body=${e(text)}`,a:`mailto:${e(to)}?subject=${e(subj)}&body=${e(text)}`}}
+function parseParts(t){const out={};const re=/===\s*(FOCUS|PLAN|PARENT|PRACTICE)\s*===/g;let m,last=null,idx=0;
+ while((m=re.exec(t))){if(last)out[last]=t.slice(idx,m.index).trim();last=m[1];idx=re.lastIndex}if(last)out[last]=t.slice(idx).trim();return out}
+const none=s=>!s||/^NONE\.?$/i.test(s.trim());
+async function prepPupil(id,o){const p=pById(id),ss=pSess(id),mins=(ss[0]&&ss[0].mins)||60;
+ const due=o.par&&ss.length>0&&(!p.lastUpdate||daysAgo(p.lastUpdate)>=28);
+ const ask=`${SYS}\n\nYou are preparing a UK private tutor's week ahead for one pupil. Use the pupil record below, especially the "next time" notes, scores, gaps and pinned notes. Reply in exactly these sections and nothing else:
+===FOCUS===
+One sentence: this pupil's priority this week and why.
+===PLAN===
+${o.plan?`First line "Title: <topic>". Then a lesson plan for their next ${mins}-minute session: objectives; a timed table (time, activity, tutor, pupil); a retrieval starter; worked examples with full working; 4–6 practice questions rising in difficulty with answers; likely misconceptions; an exit check; homework. Build directly on what happened last time.`:"NONE"}
+===PARENT===
+${due?`A progress email to ${p.parent||"the parent or carer"}. First line "Subject: …", blank line, then 150–200 words: what we've covered, specific progress with any scores given, next steps and one way to help at home. Sign off from ${settings.name||"[Your name]"}. Plain paragraphs, no headings. Use only facts in the record.`:"NONE"}
+===PRACTICE===
+${o.prac?`Title line "Title: <topic>", then 6 exam-style practice questions on their weakest area with marks in square brackets, followed by a full mark scheme.`:"NONE"}`+pupilCtx(id,10);
+ const r=await sample(ask,{signal:prepRunning.signal,cache:false,feature:"prep"});const pt=parseParts(r.text||""),items=[];
+ if(pt.FOCUS)prepRun.focus[id]=pt.FOCUS.replace(/\s+/g," ").trim();
+ const titled=(s,d)=>{const m=s.match(/^\s*\**Title:?\**\s*:?\s*(.+)\n/i);return m?{t:m[1].replace(/\*+/g,"").trim(),b:s.slice(m[0].length).trim()}:{t:d,b:s}};
+ if(o.plan&&!none(pt.PLAN)){const x=titled(pt.PLAN,(ss[0]&&ss[0].next)||"Next session");items.push({id:nid(),pid:id,type:"plan",title:`Lesson plan: ${x.t}`,body:x.b,status:"draft"});track("plan")}
+ if(due&&!none(pt.PARENT)){items.push({id:nid(),pid:id,type:"parent",title:`Progress update to ${p.parent||"parents"}`,body:pt.PARENT,status:"draft"});track("report")}
+ if(o.prac&&!none(pt.PRACTICE)){const x=titled(pt.PRACTICE,"Practice");items.push({id:nid(),pid:id,type:"practice",title:`Practice: ${x.t}`,body:x.b,status:"draft"});track("qs")}
+ return items}
+function reminderItem(i){const b=i.biz||settings,firm=!!i.reminded;
+ const body=`Subject: ${firm?"Second reminder":"Friendly reminder"}: invoice ${i.no}\n\nDear ${i.parent||"parent or carer"},\n\n${firm?`I'm following up on invoice ${i.no} for ${i.pname}'s tutoring (${gbp(i.total)}), which was due on ${fd(i.due,LONG)} and is still showing as unpaid. Could you let me know when payment will be made?`:`Just a quick reminder that invoice ${i.no} for ${i.pname}'s tutoring (${gbp(i.total)}) was due on ${fd(i.due,LONG)}. If you've already paid, thank you, and please ignore this message.`}\n\n${b.pay?`Payment details: ${b.pay.replace(/\s*\n\s*/g,", ")}. Please use ${i.no} as the reference.\n\n`:""}Kind regards,\n${b.name||""}`;
+ return {id:nid(),pid:i.pid,inv:i.id,type:"reminder",title:`${firm?"Second":"Payment"} reminder: ${i.no} (${gbp(i.total)})`,body,status:"draft"}}
+async function runPrep(sel){if(!sample){toast("AI isn't available in this view.");return}if(!sel.length){toast("Choose at least one pupil.");return}
+ prepRun={id:nid(),week:weekStart(),created:new Date().toISOString(),items:[],focus:{},pupils:sel};prog={};sel.forEach(id=>prog[id]="queued");
+ prepRunning=new AbortController();prepNew=false;
+ if(prepOpts.rem)for(const i of invoices.filter(i=>!i.paid&&i.due&&i.due<today()))prepRun.items.push(reminderItem(i));
+ renderPrep();const q=[...sel];
+ const worker=async()=>{while(q.length&&prepRunning&&!prepRunning.signal.aborted){const id=q.shift();prog[id]="working";renderPrep();
+  let tries=0;for(;;){try{prepRun.items.push(...await prepPupil(id,prepOpts));prog[id]="done";break}
+   catch(e){if(e&&e.code==="rate_limited"&&tries++<2){prog[id]="waiting";renderPrep();await sleepMs(6000*tries);continue}
+    prog[id]=e&&(e.name==="AbortError"||e.code==="aborted")?"stopped":e&&e.code==="upgrade"?"needs Pro":e&&e.code==="limit"?"monthly limit reached":"failed";break}}
+  renderPrep()}};
+ await Promise.all([worker(),worker()]);
+ prepRunning=null;const ord=id=>(pById(id)?.name||"");prepRun.items.sort((a,b)=>ord(a.pid).localeCompare(ord(b.pid)));
+ await put("preps",prepRun);while(preps.length>8){const old=[...preps].sort((a,b)=>(a.created||"").localeCompare(b.created||""))[0];await del("preps",old.id)}
+ renderPrep();toast("Your week is ready to review.")}
+async function savePrep(){if(prepRun)await put("preps",prepRun)}
+const TYPE={plan:"Lesson plan",parent:"Parent update",practice:"Practice",reminder:"Payment reminder"};
+function prepItem(x){const p=pById(x.pid),to=x.type==="reminder"?(invoices.find(i=>i.id===x.inv)?.email||p?.email||""):(p?.email||"");
+ const mail=(x.type==="parent"||x.type==="reminder")?(()=>{const {subj,body}=splitSubject(x.body),h=mailHrefs(to,subj,toText(body));return `<a class="x" href="${esc(h.g)}" target="_blank" rel="noopener">Gmail</a><a class="x" href="${esc(h.o)}" target="_blank" rel="noopener">Outlook</a><a class="x" href="${esc(h.a)}">Email app</a>`})():"";
+ const view=x.type==="parent"||x.type==="reminder"?md(splitSubject(x.body).body):md(x.body);
+ return `<li class="pi s-${x.status}"><div class="pih"><span class="badge t-${x.type}">${TYPE[x.type]}</span><b>${esc(x.title)}</b>${x.status!=="draft"?`<em>${x.status==="approved"?"Approved":"Dismissed"}</em>`:""}</div>
+ <details${x.status==="draft"&&x.type!=="plan"?" open":""}><summary>Preview</summary><div class="mini">${view}</div></details>
+ <div class="nact">${x.status==="draft"?`<button type="button" class="btn sm" data-pa="ok:${esc(x.id)}">${x.type==="reminder"?"Mark as sent":x.type==="parent"?"Approve and mark sent":"Approve"}</button>`:""}${mail}
+ ${x.type==="plan"||x.type==="practice"?`<button type="button" class="x" data-pa="edit:${esc(x.id)}">Open to edit</button>${dl?`<button type="button" class="x" data-pa="pdf:${esc(x.id)}">PDF</button><button type="button" class="x" data-pa="doc:${esc(x.id)}">Word</button>`:""}`:`<button type="button" class="x" data-pa="copy:${esc(x.id)}">Copy</button>`}
+ ${x.status==="draft"?`<button type="button" class="x" data-pa="no:${esc(x.id)}">Dismiss</button>`:`<button type="button" class="x" data-pa="undo:${esc(x.id)}">Undo</button>`}</div></li>`}
+function renderPrep(){const el=$("#wv");if(!dataReady){el.innerHTML=`<p class="intro">Loading…</p>`;return}
+ if(!prepRun&&!prepRunning)prepRun=latestPrep();
+ const showOpts=!prepRunning&&(prepNew||!prepRun);
+ const head=`<div class="whead"><button type="button" class="x" data-pa="back">← Today</button><h2>Week prep</h2><p class="lede">Drafts lesson plans, parent updates and payment reminders for every pupil, from their records. Nothing is sent or saved until you approve it.</p></div>`;
+ let body="";
+ if(showOpts){if(!prepSel)prepSel=pupils.map(p=>p.id);
+  body=pupils.length?`<form class="card wopts" id="wform"><h3>Prepare the week of ${esc(fd(weekStart(),{day:"numeric",month:"long"}))}</h3>
+   <fieldset><legend>Pupils</legend><div class="wpl">${pupils.map(p=>{const s=pSess(p.id)[0];return `<label class="ck"><input type="checkbox" name="wp" value="${esc(p.id)}"${prepSel.includes(p.id)?" checked":""}><span><b>${esc(p.name)}</b><small>${s?`Last seen ${esc(fd(s.date,{day:"numeric",month:"short"}))}`:"No sessions yet"}</small></span></label>`}).join("")}</div></fieldset>
+   <fieldset><legend>For each pupil</legend><div class="wpl">
+    <label class="ck"><input type="checkbox" id="wo_plan"${prepOpts.plan?" checked":""}><span><b>Next lesson plan</b><small>Builds on last session's notes</small></span></label>
+    <label class="ck"><input type="checkbox" id="wo_par"${prepOpts.par?" checked":""}><span><b>Parent update when due</b><small>If none sent in 4 weeks</small></span></label>
+    <label class="ck"><input type="checkbox" id="wo_prac"${prepOpts.prac?" checked":""}><span><b>Practice worksheet</b><small>On their weakest area</small></span></label>
+    <label class="ck"><input type="checkbox" id="wo_rem"${prepOpts.rem?" checked":""}><span><b>Payment reminders</b><small>For overdue invoices</small></span></label></div></fieldset>
+   <div class="go"><button class="btn">Prepare my week</button>${prepRun?`<button type="button" class="btn alt" data-pa="cancelnew">Back to last prep</button>`:""}</div>
+   <p class="note">Uses one AI request per pupil and takes about 20–40 seconds each, two at a time. ${sample?"":"AI isn't available in this view."}</p></form>`
+  :`<div class="card"><p class="empty">Add a pupil and log a session first. Week prep works from their records.</p><button class="btn alt" type="button" data-pa="go:pupils">Go to Pupils</button></div>`}
+ else if(prepRunning){const ids=Object.keys(prog),dn=ids.filter(i=>!["queued","working","waiting"].includes(prog[i])).length;
+  body=`<div class="card"><h3>Preparing your week<small>${dn} of ${ids.length} pupils</small></h3><div class="prog"><i style="width:${ids.length?dn/ids.length*100:0}%"></i></div>
+   <ul class="wprog">${ids.map(i=>`<li class="w-${prog[i].replace(/ /g,"-")}"><span>${esc(pById(i)?.name||"")}</span><small>${prog[i]==="working"?"Drafting…":prog[i]==="waiting"?"Busy, retrying…":prog[i]==="queued"?"Waiting":prog[i]==="done"?"Done":esc(prog[i])}</small></li>`).join("")}</ul>
+   <button type="button" class="btn alt" data-pa="stop">Stop</button></div>`}
+ if(prepRun&&!showOpts){const it=prepRun.items,dr=it.filter(x=>x.status==="draft").length,ap=it.filter(x=>x.status==="approved").length;
+  const groups=[...new Set([...prepRun.pupils||[],...it.map(x=>x.pid)])].filter(id=>pById(id)||it.some(x=>x.pid===id));
+  body+=`${prepRunning?"":`<div class="wsum"><div><b>${it.length}</b><span>drafts</span></div><div><b>${ap}</b><span>approved</span></div><div><b>${dr}</b><span>to review</span></div>
+   <div class="go">${dr?`<button type="button" class="btn" data-pa="all">Approve all lesson plans</button>`:""}<button type="button" class="btn alt" data-pa="new">Run again</button></div></div>
+   <p class="note">Prepared ${esc(new Date(prepRun.created).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}.</p>`}
+   ${groups.map(id=>{const xs=it.filter(x=>x.pid===id),p=pById(id);if(!xs.length&&!prepRun.focus[id])return"";
+    return `<section class="wgroup"><h3>${esc(p?p.name:"Former pupil")}</h3>${prepRun.focus[id]?`<p class="focus"><b>Focus:</b> ${esc(prepRun.focus[id])}</p>`:""}<ul class="plist2">${xs.map(prepItem).join("")}</ul></section>`}).join("")}
+   ${!it.length&&!prepRunning?`<p class="empty">Nothing was drafted. Check the pupils have records, then run again.</p>`:""}`}
+ el.innerHTML=head+body}
+$("#wv").addEventListener("change",e=>{const t=e.target;
+ if(t.name==="wp"){prepSel=[...document.querySelectorAll('input[name="wp"]:checked')].map(x=>x.value)}
+ const m={wo_plan:"plan",wo_par:"par",wo_prac:"prac",wo_rem:"rem"}[t.id];if(m){prepOpts[m]=t.checked;store.set("td-prepopts",prepOpts)}});
+$("#wv").addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="wform")runPrep(prepSel||[])});
+$("#wv").addEventListener("click",async e=>{const b=e.target.closest("[data-pa]");if(!b)return;const [a,id]=b.dataset.pa.split(":");const x=prepRun&&prepRun.items.find(i=>i.id===id);
+ if(a==="back")return goView("today");if(a==="go")return goView(id);
+ if(a==="new"){prepNew=true;return renderPrep()}if(a==="cancelnew"){prepNew=false;return renderPrep()}
+ if(a==="stop"){prepRunning&&prepRunning.abort();return}
+ if(a==="all"){for(const y of prepRun.items)if(y.type==="plan"&&y.status==="draft")await approve(y);await savePrep();renderPrep();return toast("Lesson plans approved.")}
+ if(!x)return;
+ if(a==="ok"){await approve(x);await savePrep();renderPrep();toast(x.type==="plan"?"Approved and saved to History.":"Marked as sent.")}
+ if(a==="no"){x.status="dismissed";await savePrep();renderPrep()}
+ if(a==="undo"){x.status="draft";await savePrep();renderPrep()}
+ if(a==="copy")navigator.clipboard.writeText(toText(x.body)).then(()=>toast("Copied."),()=>toast("Couldn't copy."));
+ if(a==="pdf"||a==="doc")saveAs(a==="pdf"?"pdf":"docx",`Subject: ${x.title}\n\n${x.body}`,`${pById(x.pid)?.name||""} ${x.title.replace(/^[^:]+:\s*/,"")}`);
+ if(a==="edit"){curPupil=x.pid;store.set("td-pupil",curPupil);openTool(x.type==="plan"?"plan":"qs");show(x.body,false);convo=[];status(`Draft from Week prep for ${pById(x.pid)?.name||"pupil"}. Use the box below to change it.`)}});
+async function approve(x){x.status="approved";const p=pById(x.pid);
+ if(x.type==="plan"||x.type==="practice"){const h=store.get("td-hist",[]);h.unshift({k:x.type==="plan"?"plan":"qs",title:`${p?.name||""}: ${x.title}`,text:x.body,at:new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})});store.set("td-hist",h.slice(0,25))}
+ if(x.type==="parent"&&p){await put("pupils",{...p,lastUpdate:today()});await put("notes",{pid:p.id,text:`Progress update sent: ${splitSubject(x.body).subj||"weekly update"}`,tag:"Parent contact",date:today(),at:new Date().toISOString(),pinned:false})}
+ if(x.type==="reminder"){const i=invoices.find(v=>v.id===x.inv);if(i)await put("invoices",{...i,reminded:today()})}}
+function prepCard(){const lp=latestPrep(),wk=lp&&lp.week===weekStart(),dr=wk?lp.items.filter(x=>x.status==="draft").length:0;
+ return `<section class="wcard"><div><span class="kick">AI week prep</span><h3>${wk?(dr?`Your week is ready: ${dr} draft${dr===1?"":"s"} to review`:"This week is prepared"):"Prepare my week in one tap"}</h3><p>${wk?`Prepared ${esc(new Date(lp.created).toLocaleDateString("en-GB",{weekday:"long"}))}. Lesson plans, parent updates and reminders are waiting for your OK.`:"Lesson plans, parent updates and payment reminders for every pupil, drafted from their records. You approve everything before it's used."}</p></div><button class="btn light" data-a="go:prep">${wk?"Review drafts":"Prepare my week"}</button></section>`}
+
+setView();form();dataInit();
+const first=store.get("td-hist",[]).find(h=>h.k===tab);show(first?first.text:(tab==="plan"?SAMPLE:""),!first&&tab==="plan");if(tab==="ask")chatRender();
+if(window.claude&&claude.use){claude.use("downloads").then(d=>{dl=d||null;$("#pdf").hidden=$("#docx").hidden=!dl;sendPanel();if(view==="invoice")renderInv();saveBar()}).catch(()=>{});claude.use("sample").then(async s=>{sample=s||false;aiState();$("#rgo").disabled=!s;try{imgOK=!!(s&&s.limits&&(await s.limits()).images)}catch(e){imgOK=false}thumbs()}).catch(()=>{sample=false;aiState()})}else{sample=false;aiState()}
+}
+</script>
+</body>
+</html>

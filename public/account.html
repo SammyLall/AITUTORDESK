@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your account · Tutor Desk</title>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#15171a);--paper:light-dark(#fffefb,#1f2226);--ink:light-dark(#1d1f24,#ecebe6);--soft:light-dark(#5b5f68,#a7abb3);--line:light-dark(#dcd8cf,#343840);--red:#c4161c;--hi:#ffd60a}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+header{background:var(--red);padding:16px max(5vw,16px);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header a{color:#fff;font-weight:700}.logo{background:#fff;color:#1d1f24!important;border-radius:6px;padding:6px 14px;font:800 22px Bitter,serif;text-decoration:none}
+main{max-width:880px;margin:28px auto 60px;padding:0 max(4vw,16px);display:grid;gap:18px}
+h1{font:800 clamp(30px,5vw,40px)/1.1 Bitter,serif;margin:0}h2{font:800 22px/1.2 Bitter,serif;margin:0}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:12px}
+.muted{color:var(--soft);margin:0}.big{font:800 34px/1.1 Bitter,serif}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:620px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plan{border:1.5px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px;align-content:start}.plan.on{border:2.5px solid var(--red)}
+.plan ul{margin:0;padding-left:20px;color:var(--soft);font-size:15px}
+button{font:700 16px "Atkinson Hyperlegible",sans-serif;min-height:46px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}button.danger{color:#b00020;border-color:#e3a1a8}button:disabled{opacity:.6}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.ok{background:light-dark(#e3f5ea,#15301f);border-color:#2f8a55}
+input{font:inherit;font-size:16px;min-height:46px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}[hidden]{display:none!important}
+</style></head>
+<body>
+<header><a class="logo" href="/app">Tutor Desk</a><a href="/app">Back to the app</a></header>
+<main>
+ <h1>Your account</h1>
+ <div class="card ok" id="paid" hidden><b>Thank you, your subscription is active.</b><p class="muted">It can take a few seconds to show below. Refresh if it doesn't.</p></div>
+ <section class="card" aria-live="polite">
+  <p class="muted" id="email">Loading…</p>
+  <div class="row" style="justify-content:space-between"><div><p class="muted">Your plan</p><div class="big" id="plan">…</div></div><p class="muted" id="planNote"></p></div>
+  <p class="muted" id="useLabel">AI requests this month</p><div class="bar"><i id="useBar" style="width:0"></i></div>
+ </section>
+ <section class="card"><h2>Plans</h2>
+  <div class="plans">
+   <div class="plan" id="pStarter"><b>Starter · £5 a month</b><ul><li>All AI tools, parent updates and marking</li><li>Pupil records, progress and invoices</li><li>150 AI requests a month</li></ul><button class="pri" data-plan="starter">Choose Starter</button></div>
+   <div class="plan" id="pPro"><b>Pro · £10 a month</b><ul><li>Everything in Starter</li><li>Week prep for all your pupils</li><li>500 AI requests a month</li></ul><button class="pri" data-plan="pro">Choose Pro</button></div>
+  </div>
+  <p class="muted">Founding members: enter your founding code at checkout. Payments are handled securely by Stripe.</p>
+  <div class="row"><button id="portal" hidden>Manage billing, change plan or cancel</button></div>
+ </section>
+ <section class="card"><h2>Your data</h2>
+  <p class="muted">Download a copy of everything you've stored: pupils, sessions, notes, invoices and settings.</p>
+  <div class="row"><button id="export">Download my data</button></div>
+ </section>
+ <section class="card"><h2>Sign out or delete</h2>
+  <div class="row"><button id="out">Sign out</button><button class="danger" id="del">Delete my account…</button></div>
+  <div id="delBox" hidden class="card" style="border-color:#e3a1a8"><p><b>This permanently deletes your account and every record in it, and cancels your subscription.</b> Download your data first if you need it.</p>
+   <label class="row">Type DELETE to confirm <input id="delIn" autocomplete="off"></label><div class="row"><button class="danger" id="delGo">Delete everything</button></div></div>
+ </section>
+ <p class="muted" id="msg" role="status"></p>
+</main>
+<script src="/vendor/supabase.js"></script><script src="/js/td.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),msg=$("#msg");
+const NAMES={trial:"Free trial",starter:"Starter",pro:"Pro",none:"No plan"};
+if(new URLSearchParams(location.search).get("paid"))$("#paid").hidden=false;
+async function load(){
+ if(!await TD.requireSignIn())return;
+ try{const me=await TD.api("/api/me");
+  $("#email").textContent="Signed in as "+me.email;
+  $("#plan").textContent=NAMES[me.plan]||me.plan;
+  if(me.plan==="trial"){const d=Math.max(0,Math.ceil((new Date(me.trialEndsAt)-Date.now())/864e5));$("#planNote").textContent=me.active?`${d} day${d===1?"":"s"} left, with all Pro features`:"Your trial has ended"}
+  else $("#planNote").textContent=me.active?(me.status==="past_due"?"Payment overdue: please update your card":"Active"):"Not active";
+  $("#useLabel").textContent=`AI requests this month: ${me.used} of ${me.limit}`;$("#useBar").style.width=(me.limit?Math.min(100,me.used/me.limit*100):0)+"%";
+  $("#pStarter").classList.toggle("on",me.plan==="starter"&&me.active);$("#pPro").classList.toggle("on",me.plan==="pro"&&me.active);
+  const subscribed=me.active&&(me.plan==="starter"||me.plan==="pro");
+  for(const b of document.querySelectorAll("[data-plan]"))b.hidden=subscribed;
+  $("#portal").hidden=!me.hasBilling;
+ }catch(e){msg.textContent=e.message}}
+for(const b of document.querySelectorAll("[data-plan]"))b.addEventListener("click",async()=>{b.disabled=true;b.textContent="Opening checkout…";
+ try{const {url}=await TD.api("/api/checkout",{method:"POST",body:JSON.stringify({plan:b.dataset.plan})});location.href=url}catch(e){msg.textContent=e.message;b.disabled=false;b.textContent="Try again"}});
+$("#portal").addEventListener("click",async()=>{try{const {url}=await TD.api("/api/portal",{method:"POST"});location.href=url}catch(e){msg.textContent=e.message}});
+$("#export").addEventListener("click",async()=>{msg.textContent="Preparing your download…";
+ try{const sb=await TD.client();const {data,error}=await sb.from("records").select("coll,id,data,updated_at");if(error)throw error;
+  const out={exported:new Date().toISOString(),records:{}};for(const r of data){(out.records[r.coll]=out.records[r.coll]||[]).push({id:r.id,...r.data,updated_at:r.updated_at})}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:"application/json"}));a.download="tutor-desk-data.json";a.click();msg.textContent="Downloaded."}
+ catch(e){msg.textContent="Couldn't export: "+(e.message||e)}});
+$("#out").addEventListener("click",()=>TD.signOut());
+$("#del").addEventListener("click",()=>{$("#delBox").hidden=false;$("#delIn").focus()});
+$("#delGo").addEventListener("click",async()=>{if($("#delIn").value.trim()!=="DELETE"){msg.textContent="Type DELETE to confirm.";return}
+ try{await TD.api("/api/account/delete",{method:"POST",body:JSON.stringify({confirm:"DELETE"})});const sb=await TD.client();await sb.auth.signOut();location.href="/?deleted=1"}catch(e){msg.textContent=e.message}});
+load();
+}
+</script></body></html>

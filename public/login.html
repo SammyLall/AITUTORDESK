@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in · Tutor Desk</title>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#15171a);--paper:light-dark(#fffefb,#1f2226);--ink:light-dark(#1d1f24,#ecebe6);--soft:light-dark(#5b5f68,#a7abb3);--line:light-dark(#dcd8cf,#343840);--red:#c4161c}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--red);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;color:var(--ink);padding:20px}
+.card{background:var(--paper);border-radius:18px;padding:30px;max-width:440px;width:100%;box-shadow:0 30px 60px -24px #000a;display:grid;gap:14px}
+.logo{font:800 30px Bitter,serif;margin:0}h1{font:800 24px/1.2 Bitter,serif;margin:0}p{margin:0;color:var(--soft)}
+label{display:grid;gap:6px;font-weight:700;font-size:15px}input[type=email]{font:inherit;font-size:16px;min-height:50px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.ck{display:flex;gap:10px;align-items:flex-start;font-weight:400;color:var(--ink)}.ck input{width:20px;height:20px;margin-top:3px;accent-color:var(--red)}
+button{font:700 17px "Atkinson Hyperlegible",sans-serif;min-height:52px;border:0;border-radius:10px;background:var(--red);color:#fff;cursor:pointer}button:disabled{opacity:.6}
+.msg{font-weight:700;color:var(--ink)}a{color:inherit}:focus-visible{outline:3px solid #ffd60a;outline-offset:2px}
+</style></head>
+<body><main class="card">
+<p class="logo">Tutor Desk</p>
+<h1 id="h">Sign in or start your free trial</h1>
+<p id="sub">Enter your email and we'll send you a sign-in link. No password needed. New accounts get 14 days of Pro free.</p>
+<form id="f">
+ <label>Email<input id="em" type="email" required autocomplete="email"></label>
+ <label class="ck"><input type="checkbox" id="agree" required><span>I agree to the <a href="/terms.html" target="_blank">terms</a> and <a href="/dpa.html" target="_blank">data processing agreement</a>, and I've read the <a href="/privacy.html" target="_blank">privacy policy</a>.</span></label>
+ <button id="go">Email me a sign-in link</button>
+</form>
+<p class="msg" id="msg" role="status"></p>
+</main>
+<script src="/vendor/supabase.js"></script><script src="/js/td.js"></script>
+<script>
+{
+const q=new URLSearchParams(location.search),next=q.get("next")||"/app",f=document.getElementById("f"),msg=document.getElementById("msg");
+if(q.get("email"))document.getElementById("em").value=q.get("email");
+TD.session().then(s=>{if(s)location.href=next}).catch(e=>{msg.textContent=e.message});
+f.addEventListener("submit",async e=>{e.preventDefault();
+ const email=document.getElementById("em").value.trim();
+ if(!document.getElementById("agree").checked){msg.textContent="Please tick to agree to the terms.";return}
+ const b=document.getElementById("go");b.disabled=true;b.textContent="Sending…";
+ try{const sb=await TD.client();const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+next}});
+  if(error)throw error;f.hidden=true;document.getElementById("h").textContent="Check your email";
+  document.getElementById("sub").textContent="We've sent a sign-in link to "+email+". Open it on this device to continue. It can take a minute to arrive, so check your spam folder too.";msg.textContent="";
+ }catch(err){msg.textContent=err.message||"That didn't work. Try again.";b.disabled=false;b.textContent="Email me a sign-in link"}
+});
+}
+</script></body></html>
