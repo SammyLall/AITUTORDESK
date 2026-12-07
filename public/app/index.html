@@ -24,6 +24,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sp{display:grid;gap:8px}
 </style>
 </head>
 <body class="p-app">
@@ -270,7 +271,17 @@ dialog::backdrop{background:#0008}
 {
 const LEVELS=["EYFS / Reception","KS1 (Years 1–2)","KS2 (Years 3–6)","11+ entrance","KS3 (Years 7–9)","GCSE Foundation","GCSE Higher","IGCSE","A-level / AS","Scottish National 5","Scottish Higher","Adult / Functional Skills"];
 const BOARDS=["Not exam-specific","AQA","Pearson Edexcel","OCR","WJEC / Eduqas","CCEA","SQA","Cambridge International","GL Assessment (11+)","CEM / ISEB (11+)"];
-const SUBJ=["Maths","English Language","English Literature","Biology","Chemistry","Physics","Combined Science","History","Geography","French","Spanish","Computer Science","Economics","Psychology","Verbal reasoning","Non-verbal reasoning"];
+const SUBJ=["Maths","Further Maths","Statistics","English","English Language","English Literature","Phonics and reading","Science","Biology","Chemistry","Physics","Combined Science","History","Geography","Religious Studies","French","Spanish","German","Latin","Mandarin","Computer Science","Business","Economics","Psychology","Sociology","Politics","Law","Art and Design","Design and Technology","Music","Drama","Media Studies","Physical Education","Verbal reasoning","Non-verbal reasoning","11+ English","11+ Maths"];
+const OTHER="Other (type your own)";
+/* Subject picker: a dropdown of every subject, plus a box to type any other. The typed box holds the value the rest of the app reads. */
+function subjPick(id,val,ph){val=val||"";const known=SUBJ.includes(val),other=val&&!known;
+ return `<select data-subj="${id}" aria-label="Subject">${val?"":`<option value="" selected>Choose a subject…</option>`}${SUBJ.map(o=>`<option${o===val?" selected":""}>${esc(o)}</option>`).join("")}<option${other?" selected":""}>${OTHER}</option></select><input id="${id}" value="${esc(val)}" placeholder="${esc(ph||"Type the subject")}"${other?"":" hidden"} aria-label="Subject (typed)">`}
+function syncSubj(id){const i=document.getElementById(id),s=document.querySelector(`select[data-subj="${id}"]`);if(!i||!s)return;
+ const v=i.value.trim();if(!v){s.value=s.querySelector('option[value=""]')?"":s.value;return}
+ if(SUBJ.includes(v)){s.value=v;i.hidden=true}else{s.value=OTHER;i.hidden=false}}
+document.addEventListener("change",e=>{const s=e.target.closest&&e.target.closest("select[data-subj]");if(!s)return;const i=document.getElementById(s.dataset.subj);if(!i)return;
+ if(s.value===OTHER){i.hidden=false;i.value="";i.focus()}else{i.hidden=true;i.value=s.value}
+ i.dispatchEvent(new Event("input",{bubbles:true}));i.dispatchEvent(new Event("change",{bubbles:true}))});
 const common=[
  {id:"subject",l:"Subject",t:"list",o:SUBJ,v:"Maths"},
  {id:"level",l:"Level",t:"select",o:LEVELS,v:"GCSE Higher"},
@@ -337,7 +348,7 @@ function field(f){const saved=store.get("td-f-"+tab,{});const v=esc(saved[f.id]?
  const lab=`${esc(f.l)}${f.h?` <span class="h">(${f.h})</span>`:""}`;let c;
  if(f.t==="select")c=`<select id="${f.id}">${f.o.map(o=>`<option${o===(saved[f.id]??f.v)?" selected":""}>${esc(o)}</option>`).join("")}</select>`;
  else if(f.t==="area")c=`<textarea id="${f.id}">${v}</textarea>`;
- else if(f.t==="list")c=`<input id="${f.id}" list="l-${f.id}" value="${v}"><datalist id="l-${f.id}">${f.o.map(o=>`<option value="${esc(o)}">`).join("")}</datalist>`;
+ else if(f.t==="list")c=`<span class="sp">${subjPick(f.id,saved[f.id]??f.v??"")}</span>`;
  else c=`<input id="${f.id}" value="${v}">`;
  const ch=f.chips?`<div class="chips">${f.chips.map(x=>`<button type="button" data-chip="${f.id}">${esc(x)}</button>`).join("")}</div>`:"";
  return `<label>${lab}${c}</label>${ch}`}
@@ -592,7 +603,7 @@ function pupilCtx(id=curPupil,n=8){const p=pById(id);if(!p)return"";const ss=pSe
 function pupilSelHtml(){return `<label>Pupil <span class="h">(optional, personalises the result)</span><select id="pupilSel"><option value="">No pupil selected</option>${pupils.map(p=>`<option value="${esc(p.id)}"${p.id===curPupil?" selected":""}>${esc(p.name)}</option>`).join("")}</select></label>`}
 function fillPupilSel(){const w=$("#psw");if(w)w.innerHTML=pupilSelHtml()}
 function applyPupil(p){if(!p)return;const set=(id,v)=>{const el=document.getElementById(id);if(el&&v)el.value=v};
- set("subject",p.subject);set("level",p.level);set("board",p.board);
+ set("subject",p.subject);syncSubj("subject");set("level",p.level);set("board",p.board);
  for(const id of ["who","good","next","period"]){const el=document.getElementById(id),f=TOOLS[tab].f.find(x=>x.id===id);if(el&&f&&el.value===f.v)el.value=""}
  if(tab==="report"){const el=$("#name");if(el)el.value=p.name;set("email",p.email);set("tutor",settings.name);
   const ss=pSess(p.id);const pr=$("#period");if(pr&&!pr.value&&ss.length)pr.value=`${Math.min(ss.length,10)} sessions since ${fd(ss[Math.min(ss.length,10)-1].date,{day:"numeric",month:"long"})}`}
@@ -608,7 +619,7 @@ function renderView(){if(view==="today")renderToday();else if(view==="prep")rend
 const opts=(list,cur)=>list.map(o=>`<option${o===cur?" selected":""}>${esc(o)}</option>`).join("");
 function profileForm(p){p=p||{};return `<form class="card" id="pform"><h3>${p.id?"Edit "+esc(p.name):"New pupil"}</h3>
  <label>First name<input id="p_name" required value="${esc(p.name||"")}" autocomplete="off"></label>
- <div class="row"><label>Subject<input id="p_subject" list="l-psub" value="${esc(p.subject||"")}"><datalist id="l-psub">${SUBJ.map(o=>`<option value="${esc(o)}">`).join("")}</datalist></label>
+ <div class="row"><label>Subject<span class="sp">${subjPick("p_subject",p.subject||"")}</span></label>
  <label>Level<select id="p_level">${opts(LEVELS,p.level||"GCSE Higher")}</select></label></div>
  <label>Exam board<select id="p_board">${opts(BOARDS,p.board||"Not exam-specific")}</select></label>
  <div class="row"><label>Working at<input id="p_current" value="${esc(p.current||"")}" placeholder="e.g. Grade 5"></label><label>Target<input id="p_target" value="${esc(p.target||"")}" placeholder="e.g. Grade 7"></label></div>
@@ -815,7 +826,7 @@ function renderPapers(){const el=$("#ppv");if(!dataReady){el.innerHTML=`<p class
  <form class="card" id="pfform"><h3>Find papers</h3>
   <label>Pupil <span class="h">(optional, fills in the rest)</span><select id="pf_pid"><option value="">No pupil selected</option>${pupils.map(x=>`<option value="${esc(x.id)}"${x.id===pf.pid?" selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
   <div class="row"><label>Level<select id="pf_lv">${opts(PLV,pf.lv)}</select></label><label>Exam board<select id="pf_b">${opts(["Any board",...BOARDS.filter(b=>b!=="Not exam-specific")],pf.b)}</select></label></div>
-  <label>Subject<input id="pf_s" list="l-pfs" value="${esc(pf.s)}" placeholder="e.g. Maths"><datalist id="l-pfs">${SUBJ.map(o=>`<option value="${esc(o)}">`).join("")}</datalist></label></form>
+  <label>Subject<span class="sp">${subjPick("pf_s",pf.s||"")}</span></label></form>
  ${pupils.length?`<form class="card" id="plog"><h3>Log a past paper</h3>
   <label>Pupil<select id="pl_pid">${pupils.map(x=>`<option value="${esc(x.id)}"${x.id===pf.pid?" selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
   <label>Paper<input id="pl_name" required placeholder="e.g. AQA June 2023 Paper 1 Higher"></label>
