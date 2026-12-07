@@ -2,7 +2,7 @@ import { requireUser, supabaseAdmin, json } from "@/lib/server";
 import { access } from "@/lib/plans";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 type Msg = { role: "user" | "assistant"; content: string };
 type Img = { type: string; data: string };
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
     headers: { "x-api-key": (process.env.ANTHROPIC_API_KEY || "").trim(), "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({
       model: (complex && process.env.ANTHROPIC_MODEL_COMPLEX) || process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5",
-      max_tokens: complex ? 6000 : 4096, stream: true, messages,
+      max_tokens: complex ? 24000 : 16000, stream: true, messages,
     }),
     signal: req.signal,
   });
@@ -55,12 +55,16 @@ export async function POST(req: Request) {
   // Turn Anthropic's event stream into a plain stream of text.
   const enc = new TextEncoder(), dec = new TextDecoder();
   const reader = upstream.body.getReader();
+  // The model may think before it writes, and that thinking counts towards max_tokens, so the limits above are generous.
+  let buf = "", stop = "";
   const stream = new ReadableStream({
     async pull(ctrl) {
-      let buf = "";
       for (;;) {
         const { done, value } = await reader.read();
-        if (done) { ctrl.close(); return; }
+        if (done) {
+          if (stop === "max_tokens") ctrl.enqueue(enc.encode("\n\n*(This stopped early because it got very long. Ask for the rest with the box below.)*"));
+          ctrl.close(); return;
+        }
         buf += dec.decode(value, { stream: true });
         const lines = buf.split("\n"); buf = lines.pop() || "";
         let sent = false;
@@ -69,6 +73,7 @@ export async function POST(req: Request) {
           try {
             const ev = JSON.parse(line.slice(5));
             if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta") { ctrl.enqueue(enc.encode(ev.delta.text)); sent = true; }
+            if (ev.type === "message_delta" && ev.delta?.stop_reason) stop = ev.delta.stop_reason;
             if (ev.type === "error") { ctrl.error(new Error(ev.error?.message || "AI error")); return; }
           } catch { /* ignore keep-alive lines */ }
         }
