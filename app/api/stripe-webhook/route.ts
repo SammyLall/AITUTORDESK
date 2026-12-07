@@ -8,7 +8,7 @@ export async function POST(req: Request) {
   const sig = req.headers.get("stripe-signature") || "";
   const raw = await req.text();
   let event: Stripe.Event;
-  try { event = stripe().webhooks.constructEvent(raw, sig, process.env.STRIPE_WEBHOOK_SECRET!); }
+  try { event = stripe().webhooks.constructEvent(raw, sig, (process.env.STRIPE_WEBHOOK_SECRET || "").trim()); }
   catch { return json({ message: "Bad signature" }, 400); }
   const db = supabaseAdmin();
 

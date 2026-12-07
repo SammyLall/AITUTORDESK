@@ -5,14 +5,14 @@ import type { Profile } from "./plans";
 let admin: SupabaseClient | null = null;
 /** Supabase client with the service role key. Server only: never send this key to the browser. */
 export function supabaseAdmin() {
-  if (!admin) admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+  if (!admin) admin = createClient((process.env.NEXT_PUBLIC_SUPABASE_URL || "").trim(), (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim(), {
     auth: { persistSession: false, autoRefreshToken: false } });
   return admin;
 }
 
 let stripeClient: Stripe | null = null;
 export function stripe() {
-  if (!stripeClient) stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY!);
+  if (!stripeClient) stripeClient = new Stripe((process.env.STRIPE_SECRET_KEY || "").trim());
   return stripeClient;
 }
 
