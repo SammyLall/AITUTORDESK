@@ -5,3 +5,6 @@ const dir = path.join(__dirname, "..", "public", "vendor");
 fs.mkdirSync(dir, { recursive: true });
 fs.copyFileSync(src, path.join(dir, "supabase.js"));
 console.log("Copied supabase.js to public/vendor");
+// PowerPoint maker for the lesson-plan slide show.
+fs.copyFileSync(path.join(__dirname, "..", "node_modules", "pptxgenjs", "dist", "pptxgen.bundle.js"), path.join(dir, "pptxgen.bundle.js"));
+console.log("Copied pptxgen.bundle.js to public/vendor");

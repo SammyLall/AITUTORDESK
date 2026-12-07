@@ -188,7 +188,7 @@ textarea{min-height:96px;resize:vertical}
     <div class="send" id="send" hidden><b>Send to parents</b><div class="sbtn"><a id="mGmail" target="_blank" rel="noopener">Gmail</a><a id="mOut" target="_blank" rel="noopener">Outlook</a><a id="mApp">Email app</a><button type="button" id="mCopy">Copy email</button><button type="button" id="mPdf" hidden>Save as PDF</button><button type="button" id="mDoc" hidden>Save as Word</button></div><p class="note" id="mNote"></p></div>
     <span class="pen" id="pen">Sample</span>
     <article class="page" id="out"></article>
-    <div class="savebar" id="savebar" hidden><b>Save this</b><div class="sbx"><button type="button" class="btn" id="sPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>Save as PDF</button><button type="button" class="btn alt" id="sDoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M8.5 12l1.5 6 2-4 2 4 1.5-6"/></svg>Save as Word</button><button type="button" class="btn alt" id="sCopy">Copy text</button></div><p class="note" id="snote"></p></div>
+    <div class="savebar" id="savebar" hidden><b>Save this</b><div class="sbx"><button type="button" class="btn" id="sPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>Save as PDF</button><button type="button" class="btn alt" id="sDoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M8.5 12l1.5 6 2-4 2 4 1.5-6"/></svg>Save as Word</button><button type="button" class="btn alt" id="sCopy">Copy text</button><button type="button" class="btn alt" id="sSlides" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/></svg>Make slides</button></div><p class="note" id="snote"></p></div>
     <form class="refine" id="refine"><input id="rin" placeholder="Spotted a mistake or want a change? Describe it here" aria-label="Refine the result"><button class="btn" id="rgo">Refine</button></form>
   </section>
 </main>
@@ -265,6 +265,37 @@ dialog::backdrop{background:#0008}
 <footer class="foot">
   <p>Use first names only and keep pupil notes to what you need for teaching, in line with UK GDPR. AI output can contain errors: check exam-board details against the current specification before using them with students.</p>
 </footer>
+<style>
+/* Slides: a 16:9 white page with the red exercise-book margin. Sizes use container units so thumbnails and full screen share one design. */
+.sl{container-type:inline-size;aspect-ratio:16/9;background:#fff;color:#17223B;position:relative;overflow:hidden;border-radius:6px;box-shadow:0 1px 2px #17223B22,0 8px 20px -14px #17223B66}
+.sl>div{position:absolute;inset:0;padding:6.5cqw 6cqw 6cqw 11cqw;display:flex;flex-direction:column;gap:2.2cqw}
+.sl>div::before{content:"";position:absolute;left:7.4cqw;top:0;bottom:0;width:.25cqw;background:#E5484D99}
+.sl h3{font:800 4.6cqw/1.12 Bitter,Georgia,serif;margin:0;color:#17223B;text-wrap:balance}
+.sl ul,.sl ol{margin:0;padding-left:3.2cqw;display:grid;gap:1.3cqw;font:400 2.75cqw/1.35 "Atkinson Hyperlegible",Arial,sans-serif}
+.sl li::marker{color:#C4161C}
+.sl small{position:absolute;left:11cqw;right:6cqw;bottom:2.4cqw;display:flex;justify-content:space-between;font:400 1.5cqw "Atkinson Hyperlegible",sans-serif;color:#5B6579}
+.sl.t-title>div{justify-content:center}.sl.t-title h3{font-size:6.6cqw}.sl.t-title ul{list-style:none;padding:0;color:#5B6579;font-size:3cqw}
+.sl.t-question h3::after,.sl.t-task h3::after{content:"";display:block;width:8cqw;height:.5cqw;background:#C4161C;margin-top:1.6cqw;border-radius:9px}
+.sl.t-answers{background:#F5F8FC}
+#sldlg{max-width:min(980px,94vw)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px;max-height:58vh;overflow:auto;padding:4px;margin:12px 0}
+.sgrid button{padding:0;border:0;background:none;cursor:pointer;text-align:left;display:grid;gap:4px;color:var(--soft);font-size:13px}
+.sgrid button:hover .sl{outline:2px solid #3B7DD8}
+.sacts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#pres{position:fixed;inset:0;z-index:50;background:#17223B;display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;gap:10px;padding:2vh 2vw}
+#pres .sl{width:min(96vw,calc((100vh - 90px)*16/9));border-radius:4px}
+#pres .pbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;color:#C9D3E3;font-size:15px}
+#pres .pbar button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font:700 15px "Atkinson Hyperlegible",sans-serif;cursor:pointer}
+#pres .pbar button:hover{background:#ffffff26}
+#pnotes{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);width:min(820px,92vw);max-height:30vh;overflow:auto;background:#fff;color:#17223B;border-radius:12px;padding:14px 18px;font-size:16px;line-height:1.5;box-shadow:0 10px 30px #0006}
+#pnotes b{display:block;margin-bottom:4px}
+</style>
+<dialog id="sldlg" aria-labelledby="slh"><h2 id="slh" style="font-size:22px">Slides</h2><p class="note" id="slnote"></p><div class="sgrid" id="sgrid"></div>
+ <div class="sacts"><button class="btn" type="button" id="slPresent">Present full screen</button><button class="btn alt" type="button" id="slPptx">Save as PowerPoint</button><button class="btn alt" type="button" id="slRemake">Make them again</button><button class="btn alt" type="button" id="slClose">Close</button></div>
+ <p class="note" id="slmsg" style="margin-top:10px"></p></dialog>
+<div id="pres" hidden role="dialog" aria-label="Slide show"><div id="pslide"></div>
+ <div class="pbar"><button type="button" id="pPrev">Previous</button><span id="pCount" aria-live="polite"></span><button type="button" id="pNext">Next</button><button type="button" id="pNotes">Tutor notes</button><button type="button" id="pExit">Exit</button></div>
+ <div id="pnotes" hidden></div></div>
 <dialog id="dlg"><h2 style="font-size:22px">Recent work</h2><ul class="hl" id="hlist"></ul><button class="btn alt" id="dclose" type="button">Close</button></dialog>
 
 <script>
@@ -499,8 +530,78 @@ function sendPanel(){const sp=$("#send");const on=tab==="report"&&raw&&!curSampl
  $("#mPdf").hidden=$("#mDoc").hidden=!dl;
  $("#mNote").textContent=`${to?`To: ${to}. `:"Add the parent's email in the form to fill in the To line. "}This opens a draft in your email so you can check it. Nothing is sent until you press Send there.`}
 function saveBar(){const b=$("#savebar");const on=!!raw&&!curSample&&!ctl;b.hidden=!on;if(!on)return;
+ $("#sSlides").hidden=tab!=="plan";
  $("#sPdf").hidden=$("#sDoc").hidden=!dl;
  $("#snote").textContent=dl?`Saves as “${fname("pdf").replace(/\.pdf$/,"")}”. Word files can be edited before you print or send them.`:"Saving files isn't available in this view. Copy the text, or open the page in a browser."}
+/* ---------- slides from a lesson plan ---------- */
+const SLIDES=`Turn this tutoring lesson plan into a slide deck that the tutor will share on screen with the pupil during the lesson.
+Return ONLY valid JSON, with no Markdown fences and nothing before or after it, in this shape:
+{"title":"short deck title","slides":[{"type":"title","title":"…","points":["subtitle line"],"notes":"…"}]}
+Slide types: title, objectives, content, example, task, question, answers, summary.
+Rules:
+- 8 to 14 slides, in lesson order: a title slide, the learning objectives, a starter, teaching and worked examples, practice, an exit check, then a summary.
+- Write for the pupil, in British English, at their level. At most 6 points per slide, each under 20 words.
+- Worked examples: one step per point, showing the working.
+- Practice and exit questions go on "question" slides without answers. Put every answer together on one "answers" slide near the end.
+- Anything only for the tutor (timings, what to say, misconceptions to watch for) goes in "notes", never in "points".
+- Plain text only: write maths with Unicode (x², ½, ≤, ×, ÷, √, π), no LaTeX and no Markdown symbols.`;
+let slides=null,slidesFor="",pIdx=0;
+function slideHtml(s,i,n,deck){const t=(s.type||"content").replace(/[^a-z]/g,"");const pts=(s.points||[]).filter(Boolean);
+ const list=pts.length?(t==="example"?`<ol>${pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:`<ul>${pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`):"";
+ return `<div class="sl t-${t}"><div><h3>${esc(s.title||"")}</h3>${list}<small><span>${esc(deck||"")}</span><span>${i+1} of ${n}</span></small></div></div>`}
+function parseSlides(text){const a=text.indexOf("{"),b=text.lastIndexOf("}");if(a<0||b<a)throw new Error("format");
+ const o=JSON.parse(text.slice(a,b+1));if(!o||!Array.isArray(o.slides)||!o.slides.length)throw new Error("format");
+ o.slides=o.slides.map(x=>({type:String(x.type||"content"),title:String(x.title||""),points:Array.isArray(x.points)?x.points.map(String):[],notes:String(x.notes||"")}));return o}
+function slidesOpen(){const n=slides.slides.length;
+ $("#slh").textContent=slides.title||"Slides";$("#slnote").textContent=`${n} slides made from this lesson plan. Tutor notes are kept out of the slides and show when you press Tutor notes while presenting.`;
+ $("#sgrid").innerHTML=slides.slides.map((s,i)=>`<button type="button" data-si="${i}" aria-label="Present from slide ${i+1}">${slideHtml(s,i,n,slides.title)}<span>${i+1}. ${esc(s.title)}</span></button>`).join("");
+ $("#slPptx").hidden=!dl;$("#slmsg").textContent="";if(!$("#sldlg").open)$("#sldlg").showModal()}
+async function makeSlides(force){if(!raw||curSample)return;
+ if(slides&&slidesFor===raw&&!force){slidesOpen();return}
+ if(!sample){status("AI isn't available in this view.");return}
+ const b=$("#sSlides"),r2=$("#slRemake");b.disabled=r2.disabled=true;const was=b.lastChild.textContent;b.lastChild.textContent="Making slides…";status("Making slides from your lesson plan…");
+ try{const r=await sample(`${SLIDES}\n\nLESSON PLAN:\n${raw}`,{cache:false});
+  slides=parseSlides(r.text||"");slidesFor=raw;status("");slidesOpen();track&&track("slides")}
+ catch(e){status(e&&e.message==="format"||e instanceof SyntaxError?"The slides didn't come back in the right shape. Press Make slides to try again.":e&&e.code==="rate_limited"?"Too many requests just now. Wait a minute and try again.":"Couldn't make the slides. Try again.")}
+ finally{b.disabled=r2.disabled=false;b.lastChild.textContent=was}}
+function presShow(){const n=slides.slides.length;pIdx=Math.max(0,Math.min(n-1,pIdx));const s=slides.slides[pIdx];
+ $("#pslide").innerHTML=slideHtml(s,pIdx,n,slides.title);$("#pCount").textContent=`${pIdx+1} of ${n}`;
+ $("#pPrev").disabled=pIdx===0;$("#pNext").disabled=pIdx===n-1;
+ const nb=$("#pnotes");nb.innerHTML=`<b>Tutor notes</b>${esc(s.notes||"No notes for this slide.")}`}
+function presStart(i){pIdx=i||0;if($("#sldlg").open)$("#sldlg").close();const p=$("#pres");p.hidden=false;$("#pnotes").hidden=true;presShow();
+ try{if(p.requestFullscreen&&!document.fullscreenElement)p.requestFullscreen().catch(()=>{})}catch(e){}$("#pNext").focus()}
+function presEnd(){$("#pres").hidden=true;try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+async function slidesPptx(){if(!slides||!dl)return;const m=$("#slmsg");m.textContent="Making PowerPoint…";
+ try{await loadLib("/vendor/pptxgen.bundle.js",()=>window.PptxGenJS);const P=new window.PptxGenJS();P.layout="LAYOUT_WIDE";P.title=slides.title||"Lesson slides";
+  const n=slides.slides.length;
+  slides.slides.forEach((s,i)=>{const t=s.type,sl=P.addSlide();sl.background={color:t==="answers"?"F5F8FC":"FFFFFF"};
+   sl.addShape(P.ShapeType.line,{x:0.98,y:0,w:0,h:7.5,line:{color:"E5484D",width:1.25,transparency:35}});
+   if(t==="title"){sl.addText(s.title,{x:1.45,y:2.2,w:11.2,h:1.6,fontFace:"Georgia",fontSize:44,bold:true,color:"17223B",valign:"bottom"});
+    if(s.points.length)sl.addText(s.points.join("\n"),{x:1.45,y:3.95,w:11.2,h:1.4,fontFace:"Arial",fontSize:22,color:"5B6579",valign:"top"})}
+   else{sl.addText(s.title,{x:1.45,y:0.55,w:11.2,h:1.0,fontFace:"Georgia",fontSize:30,bold:true,color:"17223B",valign:"bottom"});
+    if(t==="question"||t==="task")sl.addShape(P.ShapeType.rect,{x:1.45,y:1.68,w:1.0,h:0.07,fill:{color:"C4161C"},line:{color:"C4161C"}});
+    if(s.points.length)sl.addText(s.points.map(x=>({text:x,options:{bullet:t==="example"?{type:"number"}:{characterCode:"25CF",indent:22},breakLine:true}})),{x:1.45,y:1.95,w:11.2,h:4.9,fontFace:"Arial",fontSize:22,color:"17223B",valign:"top",paraSpaceAfter:12})}
+   sl.addText([{text:slides.title||"",options:{}}],{x:1.45,y:6.95,w:8,h:0.35,fontFace:"Arial",fontSize:11,color:"5B6579"});
+   sl.addText(`${i+1} of ${n}`,{x:10.6,y:6.95,w:2.05,h:0.35,fontFace:"Arial",fontSize:11,color:"5B6579",align:"right"});
+   if(s.notes)sl.addNotes(s.notes)});
+  const blob=await P.write({outputType:"blob"});
+  const r=await dl.save({filename:`${(slides.title||fname("pptx").replace(/\.pptx$/,"")).replace(/[^\p{L}\p{N} ._-]/gu," ").replace(/\s+/g," ").trim()} slides.pptx`,data:blob});
+  m.textContent=r.status==="saved"?"Saved. It opens in PowerPoint, Keynote and Google Slides (File > Import).":"Sent."}
+ catch(e){m.textContent=e&&e.message==="lib"||e&&e.type==="error"?"Couldn't load the PowerPoint maker. Check your connection and try again.":"Couldn't make the PowerPoint file. Try again."}}
+$("#sSlides").addEventListener("click",()=>makeSlides(false));
+$("#slRemake").addEventListener("click",()=>makeSlides(true));
+$("#slClose").addEventListener("click",()=>$("#sldlg").close());
+$("#slPresent").addEventListener("click",()=>presStart(0));
+$("#slPptx").addEventListener("click",slidesPptx);
+$("#sgrid").addEventListener("click",e=>{const b=e.target.closest("[data-si]");if(b)presStart(+b.dataset.si)});
+$("#pPrev").addEventListener("click",()=>{pIdx--;presShow()});$("#pNext").addEventListener("click",()=>{pIdx++;presShow()});
+$("#pNotes").addEventListener("click",()=>{const nb=$("#pnotes");nb.hidden=!nb.hidden});$("#pExit").addEventListener("click",presEnd);
+$("#pslide").addEventListener("click",()=>{if(slides&&pIdx<slides.slides.length-1){pIdx++;presShow()}});
+document.addEventListener("keydown",e=>{if($("#pres").hidden)return;const k=e.key;
+ if(["ArrowRight","PageDown"," ","Enter"].includes(k)){e.preventDefault();if(pIdx<slides.slides.length-1){pIdx++;presShow()}}
+ else if(["ArrowLeft","PageUp","Backspace"].includes(k)){e.preventDefault();if(pIdx>0){pIdx--;presShow()}}
+ else if(k==="Escape"){presEnd()}else if(k==="n"||k==="N"){$("#pNotes").click()}});
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&!$("#pres").hidden)presEnd()});
 let chat=store.get("td-chat",[]);
 function chatText(){return chat.map(m=>m.role==="user"?`**You:** ${m.show}`:m.content).join("\n\n")}
 function chatRender(partial){const h=chat.map(m=>m.role==="user"?`<div class="cq"><b>You</b><p>${esc(m.show)}</p>${m.photos?`<small>${m.photos} photo${m.photos>1?"s":""} attached</small>`:""}</div>`:`<div class="ca"><b>AI</b>${md(m.content)}</div>`).join("")
