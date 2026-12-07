@@ -3,43 +3,125 @@
 <title>Sign in · Tutor Desk</title>
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#15171a);--paper:light-dark(#fffefb,#1f2226);--ink:light-dark(#1d1f24,#ecebe6);--soft:light-dark(#5b5f68,#a7abb3);--line:light-dark(#dcd8cf,#343840);--red:#c4161c}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--red);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;color:var(--ink);padding:20px}
-.card{background:var(--paper);border-radius:18px;padding:30px;max-width:440px;width:100%;box-shadow:0 30px 60px -24px #000a;display:grid;gap:14px}
-.logo{font:800 30px Bitter,serif;margin:0}h1{font:800 24px/1.2 Bitter,serif;margin:0}p{margin:0;color:var(--soft)}
-label{display:grid;gap:6px;font-weight:700;font-size:15px}input[type=email]{font:inherit;font-size:16px;min-height:50px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-.ck{display:flex;gap:10px;align-items:flex-start;font-weight:400;color:var(--ink)}.ck input{width:20px;height:20px;margin-top:3px;accent-color:var(--red)}
-button{font:700 17px "Atkinson Hyperlegible",sans-serif;min-height:52px;border:0;border-radius:10px;background:var(--red);color:#fff;cursor:pointer}button:disabled{opacity:.6}
-.msg{font-weight:700;color:var(--ink)}a{color:inherit}:focus-visible{outline:3px solid #ffd60a;outline-offset:2px}
+:root{--bg:#F2F5F9;--paper:#fff;--ink:#17223B;--soft:#5B6579;--line:#D5DCE6;--red:#C4161C}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;align-content:center;gap:18px;background:var(--bg);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;color:var(--ink);padding:20px}
+.card{background:var(--paper);max-width:460px;width:100%;display:grid;gap:16px}
+h1{font:800 25px/1.2 Bitter,serif;margin:0}p{margin:0;color:var(--soft)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px;gap:4px}
+.seg button{min-height:42px;border:0;border-radius:9px;background:none;color:var(--soft);font:700 16px "Atkinson Hyperlegible",sans-serif;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px #17223B22}
+form{display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:700;font-size:15px}
+.lrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+input[type=email],input[type=password],input[type=text]{font:inherit;font-size:16px;min-height:50px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%}
+input:focus{border-color:#3B7DD8;outline:0;box-shadow:0 0 0 3px #3B7DD833}
+.pw{position:relative}.pw input{padding-right:70px}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:38px;padding:0 10px;border:0;background:none;color:var(--soft);font:700 14px "Atkinson Hyperlegible",sans-serif;cursor:pointer;border-radius:8px}
+.pw button:hover{background:var(--bg);color:var(--ink)}
+.hint{font-weight:400;font-size:14px;color:var(--soft)}
+.ck{display:flex;gap:10px;align-items:flex-start;font-weight:400;color:var(--ink);font-size:15px}.ck input{width:20px;height:20px;margin-top:2px;accent-color:var(--red);flex:none}
+.go{font:700 17px "Atkinson Hyperlegible",sans-serif;min-height:52px;border:0;border-radius:10px;background:var(--red);color:#fff;cursor:pointer}
+.go:hover:not(:disabled){background:#A30F15}.go:disabled{opacity:.6}
+.link{background:none;border:0;padding:0;color:var(--ink);font:inherit;font-size:15px;text-decoration:underline;cursor:pointer;justify-self:start}
+.link.sm{font-size:14px;font-weight:400;color:var(--soft)}.link:hover{color:var(--red)}
+.or{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;color:var(--soft);font-size:14px}.or::before,.or::after{content:"";height:1px;background:var(--line)}
+.alt{font:700 16px "Atkinson Hyperlegible",sans-serif;min-height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer}
+.alt:hover{background:var(--bg)}
+.msg{font-weight:700;color:var(--ink);min-height:0}.msg.err{color:#B3141A}.msg:empty{display:none}
+.done{background:#E8F5EE;border:1.5px solid #9FD5B4;border-radius:12px;padding:14px 16px;color:var(--ink)}
+a{color:inherit}:focus-visible{outline:3px solid #3B7DD8;outline-offset:2px}[hidden]{display:none!important}
 </style></head>
 <body class="p-login"><a class="mark" href="/"><b>Tutor Desk</b></a>
 <main class="card">
-<p class="logo">Tutor Desk</p>
-<h1 id="h">Sign in or start your free trial</h1>
-<p id="sub">Enter your email and we'll send you a sign-in link. No password needed. New accounts get 14 days of Pro free.</p>
-<form id="f">
- <label>Email<input id="em" type="email" required autocomplete="email"></label>
- <label class="ck"><input type="checkbox" id="agree" required><span>I agree to the <a href="/terms.html" target="_blank">terms</a> and <a href="/dpa.html" target="_blank">data processing agreement</a>, and I've read the <a href="/privacy.html" target="_blank">privacy policy</a>.</span></label>
- <button id="go">Email me a sign-in link</button>
-</form>
-<p class="msg" id="msg" role="status"></p>
+ <div class="seg" role="tablist" id="seg">
+  <button type="button" role="tab" aria-selected="true" data-m="in">Sign in</button>
+  <button type="button" role="tab" aria-selected="false" data-m="up">Create account</button>
+ </div>
+ <div><h1 id="h">Welcome back</h1><p id="sub" style="margin-top:6px">Sign in to your Tutor Desk account.</p></div>
+
+ <form id="f" novalidate>
+  <label>Email<input id="em" type="email" required autocomplete="email" inputmode="email"></label>
+  <label id="pwl"><span class="lrow"><span>Password</span><button type="button" class="link sm" id="forgot">Forgot password?</button></span>
+   <span class="pw"><input id="pw" type="password" required minlength="8" autocomplete="current-password"><button type="button" id="show" aria-label="Show password">Show</button></span>
+   <span class="hint" id="pwh" hidden>At least 8 characters.</span></label>
+  <label class="ck" id="agreel" hidden><input type="checkbox" id="agree"><span>I agree to the <a href="/terms.html" target="_blank">terms</a> and <a href="/dpa.html" target="_blank">data processing agreement</a>, and I've read the <a href="/privacy.html" target="_blank">privacy policy</a>.</span></label>
+  <button class="go" id="go">Sign in</button>
+ </form>
+
+ <div class="or" id="orw">or</div>
+ <button type="button" class="alt" id="magic">Email me a sign-in link instead</button>
+ <p class="msg" id="msg" role="status" aria-live="polite"></p>
 </main>
 <script src="/vendor/supabase.js"></script><script src="/js/td.js"></script>
 <script>
-try{const q=new URLSearchParams(location.search).get("email");if(q)document.getElementById("em").value=q}catch(e){}
 {
-const q=new URLSearchParams(location.search),next=q.get("next")||"/app",f=document.getElementById("f"),msg=document.getElementById("msg");
-if(q.get("email"))document.getElementById("em").value=q.get("email");
-TD.session().then(s=>{if(s)location.href=next}).catch(e=>{msg.textContent=e.message});
-f.addEventListener("submit",async e=>{e.preventDefault();
- const email=document.getElementById("em").value.trim();
- if(!document.getElementById("agree").checked){msg.textContent="Please tick to agree to the terms.";return}
- const b=document.getElementById("go");b.disabled=true;b.textContent="Sending…";
- try{const sb=await TD.client();const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+next}});
-  if(error)throw error;f.hidden=true;document.getElementById("h").textContent="Check your email";
-  document.getElementById("sub").textContent="We've sent a sign-in link to "+email+". Open it on this device to continue. It can take a minute to arrive, so check your spam folder too.";msg.textContent="";
- }catch(err){msg.textContent=err.message||"That didn't work. Try again.";b.disabled=false;b.textContent="Email me a sign-in link"}
+const $=s=>document.getElementById(s);
+const q=new URLSearchParams(location.search);
+let next=q.get("next")||"/app"; if(!/^\/(?!\/)/.test(next)) next="/app";
+let mode=q.get("mode")==="up"?"up":"in";
+if(q.get("email")){ $("em").value=q.get("email"); if(!q.get("mode")) mode="up"; }
+const msg=(t,err)=>{$("msg").textContent=t||"";$("msg").className="msg"+(err?" err":"")};
+
+function setMode(m){mode=m;
+ for(const b of $("seg").children) b.setAttribute("aria-selected",b.dataset.m===m);
+ const up=m==="up", fg=m==="forgot";
+ $("seg").hidden=fg;
+ $("h").textContent=fg?"Reset your password":up?"Start your free trial":"Welcome back";
+ $("sub").textContent=fg?"Enter your email and we'll send you a link to choose a new password. Use this too if you've only ever signed in with an email link."
+   :up?"14 days of Pro free. No card needed.":"Sign in to your Tutor Desk account.";
+ $("pwl").hidden=fg; $("forgot").hidden=up; $("pwh").hidden=!up;
+ $("pw").autocomplete=up?"new-password":"current-password";
+ $("agreel").hidden=!up;
+ $("go").textContent=fg?"Send reset link":up?"Create account":"Sign in";
+ $("orw").hidden=fg; $("magic").textContent=fg?"Back to sign in":"Email me a sign-in link instead";
+ msg("");
+}
+for(const b of $("seg").children) b.onclick=()=>setMode(b.dataset.m);
+$("forgot").onclick=()=>setMode("forgot");
+$("show").onclick=()=>{const p=$("pw"),v=p.type==="password";p.type=v?"text":"password";$("show").textContent=v?"Hide":"Show";$("show").setAttribute("aria-label",v?"Hide password":"Show password")};
+setMode(mode);
+
+TD.session().then(s=>{if(s)location.href=next}).catch(e=>msg(e.message,1));
+
+function sent(title,text){$("f").hidden=true;$("orw").hidden=true;$("magic").hidden=true;$("seg").hidden=true;
+ $("h").textContent=title;$("sub").textContent=text;msg("")}
+
+$("f").addEventListener("submit",async e=>{e.preventDefault();
+ const email=$("em").value.trim(),pw=$("pw").value,b=$("go"),label=b.textContent;
+ if(!/^\S+@\S+\.\S+$/.test(email)){msg("Enter a valid email address.",1);$("em").focus();return}
+ if(mode!=="forgot"&&pw.length<(mode==="up"?8:1)){msg(mode==="up"?"Choose a password of at least 8 characters.":"Enter your password.",1);$("pw").focus();return}
+ if(mode==="up"&&!$("agree").checked){msg("Tick the box to agree to the terms.",1);return}
+ b.disabled=true;b.textContent=mode==="in"?"Signing in…":mode==="up"?"Creating account…":"Sending…";
+ try{const sb=await TD.client();
+  if(mode==="in"){
+   const {error}=await sb.auth.signInWithPassword({email,password:pw});
+   if(error) throw new Error(/invalid login/i.test(error.message)?"That email and password don't match. Check them, or use Forgot password if you've only signed in with an email link before.":/not confirmed/i.test(error.message)?"Confirm your email first: open the link we sent when you created your account.":error.message);
+   location.href=next; return;
+  }
+  if(mode==="up"){
+   const {data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:location.origin+next}});
+   if(error) throw error;
+   if(data.session){location.href=next;return}
+   if(data.user&&data.user.identities&&data.user.identities.length===0){setMode("in");$("em").value=email;msg("There's already an account with that email. Sign in, or use Forgot password to set one.",1);b.disabled=false;return}
+   sent("Check your email","We've sent a link to "+email+" to confirm your account. Open it on this device and you'll be signed straight in. It can take a minute, so check spam too.");return;
+  }
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/reset.html"});
+  if(error) throw error;
+  sent("Check your email","If there's an account for "+email+", we've sent a link to choose a new password.");
+ }catch(err){msg(err.message||"That didn't work. Try again.",1);b.disabled=false;b.textContent=label}
 });
+
+$("magic").onclick=async()=>{
+ if(mode==="forgot"){setMode("in");return}
+ const email=$("em").value.trim();
+ if(!/^\S+@\S+\.\S+$/.test(email)){msg("Enter your email above first.",1);$("em").focus();return}
+ const b=$("magic");b.disabled=true;b.textContent="Sending…";
+ if(mode==="up"&&!$("agree").checked){msg("Tick the box to agree to the terms.",1);b.disabled=false;b.textContent="Email me a sign-in link instead";return}
+ try{const sb=await TD.client();const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+next,shouldCreateUser:mode==="up"}});
+  if(error)throw new Error(/signups not allowed|not found/i.test(error.message)?"There's no account with that email yet. Choose Create account to start your free trial.":error.message);
+  sent("Check your email","We've sent a sign-in link to "+email+". Open it on this device to continue. It can take a minute, so check spam too.");
+ }catch(err){msg(err.message||"That didn't work. Try again.",1);b.disabled=false;b.textContent="Email me a sign-in link instead"}
+};
 }
 </script><link rel="stylesheet" href="/css/fresh.css">
 </body></html>

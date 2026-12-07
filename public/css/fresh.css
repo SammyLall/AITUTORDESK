@@ -11,8 +11,8 @@ body{background:var(--bg);color:var(--ink)}
 .mark b{font:800 22px/1 Bitter,Georgia,serif;letter-spacing:-.01em}
 
 /* Shared buttons */
-.p-app .btn,.p-account button.pri,.p-login button{box-shadow:none;transition:background .15s}
-.p-app .btn:hover,.p-account button.pri:hover,.p-login button:hover:not(:disabled){background:var(--redh)}
+.p-app .btn,.p-account button.pri,.p-login .go{box-shadow:none;transition:background .15s}
+.p-app .btn:hover,.p-account button.pri:hover,.p-login .go:hover:not(:disabled){background:var(--redh)}
 .p-app .btn.alt:hover{background:var(--bg)}
 .p-app .btn:active{transform:translateY(1px);box-shadow:none}
 
@@ -112,9 +112,14 @@ body{background:var(--bg);color:var(--ink)}
 .p-home .close h2{color:var(--ink)}.p-home .close p{color:var(--soft)}
 .p-home .close a{background:var(--red);color:#fff}.p-home .close a:hover{background:var(--redh)}
 .p-login form{gap:16px}
-.p-login button{padding:0 22px}
+.p-login .go{padding:0 22px}
 .p-home .feat:last-child{grid-column:span 2}
 @media(max-width:900px){.p-home .feat:last-child{grid-column:auto}}
 .p-account .plan button[data-plan=starter]{background:var(--paper);color:var(--ink);border:1.5px solid var(--ink)}
 .p-account .plan button[data-plan=starter]:hover{background:var(--bg)}
 .p-app label input,.p-app label select,.p-app label textarea{font-weight:400}
+.p-home .links a.signin{color:var(--ink);border:1.5px solid #D5DCE6;padding:6px 14px;border-radius:99px}
+.p-home .links a.signin:hover{background:var(--bg)}
+@media(max-width:600px){.p-home .links a.signin{display:inline-block}}
+/* sign-in page uses its own card styles; keep the margin line and spacing */
+.p-login .card{gap:16px}
