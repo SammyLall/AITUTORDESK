@@ -21,8 +21,8 @@ button.pri{background:var(--red);border-color:var(--red);color:#fff}button.dange
 input{font:inherit;font-size:16px;min-height:46px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 :focus-visible{outline:3px solid var(--hi);outline-offset:2px}[hidden]{display:none!important}
 </style></head>
-<body>
-<header><a class="logo" href="/app">Tutor Desk</a><a href="/app">Back to the app</a></header>
+<body class="p-account">
+<header><a class="mark" href="/app"><b>Tutor Desk</b></a><a class="back" href="/app">Back to the app</a></header>
 <main>
  <h1>Your account</h1>
  <div class="card ok" id="paid" hidden><b>Thank you, your subscription is active.</b><p class="muted">It can take a few seconds to show below. Refresh if it doesn't.</p></div>
@@ -36,7 +36,7 @@ input{font:inherit;font-size:16px;min-height:46px;padding:0 12px;border:1.5px so
    <div class="plan" id="pStarter"><b>Starter · £5 a month</b><ul><li>All AI tools, parent updates and marking</li><li>Pupil records, progress and invoices</li><li>150 AI requests a month</li></ul><button class="pri" data-plan="starter">Choose Starter</button></div>
    <div class="plan" id="pPro"><b>Pro · £10 a month</b><ul><li>Everything in Starter</li><li>Week prep for all your pupils</li><li>500 AI requests a month</li></ul><button class="pri" data-plan="pro">Choose Pro</button></div>
   </div>
-  <p class="muted">Founding members: enter your founding code at checkout. Payments are handled securely by Stripe.</p>
+  <p class="muted">Founding offer: enter code FOUNDING at checkout to get Pro for £5 a month. Payments are handled securely by Stripe.</p>
   <div class="row"><button id="portal" hidden>Manage billing, change plan or cancel</button></div>
  </section>
  <section class="card"><h2>Your data</h2>
@@ -83,4 +83,5 @@ $("#delGo").addEventListener("click",async()=>{if($("#delIn").value.trim()!=="DE
  try{await TD.api("/api/account/delete",{method:"POST",body:JSON.stringify({confirm:"DELETE"})});const sb=await TD.client();await sb.auth.signOut();location.href="/?deleted=1"}catch(e){msg.textContent=e.message}});
 load();
 }
-</script></body></html>
+</script><link rel="stylesheet" href="/css/fresh.css">
+</body></html>

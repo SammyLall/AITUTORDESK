@@ -1,0 +1,120 @@
+/* Tutor Desk: fresh light look.
+   Desk #F2F5F9 · Paper #FFFFFF · Ink #17223B (blue-black pen) · Soft #5B6579 · Feint rule #D4E3F3 · Line #E2E7EF · Red #C4161C (actions and the margin only).
+   Signature: the ruled exercise-book page with its red margin. Everything else stays quiet. */
+:root{color-scheme:light;--bg:#F2F5F9;--paper:#FFFFFF;--ink:#17223B;--soft:#5B6579;--rule:#D4E3F3;--line:#E2E7EF;--field:#FFFFFF;--red:#C4161C;--redd:#B3141A;--redh:#A30F15;--ok:#2F8A55;--tint:#EAF1FA}
+body{background:var(--bg);color:var(--ink)}
+:focus-visible{outline:3px solid #3B7DD8;outline-offset:2px}
+
+/* Logo: a small red exercise book with its darker spine, beside the wordmark */
+.mark{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.mark::before{content:"";flex:none;width:26px;height:32px;border-radius:3px 7px 7px 3px;background:var(--red);box-shadow:inset 6px 0 0 #8F0E13,inset 0 -9px 0 -6px #ffffff55}
+.mark b{font:800 22px/1 Bitter,Georgia,serif;letter-spacing:-.01em}
+
+/* Shared buttons */
+.p-app .btn,.p-account button.pri,.p-login button{box-shadow:none;transition:background .15s}
+.p-app .btn:hover,.p-account button.pri:hover,.p-login button:hover:not(:disabled){background:var(--redh)}
+.p-app .btn.alt:hover{background:var(--bg)}
+.p-app .btn:active{transform:translateY(1px);box-shadow:none}
+
+/* ---------- App ---------- */
+.p-app .cover{background:var(--paper);color:var(--ink);border-bottom:1px solid var(--line);padding-top:14px;position:sticky;top:0;z-index:5}
+.p-app .cover::after{display:none}
+.p-app .top{align-items:center;gap:10px 24px}
+.p-app .label{background:none;box-shadow:none;padding:0;min-width:0;display:flex;align-items:center;gap:10px}
+.p-app .label::before{content:"";flex:none;width:26px;height:32px;border-radius:3px 7px 7px 3px;background:var(--red);box-shadow:inset 6px 0 0 #8F0E13}
+.p-app .label small{display:none}
+.p-app .label h1{font-size:24px;color:var(--ink);letter-spacing:-.01em}
+.p-app .tagline{color:var(--soft);font-size:14.5px;margin:0;flex:1;max-width:46ch}
+.p-app .tabs{margin-top:8px;gap:2px}
+.p-app .tabs button{background:none;color:var(--soft);border-radius:0;padding:12px 14px 11px;border-bottom:3px solid transparent;min-height:46px}
+.p-app .tabs button:not([aria-selected=true]):hover{background:none;color:var(--ink)}
+.p-app .tabs button[aria-selected=true]{background:none;color:var(--ink);border-bottom-color:var(--red)}
+.p-app .subtabs button{border-color:var(--line)}
+.p-app .subtabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+@media(max-width:760px){.p-app .tagline{display:none}}
+
+.p-app .hero h2{letter-spacing:-.015em}
+.p-app .kpi{box-shadow:none;border-color:var(--line)}
+.p-app .kpi.good{background:var(--paper);border-color:var(--line);color:var(--ink)}
+.p-app .kpi.good b{color:var(--ok)}.p-app .kpi.good span,.p-app .kpi.good small{color:var(--soft)}
+.p-app .kpi.warn{border-color:#E8B923;box-shadow:inset 0 3px 0 #F5C518}
+.p-app .wcard{background:var(--tint);color:var(--ink);border:1.5px solid var(--rule)}
+.p-app .wcard::after{display:none}
+.p-app .wcard p{opacity:1;color:var(--soft)}
+.p-app .kick{color:var(--redd)}
+.p-app .btn.light{background:var(--red);color:#fff;box-shadow:none}
+.p-app .btn.light:hover{background:var(--redh)}
+.p-app .panel,.p-app .card,.p-app .site,.p-app .pi{border-color:var(--line)}
+.p-app .book{box-shadow:0 1px 2px #17223B14,0 16px 32px -22px #17223B55}
+.p-app .page th,.p-app .pbody th{background:#F5F8FC}
+.p-app .toast{background:var(--ink)}
+.p-app input,.p-app select,.p-app textarea{border-color:#D5DCE6}
+.p-app input:focus,.p-app select:focus,.p-app textarea:focus{border-color:#3B7DD8;outline:0;box-shadow:0 0 0 3px #3B7DD833}
+.p-app .chips button:hover,.p-app .x:hover,.p-app .bar button:hover{background:var(--bg)}
+.p-app .tdacct{align-self:center;background:var(--red)!important;color:#fff!important;padding:9px 16px!important;font-size:15px}
+.p-app .tdacct:hover{background:var(--redh)!important}
+
+/* ---------- Sign in ---------- */
+.p-login{background:var(--bg);place-items:center;align-content:center;gap:18px}
+.p-login .mark{justify-self:center}
+.p-login .card{box-shadow:0 1px 2px #17223B14,0 24px 48px -28px #17223B66;border:1px solid var(--line);position:relative;padding:32px 32px 30px 52px;border-radius:6px 16px 16px 6px}
+.p-login .card::before{content:"";position:absolute;top:0;bottom:0;left:28px;width:2px;background:#E5484D99}
+.p-login .card .logo{display:none}
+.p-login h1{color:var(--ink);letter-spacing:-.01em}
+.p-login input[type=email]{background:var(--paper);border-color:#D5DCE6}
+.p-login input[type=email]:focus{border-color:#3B7DD8;outline:0;box-shadow:0 0 0 3px #3B7DD833}
+.p-login .back{font-size:15px;color:var(--soft);text-align:center}
+@media(max-width:480px){.p-login .card{padding:26px 20px 24px 40px}.p-login .card::before{left:20px}}
+
+/* ---------- Account ---------- */
+.p-account header{background:var(--paper);border-bottom:1px solid var(--line)}
+.p-account header a{color:var(--ink)}
+.p-account header a.back{color:var(--soft);font-weight:700;text-decoration:none}
+.p-account header a.back:hover{color:var(--ink)}
+.p-account .logo{display:none}
+.p-account .card{border-color:var(--line);border-width:1px}
+.p-account .plan{border-color:var(--line)}
+.p-account .plan.on{border:2px solid var(--ink);background:var(--tint)}
+.p-account .bar i{background:var(--ink)}
+.p-account button{border-color:#D5DCE6}
+.p-account button:not(.pri):not(.danger):hover{background:var(--bg)}
+.p-account .ok{background:#E8F5EE;border-color:#9FD5B4}
+
+/* ---------- Home ---------- */
+.p-home .hero{background:var(--paper);color:var(--ink);border-bottom:1px solid var(--line)}
+.p-home .logo{display:none}
+.p-home .links a{color:var(--soft)}.p-home .links a:hover{color:var(--ink)}
+.p-home .links .pill{background:var(--red);color:#fff}.p-home .links .pill:hover{background:var(--redh);color:#fff}
+.p-home .hero h1{color:var(--ink);letter-spacing:-.02em}
+.p-home .hero h1 em{background:none;font-style:normal}
+.p-home .lead{color:var(--soft)}
+.p-home form.wl{background:var(--paper);border:1px solid var(--line);box-shadow:0 18px 40px -26px #17223B55}
+.p-home form.wl input,.p-home form.wl select{background:var(--bg);color:var(--ink)}
+.p-home form.wl button{background:var(--red)}.p-home form.wl button:hover{background:var(--redh)}
+.p-home .fine{color:var(--soft)}.p-home .msg{color:var(--ink)}
+.p-home .book{box-shadow:-9px 0 0 #8F0E13,0 30px 50px -30px #17223B77;background-color:var(--paper)}
+.p-home .boards{background:var(--bg)}
+.p-home .feat{border-color:var(--line)}
+.p-home .feat.big{background:var(--tint);color:var(--ink);border-color:var(--rule)}
+.p-home .feat.big p{opacity:1;color:var(--soft)}.p-home .feat.big svg{color:var(--red)}
+.p-home .eyebrow{color:var(--soft)}
+.p-home .steps li{border-top-color:var(--rule)}
+.p-home .steps li::before{color:var(--red)}
+.p-home .plan{border-color:var(--line)}
+.p-home .plan.pro{border:2px solid var(--ink)}
+.p-home .plan .flag{background:var(--ink);color:#fff}
+.p-home .plan a.go{background:var(--paper);color:var(--ink);border:1.5px solid var(--ink)}
+.p-home .plan a.go:hover{background:var(--bg)}
+.p-home .plan.pro a.go{background:var(--red);border-color:var(--red);color:#fff}
+.p-home .plan.pro a.go:hover{background:var(--redh)}
+.p-home .faq details{border-color:var(--line)}
+.p-home .close{background:var(--tint);color:var(--ink);border-top:1px solid var(--rule)}
+.p-home .close h2{color:var(--ink)}.p-home .close p{color:var(--soft)}
+.p-home .close a{background:var(--red);color:#fff}.p-home .close a:hover{background:var(--redh)}
+.p-login form{gap:16px}
+.p-login button{padding:0 22px}
+.p-home .feat:last-child{grid-column:span 2}
+@media(max-width:900px){.p-home .feat:last-child{grid-column:auto}}
+.p-account .plan button[data-plan=starter]{background:var(--paper);color:var(--ink);border:1.5px solid var(--ink)}
+.p-account .plan button[data-plan=starter]:hover{background:var(--bg)}
+.p-app label input,.p-app label select,.p-app label textarea{font-weight:400}

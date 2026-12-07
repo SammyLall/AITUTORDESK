@@ -26,7 +26,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="p-app">
 
 <style>
 .cover{background:var(--red);color:#fff;padding:22px max(5vw,16px) 0;position:relative}
@@ -1005,5 +1005,6 @@ const first=store.get("td-hist",[]).find(h=>h.k===tab);show(first?first.text:(ta
 if(window.claude&&claude.use){claude.use("downloads").then(d=>{dl=d||null;$("#pdf").hidden=$("#docx").hidden=!dl;sendPanel();if(view==="invoice")renderInv();saveBar()}).catch(()=>{});claude.use("sample").then(async s=>{sample=s||false;aiState();$("#rgo").disabled=!s;try{imgOK=!!(s&&s.limits&&(await s.limits()).images)}catch(e){imgOK=false}thumbs()}).catch(()=>{sample=false;aiState()})}else{sample=false;aiState()}
 }
 </script>
+<link rel="stylesheet" href="/css/fresh.css">
 </body>
 </html>

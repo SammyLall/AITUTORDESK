@@ -24,7 +24,7 @@ a{color:inherit}.wrap{max-width:1240px;margin:auto;padding-inline:max(5vw,16px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="p-home">
 
 <style>
 .hero{background:var(--red);color:#fff;padding-bottom:clamp(40px,6vw,80px)}
@@ -48,7 +48,7 @@ form.wl button:hover{background:#000}
 </style>
 <header class="hero">
  <div class="wrap">
-  <nav class="nav" aria-label="Main"><a class="logo" href="#top"><small>Name / Subject / Class</small><b>Tutor Desk</b></a>
+  <nav class="nav" aria-label="Main"><a class="mark" href="#top"><b>Tutor Desk</b></a>
    <div class="links"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a class="pill" href="#join" id="navcta">Join the waitlist</a></div></nav>
   <div class="hgrid" id="top">
    <div>
@@ -235,5 +235,6 @@ form.addEventListener("submit",async e=>{e.preventDefault();
 });
 }
 </script>
+<link rel="stylesheet" href="/css/fresh.css">
 </body>
 </html>

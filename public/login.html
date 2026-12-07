@@ -12,7 +12,8 @@ label{display:grid;gap:6px;font-weight:700;font-size:15px}input[type=email]{font
 button{font:700 17px "Atkinson Hyperlegible",sans-serif;min-height:52px;border:0;border-radius:10px;background:var(--red);color:#fff;cursor:pointer}button:disabled{opacity:.6}
 .msg{font-weight:700;color:var(--ink)}a{color:inherit}:focus-visible{outline:3px solid #ffd60a;outline-offset:2px}
 </style></head>
-<body><main class="card">
+<body class="p-login"><a class="mark" href="/"><b>Tutor Desk</b></a>
+<main class="card">
 <p class="logo">Tutor Desk</p>
 <h1 id="h">Sign in or start your free trial</h1>
 <p id="sub">Enter your email and we'll send you a sign-in link. No password needed. New accounts get 14 days of Pro free.</p>
@@ -40,4 +41,5 @@ f.addEventListener("submit",async e=>{e.preventDefault();
  }catch(err){msg.textContent=err.message||"That didn't work. Try again.";b.disabled=false;b.textContent="Email me a sign-in link"}
 });
 }
-</script></body></html>
+</script><link rel="stylesheet" href="/css/fresh.css">
+</body></html>

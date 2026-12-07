@@ -122,7 +122,7 @@
   /* ---- account link and plan label in the header ---- */
   window.addEventListener("DOMContentLoaded", async () => {
     const top = document.querySelector(".top"); if (!top) return;
-    const a = document.createElement("a"); a.href = "/account.html"; a.textContent = "Account";
+    const a = document.createElement("a"); a.href = "/account.html"; a.textContent = "Account"; a.className = "tdacct";
     a.style.cssText = "align-self:center;background:#fff;color:#c4161c;font-weight:700;text-decoration:none;padding:10px 16px;border-radius:99px;white-space:nowrap";
     top.appendChild(a);
     try {
