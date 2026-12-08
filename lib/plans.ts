@@ -26,17 +26,18 @@ export function access(p: Profile) {
 export function planForPrice(priceId: string | undefined | null): Plan {
   if (!priceId) return "none";
   // Each setting may list several price IDs, comma-separated, so tutors on an older price keep their plan.
+  // The *_CURRENT settings hold today's prices; the older settings keep earlier subscribers on their plan.
   const ids = (k: string) => (process.env[k] || "").split(",").map((s) => s.trim()).filter(Boolean);
-  if ([...ids("STRIPE_PRICE_PRO"), ...ids("STRIPE_PRICE_PRO_YEARLY")].includes(priceId)) return "pro";
-  if (ids("STRIPE_PRICE_STARTER").includes(priceId)) return "starter";
+  if (["STRIPE_PRICE_PRO_CURRENT", "STRIPE_PRICE_PRO", "STRIPE_PRICE_PRO_YEARLY"].some((k) => ids(k).includes(priceId))) return "pro";
+  if (["STRIPE_PRICE_STARTER_CURRENT", "STRIPE_PRICE_STARTER"].some((k) => ids(k).includes(priceId))) return "starter";
   return "none";
 }
 
 /** The price a new subscriber is sent to checkout with: the first ID in each setting. */
 export function checkoutPrice(plan: string): string {
-  const first = (k: string) => (process.env[k] || "").split(",")[0].trim();
-  if (plan === "pro") return first("STRIPE_PRICE_PRO");
+  const first = (...ks: string[]) => { for (const k of ks) { const v = (process.env[k] || "").split(",")[0].trim(); if (v) return v; } return ""; };
+  if (plan === "pro") return first("STRIPE_PRICE_PRO_CURRENT", "STRIPE_PRICE_PRO");
   if (plan === "pro_year") return first("STRIPE_PRICE_PRO_YEARLY");
-  if (plan === "starter") return first("STRIPE_PRICE_STARTER");
+  if (plan === "starter") return first("STRIPE_PRICE_STARTER_CURRENT", "STRIPE_PRICE_STARTER");
   return "";
 }
