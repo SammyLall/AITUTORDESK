@@ -33,5 +33,6 @@ export async function requireUser(req: Request): Promise<{ user: { id: string; e
 }
 
 export function siteUrl(req: Request) {
-  return (process.env.SITE_URL || new URL(req.url).origin).replace(/\/$/, "");
+  // PUBLIC_SITE_URL is the main web address (the custom domain); SITE_URL is the older setting.
+  return (process.env.PUBLIC_SITE_URL || process.env.SITE_URL || new URL(req.url).origin).trim().replace(/\/$/, "");
 }
