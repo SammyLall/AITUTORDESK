@@ -76,7 +76,7 @@ This rebuilds the three web pages. Have a solicitor review them first.
 
 Use Stripe's test mode and test card `4242 4242 4242 4242`.
 
-1. Sign up with a new email and click the link. You should land in the app with "Trial: 14 days left".
+1. Sign up with a new email and click the link. You should land in the app with "Trial: 7 days left".
 2. Add a pupil, log a session, reload the page, and check they're still there.
 3. Generate a lesson plan and ask the AI a question.
 4. On the account page, choose Pro and pay with the test card. The plan should change to Pro within a few seconds.
@@ -87,7 +87,7 @@ Use Stripe's test mode and test card `4242 4242 4242 4242`.
 
 | Plan | Price | AI requests a month | Week prep |
 | --- | --- | --- | --- |
-| Free trial (14 days) | £0 | 100 | Yes |
+| Free trial (7 days) | £0 | 100 | Yes |
 | Starter | £5 | 150 | No |
 | Pro | £10 | 500 | Yes |
 

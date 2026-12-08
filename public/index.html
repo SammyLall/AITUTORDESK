@@ -160,7 +160,7 @@ h2{font-size:clamp(32px,4.4vw,48px);font-weight:800}
 <section class="band" id="pricing"><div class="wrap">
  <p class="eyebrow">Pricing</p>
  <h2>Less than one lesson's fee a month.</h2>
- <p class="sub">Start with a 14-day free trial. Cancel any time.</p>
+ <p class="sub">Start with a 7-day free trial. Cancel any time.</p>
  <div class="plans">
   <article class="plan"><h3>Starter</h3><div class="price"><b>£5</b><span>a month</span></div>
    <ul><li>All AI tools: plans, questions, marking, parent updates, Ask AI</li><li>Pupil records, notes, progress charts and invoices</li><li>Past paper finder</li><li>150 AI requests a month</li></ul>
@@ -186,7 +186,7 @@ h2{font-size:clamp(32px,4.4vw,48px);font-weight:800}
   <details><summary>Can the AI get things wrong?</summary><p>Yes, like any AI. That's why Tutor Desk re-checks every answer before you see it, shows you what it read from a photo, and never sends anything without your approval. Always check exam-board details against the current specification.</p></details>
   <details><summary>Which exam boards and levels does it cover?</summary><p>EYFS to A-level, the 11+, Scottish National 5 and Higher, and Functional Skills, with AQA, Pearson Edexcel, OCR, WJEC/Eduqas, CCEA, SQA, Cambridge International, GL and CEM styles.</p></details>
   <details><summary>Do I need to be good with technology?</summary><p>No. It works in your web browser on a phone, tablet or laptop. If you can send an email, you can use Tutor Desk.</p></details>
-  <details><summary>How does the free trial work?</summary><p>You get 14 days of Pro with no card needed. If you don't subscribe, your account stays and you can export or delete your records.</p></details>
+  <details><summary>How does the free trial work?</summary><p>You get 7 days of Pro with no card needed. If you don't subscribe, your account stays and you can export or delete your records.</p></details>
   <details><summary>Can I cancel?</summary><p>Yes, any time, from your account page. You keep access until the end of the month you've paid for.</p></details>
  </div>
 </div></section>
@@ -202,7 +202,7 @@ footer nav{display:flex;gap:18px}
 </style>
 <section class="band close"><div class="wrap">
  <h2>Get your Sunday evenings back.</h2>
- <p>Start your 14-day free trial today. No card needed.</p>
+ <p>Start your 7-day free trial today. No card needed.</p>
  <a href="#join" data-cta>Join the waitlist</a>
 </div></section>
 <footer><div class="wrap">
@@ -220,7 +220,7 @@ document.getElementById("yr").textContent=new Date().getFullYear();
 const form=document.getElementById("join"),msg=document.getElementById("msg"),btn=document.getElementById("cta");
 if(MODE==="live"){
  for(const a of document.querySelectorAll("[data-cta],#navcta")){a.href="/login.html?mode=up";a.textContent=a.textContent.includes("£5")?"Start free trial":"Start your free trial"}
- btn.textContent="Start free trial";document.getElementById("fine").textContent="14 days free. No card needed.";
+ btn.textContent="Start free trial";document.getElementById("fine").textContent="7 days free. No card needed.";
 }
 form.addEventListener("submit",async e=>{e.preventDefault();
  const em=document.getElementById("em"),email=em.value.trim(),subj=document.getElementById("subj").value;

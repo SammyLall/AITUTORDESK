@@ -6,7 +6,7 @@ create table if not exists public.profiles (
   email text,
   plan text not null default 'trial' check (plan in ('trial','starter','pro','none')),
   status text,
-  trial_ends_at timestamptz default (now() + interval '14 days'),
+  trial_ends_at timestamptz default (now() + interval '7 days'),
   stripe_customer_id text unique,
   stripe_subscription_id text,
   ai_month text,
@@ -35,7 +35,7 @@ create policy "read own profile" on public.profiles for select using (auth.uid()
 drop policy if exists "own records" on public.records;
 create policy "own records" on public.records for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
--- New sign-ups start a 14-day trial.
+-- New sign-ups start a 7-day trial.
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
