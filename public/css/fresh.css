@@ -123,3 +123,9 @@ body{background:var(--bg);color:var(--ink)}
 @media(max-width:600px){.p-home .links a.signin{display:inline-block}}
 /* sign-in page uses its own card styles; keep the margin line and spacing */
 .p-login .card{gap:16px}
+
+/* Install app button beside Account */
+.p-app .tdinstall{align-self:center;min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid #D5DCE6;background:var(--paper);color:var(--ink);font:700 15px "Atkinson Hyperlegible",sans-serif;cursor:pointer;margin-left:auto}
+.p-app .tdinstall:hover{background:var(--bg)}
+.p-app .tdinstall+.tdacct{margin-left:8px}
+@media(display-mode:standalone){.p-app .tdinstall{display:none}}

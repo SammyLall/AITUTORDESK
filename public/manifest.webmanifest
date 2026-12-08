@@ -1,0 +1,32 @@
+{
+ "name": "Tutor Desk",
+ "short_name": "Tutor Desk",
+ "description": "The AI assistant for UK tutors: lesson plans, slides, marking, parent updates and invoices.",
+ "id": "/app",
+ "start_url": "/app",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#F2F5F9",
+ "theme_color": "#FFFFFF",
+ "lang": "en-GB",
+ "icons": [
+  {
+   "src": "/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icons/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

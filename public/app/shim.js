@@ -125,6 +125,29 @@
     const a = document.createElement("a"); a.href = "/account.html"; a.textContent = "Account"; a.className = "tdacct";
     a.style.cssText = "align-self:center;background:#fff;color:#c4161c;font-weight:700;text-decoration:none;padding:10px 16px;border-radius:99px;white-space:nowrap";
     top.appendChild(a);
+    // "Install app" button: Chrome, Edge and Android offer a prompt; on iPhone and iPad we show how to add it to the Home Screen.
+    const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (!standalone) {
+      const ib = document.createElement("button"); ib.type = "button"; ib.className = "tdinstall"; ib.textContent = "Install app"; ib.hidden = true;
+      top.insertBefore(ib, a);
+      let deferred = null;
+      addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; ib.hidden = false; });
+      addEventListener("appinstalled", () => { ib.hidden = true; });
+      if (ios) ib.hidden = false;
+      ib.addEventListener("click", async () => {
+        if (deferred) { deferred.prompt(); const r = await deferred.userChoice.catch(() => null); if (r && r.outcome === "accepted") ib.hidden = true; deferred = null; return; }
+        let d = document.getElementById("tdInstallTip");
+        if (!d) {
+          d = document.createElement("dialog"); d.id = "tdInstallTip";
+          d.innerHTML = '<h2 style="margin:0 0 10px;font:800 21px Bitter,Georgia,serif">Add Tutor Desk to your Home Screen</h2><ol style="margin:0 0 16px;padding-left:20px;line-height:1.6"><li>Tap the <b>Share</b> button in Safari (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Tutor Desk opens full screen from its own icon.</li></ol><button type="button" class="btn" style="width:100%">Got it</button>';
+          d.style.cssText = "max-width:380px;border:0;border-radius:16px;padding:22px;color:#17223B";
+          d.querySelector("button").addEventListener("click", () => d.close());
+          document.body.appendChild(d);
+        }
+        d.showModal();
+      });
+    }
     try {
       const me = await TD.api("/api/me");
       window.TD_ACCOUNT = me;
