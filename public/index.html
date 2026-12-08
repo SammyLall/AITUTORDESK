@@ -59,7 +59,7 @@ form.wl button:hover{background:#000}
      <select id="subj" aria-label="What do you teach?"><option value="">I teach…</option><option>Maths</option><option>English</option><option>Sciences</option><option>11+</option><option>Languages</option><option>Primary (all subjects)</option><option>Other</option></select>
      <button id="cta">Join the waitlist</button>
     </form>
-    <p class="fine" id="fine">Founding members lock in £5 a month for life. No card needed to join.</p>
+    <p class="fine" id="fine">Founding members get Pro for £7.99 a month for life. No card needed to start.</p>
     <p class="msg" id="msg" role="status" hidden></p>
    </div>
 
@@ -162,14 +162,14 @@ h2{font-size:clamp(32px,4.4vw,48px);font-weight:800}
  <h2>Less than one lesson's fee a month.</h2>
  <p class="sub">Start with a 7-day free trial. Cancel any time.</p>
  <div class="plans">
-  <article class="plan"><h3>Starter</h3><div class="price"><b>£5</b><span>a month</span></div>
+  <article class="plan"><h3>Starter</h3><div class="price"><b>£5.99</b><span>a month</span></div>
    <ul><li>All AI tools: plans, questions, marking, parent updates, Ask AI</li><li>Pupil records, notes, progress charts and invoices</li><li>Past paper finder</li><li>150 AI requests a month</li></ul>
    <a class="go" href="#join" data-cta>Join the waitlist</a></article>
-  <article class="plan pro"><span class="flag">Founding offer: £5 for life</span><h3>Pro</h3><div class="price"><b>£10</b><span>a month</span></div>
-   <ul><li>Everything in Starter</li><li><b>Week prep</b>: plans, parent updates and payment reminders for every pupil in one tap</li><li>500 AI requests a month</li></ul>
-   <a class="go" href="#join" data-cta>Lock in £5 a month</a></article>
+  <article class="plan pro"><span class="flag">Founding offer: £7.99 for life</span><h3>Pro</h3><div class="price"><b>£9.99</b><span>a month, or £99 a year</span></div>
+   <ul><li>Everything in Starter</li><li><b>Week prep</b>: plans, parent updates and payment reminders for every pupil in one tap</li><li>300 AI requests a month</li></ul>
+   <a class="go" href="#join" data-cta>Lock in £7.99 a month</a></article>
  </div>
- <p class="note">Founding price: the first 100 tutors to subscribe to Pro get it with code FOUNDING. Prices include VAT where it applies.</p>
+ <p class="note">Founding price: the first 100 tutors to subscribe to Pro get it for £7.99 a month for life with code FOUNDING. Prices include VAT where it applies.</p>
 </div></section>
 
 <style>
@@ -219,7 +219,7 @@ const MODE="live";           // "waitlist" before launch, "live" once the app is
 document.getElementById("yr").textContent=new Date().getFullYear();
 const form=document.getElementById("join"),msg=document.getElementById("msg"),btn=document.getElementById("cta");
 if(MODE==="live"){
- for(const a of document.querySelectorAll("[data-cta],#navcta")){a.href="/login.html?mode=up";a.textContent=a.textContent.includes("£5")?"Start free trial":"Start your free trial"}
+ for(const a of document.querySelectorAll("[data-cta],#navcta")){a.href="/login.html?mode=up";a.textContent=a.textContent.includes("£7.99")?"Start free trial":"Start your free trial"}
  btn.textContent="Start free trial";document.getElementById("fine").textContent="7 days free. No card needed.";
 }
 form.addEventListener("submit",async e=>{e.preventDefault();

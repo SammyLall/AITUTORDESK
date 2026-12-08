@@ -41,8 +41,8 @@ Use this to collect sign-ups before the app goes live.
 
 ### 3. Stripe (payments)
 
-1. In [Stripe](https://dashboard.stripe.com), create a product **Tutor Desk Starter** with a recurring price of **£5 a month**, and **Tutor Desk Pro** at **£10 a month**. Copy both price IDs (`price_…`).
-2. For founding members, create a **coupon** for £5 off Pro forever, then a **promotion code** such as `FOUNDING` limited to 100 uses. Tutors enter it at checkout.
+1. In [Stripe](https://dashboard.stripe.com), create a product **Tutor Desk Starter** with a recurring price of **£5.99 a month**, and **Tutor Desk Pro** at **£9.99 a month** plus a yearly price of **£99**. Copy the price IDs (`price_…`).
+2. For founding members, create a **coupon** for £2 off Pro forever, then a **promotion code** such as `FOUNDING` limited to 100 uses. Tutors enter it at checkout.
 3. Turn on the **customer portal** under **Settings > Billing > Customer portal**, and allow plan switching and cancellation.
 4. Add a webhook under **Developers > Webhooks** pointing to `https://www.yourdomain.co.uk/api/stripe-webhook`. Choose the events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`. Copy the signing secret (`whsec_…`).
 5. If you're VAT registered, turn on **Stripe Tax** so prices include VAT correctly.
@@ -88,8 +88,8 @@ Use Stripe's test mode and test card `4242 4242 4242 4242`.
 | Plan | Price | AI requests a month | Week prep |
 | --- | --- | --- | --- |
 | Free trial (7 days) | £0 | 100 | Yes |
-| Starter | £5 | 150 | No |
-| Pro | £10 | 500 | Yes |
+| Starter | £5.99 | 150 | No |
+| Pro | £9.99 (or £99 a year) | 300 | Yes |
 
 Change the numbers in `lib/plans.ts`. Each AI request costs roughly 1–3p, so these limits keep costs well below the price.
 

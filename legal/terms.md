@@ -9,7 +9,7 @@ Tutor Desk is a business tool for tutors aged 18 or over. You use it in the cour
 ## 2. Free trial and plans
 
 - New accounts get a 7-day free trial of Pro. No card is needed.
-- After the trial you can subscribe to Starter (£5 a month) or Pro (£10 a month), or stop using the service.
+- After the trial you can subscribe to Starter (£5.99 a month) or Pro (£9.99 a month, or £99 a year), or stop using the service.
 - Each plan includes a monthly number of AI requests, shown on the pricing page and your account page. Unused requests don't roll over.
 - Founding members who subscribe at launch keep their founding price while their subscription stays active.
 

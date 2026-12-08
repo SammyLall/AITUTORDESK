@@ -115,8 +115,8 @@ body{background:var(--bg);color:var(--ink)}
 .p-login .go{padding:0 22px}
 .p-home .feat:last-child{grid-column:span 2}
 @media(max-width:900px){.p-home .feat:last-child{grid-column:auto}}
-.p-account .plan button[data-plan=starter]{background:var(--paper);color:var(--ink);border:1.5px solid var(--ink)}
-.p-account .plan button[data-plan=starter]:hover{background:var(--bg)}
+.p-account .plan button[data-plan=starter],.p-account .plan button[data-plan=pro_year]{background:var(--paper);color:var(--ink);border:1.5px solid var(--ink)}
+.p-account .plan button[data-plan=starter]:hover,.p-account .plan button[data-plan=pro_year]:hover{background:var(--bg)}
 .p-app label input,.p-app label select,.p-app label textarea{font-weight:400}
 .p-home .links a.signin{color:var(--ink);border:1.5px solid #D5DCE6;padding:6px 14px;border-radius:99px}
 .p-home .links a.signin:hover{background:var(--bg)}

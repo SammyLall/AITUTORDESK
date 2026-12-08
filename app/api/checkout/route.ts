@@ -1,4 +1,5 @@
 import { requireUser, stripe, supabaseAdmin, json, siteUrl } from "@/lib/server";
+import { checkoutPrice } from "@/lib/plans";
 export const runtime = "nodejs";
 
 /** Starts a Stripe Checkout for the chosen plan and returns its URL. */
@@ -6,8 +7,8 @@ export async function POST(req: Request) {
   const who = await requireUser(req);
   if (who instanceof Response) return who;
   const { plan } = await req.json().catch(() => ({ plan: "" }));
-  const price = plan === "pro" ? process.env.STRIPE_PRICE_PRO : plan === "starter" ? process.env.STRIPE_PRICE_STARTER : "";
-  if (!price) return json({ code: "bad_request", message: "Choose Starter or Pro." }, 400);
+  const price = checkoutPrice(String(plan || ""));
+  if (!price) return json({ code: "bad_request", message: "Choose Starter, Pro or Pro yearly." }, 400);
   const s = stripe();
   let customer = who.profile.stripe_customer_id;
   if (!customer) {

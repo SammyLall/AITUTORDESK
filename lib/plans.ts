@@ -1,6 +1,6 @@
 export type Plan = "trial" | "starter" | "pro" | "none";
-export const LIMITS: Record<Plan, number> = { trial: 100, starter: 150, pro: 500, none: 0 };
-export const TRIAL_DAYS = 14;
+export const LIMITS: Record<Plan, number> = { trial: 100, starter: 150, pro: 300, none: 0 };
+export const TRIAL_DAYS = 7;
 
 export type Profile = {
   id: string; email: string | null; plan: Plan; status: string | null;
@@ -25,7 +25,18 @@ export function access(p: Profile) {
 
 export function planForPrice(priceId: string | undefined | null): Plan {
   if (!priceId) return "none";
-  if (priceId === process.env.STRIPE_PRICE_PRO) return "pro";
-  if (priceId === process.env.STRIPE_PRICE_STARTER) return "starter";
+  // Each setting may list several price IDs, comma-separated, so tutors on an older price keep their plan.
+  const ids = (k: string) => (process.env[k] || "").split(",").map((s) => s.trim()).filter(Boolean);
+  if ([...ids("STRIPE_PRICE_PRO"), ...ids("STRIPE_PRICE_PRO_YEARLY")].includes(priceId)) return "pro";
+  if (ids("STRIPE_PRICE_STARTER").includes(priceId)) return "starter";
   return "none";
+}
+
+/** The price a new subscriber is sent to checkout with: the first ID in each setting. */
+export function checkoutPrice(plan: string): string {
+  const first = (k: string) => (process.env[k] || "").split(",")[0].trim();
+  if (plan === "pro") return first("STRIPE_PRICE_PRO");
+  if (plan === "pro_year") return first("STRIPE_PRICE_PRO_YEARLY");
+  if (plan === "starter") return first("STRIPE_PRICE_STARTER");
+  return "";
 }
