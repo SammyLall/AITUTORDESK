@@ -17,7 +17,7 @@
   }
 
   /* ---- banner for plan limits ---- */
-  function banner(msg) {
+  function banner(msg, label) {
     let b = document.getElementById("td-banner");
     if (!b) {
       b = document.createElement("div"); b.id = "td-banner"; b.setAttribute("role", "status");
@@ -26,7 +26,7 @@
     }
     b.innerHTML = "";
     const t = document.createElement("span"); t.textContent = msg; t.style.flex = "1 1 240px";
-    const a = document.createElement("a"); a.href = "/account.html"; a.textContent = "See plans";
+    const a = document.createElement("a"); a.href = "/account.html"; a.textContent = label || "See plans";
     a.style.cssText = "background:#ffd60a;color:#1d1f24;font-weight:700;padding:8px 14px;border-radius:8px;text-decoration:none";
     const x = document.createElement("button"); x.textContent = "×"; x.setAttribute("aria-label", "Close");
     x.style.cssText = "background:none;border:0;color:#fff;font-size:22px;cursor:pointer"; x.onclick = () => b.remove();
@@ -47,7 +47,7 @@
     if (!res.ok) {
       let j = {}; try { j = await res.json(); } catch (e) {}
       if (res.status === 401) { location.href = "/login.html?next=/app"; }
-      if (["subscribe", "upgrade", "limit"].includes(j.code)) banner(j.message);
+      if (["subscribe", "upgrade", "limit"].includes(j.code)) banner(j.message, j.code === "limit" && !/trial/i.test(j.message || "") ? "Buy more requests" : "See plans");
       throw err(res.status === 429 && j.code === "busy" ? "rate_limited" : (j.code || "unavailable"), j.message || "The AI didn't respond.");
     }
     const reader = res.body.getReader(), dec = new TextDecoder(); let text = "";

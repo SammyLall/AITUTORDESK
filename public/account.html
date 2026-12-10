@@ -49,6 +49,11 @@ input{font:inherit;font-size:16px;min-height:46px;padding:0 12px;border:1.5px so
   <p class="muted">Founding offer: enter code FOUNDING at checkout to get Pro for £7.99 a month for life (first 100 tutors). Payments are handled securely by Stripe.</p>
   <div class="row"><button id="portal" hidden>Manage billing, change plan or cancel</button></div>
  </section>
+ <section class="card" id="extraCard" hidden><h2>Extra AI requests</h2>
+  <p class="muted">Run out before the month ends? Top up here. Extra requests are used only after your monthly allowance runs out, and they never expire.</p>
+  <p id="extraBal"><b>You have 0 extra requests.</b></p>
+  <div class="row"><button class="pri" data-pack="extra100">100 requests · £2.99</button><button data-pack="extra300">300 requests · £7.99</button></div>
+ </section>
  <section class="card"><h2>Your data</h2>
   <p class="muted">Download a copy of everything you've stored: pupils, sessions, notes, invoices and settings.</p>
   <div class="row"><button id="export">Download my data</button></div>
@@ -78,9 +83,15 @@ async function load(){
   const subscribed=me.active&&(me.plan==="starter"||me.plan==="pro");
   for(const b of document.querySelectorAll("[data-plan]"))b.hidden=subscribed;
   $("#portal").hidden=!me.hasBilling;
+  $("#extraCard").hidden=!subscribed;
+  $("#extraBal").innerHTML=`<b>You have ${me.extra||0} extra request${me.extra===1?"":"s"}.</b>`;
+  if(me.extra)$("#useLabel").textContent+=` · plus ${me.extra} extra`;
  }catch(e){msg.textContent=e.message}}
 for(const b of document.querySelectorAll("[data-plan]"))b.addEventListener("click",async()=>{b.disabled=true;b.textContent="Opening checkout…";
  try{const {url}=await TD.api("/api/checkout",{method:"POST",body:JSON.stringify({plan:b.dataset.plan})});location.href=url}catch(e){msg.textContent=e.message;b.disabled=false;b.textContent="Try again"}});
+for(const b of document.querySelectorAll("[data-pack]"))b.addEventListener("click",async()=>{const was=b.textContent;b.disabled=true;b.textContent="Opening checkout…";
+ try{const {url}=await TD.api("/api/checkout",{method:"POST",body:JSON.stringify({pack:b.dataset.pack})});location.href=url}catch(e){msg.textContent=e.message;b.disabled=false;b.textContent=was}});
+if(new URLSearchParams(location.search).get("extra")){msg.textContent="Thanks! Your extra requests will appear here within a minute.";setTimeout(load,4000);setTimeout(load,10000)}
 $("#portal").addEventListener("click",async()=>{try{const {url}=await TD.api("/api/portal",{method:"POST"});location.href=url}catch(e){msg.textContent=e.message}});
 $("#export").addEventListener("click",async()=>{msg.textContent="Preparing your download…";
  try{const sb=await TD.client();const {data,error}=await sb.from("records").select("coll,id,data,updated_at");if(error)throw error;

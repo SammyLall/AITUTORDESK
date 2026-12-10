@@ -129,3 +129,6 @@ body{background:var(--bg);color:var(--ink)}
 .p-app .tdinstall:hover{background:var(--bg)}
 .p-app .tdinstall+.tdacct{margin-left:8px}
 @media(display-mode:standalone){.p-app .tdinstall{display:none}}
+
+.p-account [data-pack]:not(.pri){background:var(--paper);color:var(--ink);border:1.5px solid var(--ink)}
+.p-account [data-pack]:not(.pri):hover{background:var(--bg)}

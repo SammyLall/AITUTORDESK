@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   // Count the request against this month's allowance (atomic, in the database).
   const { data: used, error } = await supabaseAdmin().rpc("use_ai", { uid: who.user.id, lim: a.limit });
   if (error) return json({ code: "unavailable", message: "Couldn't check your allowance. Try again." }, 500);
-  if (used === -1) return json({ code: "limit", message: `You've used all ${a.limit} AI requests this month. They reset on the 1st, or upgrade for more.` }, 429);
+  if (used === -1) return json({ code: "limit", message: who.profile.plan === "trial" ? `You've used all ${a.limit} AI requests in your trial. Choose a plan to keep going.` : `You've used all ${a.limit} AI requests this month. Buy extra requests on your account page, or they reset on the 1st.` }, 429);
 
   if (images.length) {
     const last = messages[messages.length - 1];

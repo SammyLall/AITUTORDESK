@@ -6,6 +6,7 @@ export type Profile = {
   id: string; email: string | null; plan: Plan; status: string | null;
   trial_ends_at: string | null; stripe_customer_id: string | null; stripe_subscription_id: string | null;
   ai_month: string | null; ai_used: number;
+  ai_extra?: number | null;
 };
 
 /** What this tutor can do right now. */
@@ -41,3 +42,9 @@ export function checkoutPrice(plan: string): string {
   if (plan === "starter") return first("STRIPE_PRICE_STARTER_CURRENT", "STRIPE_PRICE_STARTER");
   return "";
 }
+
+/** Extra AI request packs, bought once and used after the monthly allowance runs out. They don't expire. */
+export const PACKS: Record<string, { credits: number; pence: number; label: string }> = {
+  extra100: { credits: 100, pence: 299, label: "100 extra AI requests" },
+  extra300: { credits: 300, pence: 799, label: "300 extra AI requests" },
+};

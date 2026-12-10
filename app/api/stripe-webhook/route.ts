@@ -1,6 +1,6 @@
 import Stripe from "stripe";
 import { stripe, supabaseAdmin, json } from "@/lib/server";
-import { planForPrice } from "@/lib/plans";
+import { planForPrice, PACKS } from "@/lib/plans";
 export const runtime = "nodejs";
 
 /** Keeps each tutor's plan in step with Stripe. Point a Stripe webhook at /api/stripe-webhook. */
@@ -25,7 +25,14 @@ export async function POST(req: Request) {
   try {
     if (event.type === "checkout.session.completed") {
       const s = event.data.object as Stripe.Checkout.Session;
-      if (s.subscription) await syncSubscription(await stripe().subscriptions.retrieve(s.subscription as string), s.client_reference_id);
+      if (s.mode === "payment" && s.metadata?.kind === "extra_requests") {
+        const packInfo = PACKS[s.metadata.pack || ""];
+        const uid = s.metadata.user_id || s.client_reference_id;
+        if (packInfo && uid && s.payment_status === "paid") {
+          const { error } = await supabaseAdmin().rpc("add_ai_credits", { uid, sid: s.id, n: packInfo.credits });
+          if (error) throw error;
+        }
+      } else if (s.subscription) await syncSubscription(await stripe().subscriptions.retrieve(s.subscription as string), s.client_reference_id);
     } else if (event.type === "customer.subscription.created" || event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
       // Events can arrive out of order, so always read the subscription's current state from Stripe.
       const snap = event.data.object as Stripe.Subscription;
