@@ -15,7 +15,6 @@ export async function POST(req: Request) {
   }
   const price = packInfo ? "" : checkoutPrice(String(plan || ""));
   if (!packInfo && !price) return json({ code: "bad_request", message: "Choose Starter, Pro or Pro yearly." }, 400);
-  if (!price) return json({ code: "bad_request", message: "Choose Starter, Pro or Pro yearly." }, 400);
   const s = stripe();
   let customer = who.profile.stripe_customer_id;
   if (!customer) {
