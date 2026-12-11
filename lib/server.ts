@@ -36,3 +36,21 @@ export function siteUrl(req: Request) {
   // PUBLIC_SITE_URL is the main web address (the custom domain); SITE_URL is the older setting.
   return (process.env.PUBLIC_SITE_URL || process.env.SITE_URL || new URL(req.url).origin).trim().replace(/\/$/, "");
 }
+
+/** The owner's email addresses, from the ADMIN_EMAILS setting (comma-separated). Empty means nobody is an admin. */
+export function adminEmails() {
+  return (process.env.ADMIN_EMAILS || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+}
+
+/** Lets the request through only for a signed-in, email-confirmed account listed in ADMIN_EMAILS. */
+export async function requireAdmin(req: Request): Promise<{ id: string; email: string } | Response> {
+  const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!token) return json({ code: "signin", message: "Please sign in." }, 401);
+  const { data, error } = await supabaseAdmin().auth.getUser(token);
+  const u = data?.user;
+  if (error || !u) return json({ code: "signin", message: "Please sign in again." }, 401);
+  const email = (u.email || "").toLowerCase();
+  if (!email || !u.email_confirmed_at || !adminEmails().includes(email))
+    return json({ code: "forbidden", message: "This page is for the Tutor Desk owner only." }, 403);
+  return { id: u.id, email };
+}

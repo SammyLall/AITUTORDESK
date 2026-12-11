@@ -1,4 +1,4 @@
-import { requireUser, json } from "@/lib/server";
+import { requireUser, json, adminEmails } from "@/lib/server";
 import { access } from "@/lib/plans";
 export const runtime = "nodejs";
 
@@ -12,5 +12,6 @@ export async function GET(req: Request) {
     email: who.user.email, plan: p.plan, status: p.status, trialEndsAt: p.trial_ends_at,
     active: a.active, pro: a.pro, limit: a.limit, used: p.ai_month === month ? p.ai_used : 0,
     reason: a.reason, hasBilling: !!p.stripe_customer_id, extra: p.ai_extra ?? 0,
+    admin: adminEmails().includes((who.user.email || "").toLowerCase()),
   });
 }

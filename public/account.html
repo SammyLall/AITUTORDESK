@@ -63,6 +63,7 @@ input{font:inherit;font-size:16px;min-height:46px;padding:0 12px;border:1.5px so
   <div id="delBox" hidden class="card" style="border-color:#e3a1a8"><p><b>This permanently deletes your account and every record in it, and cancels your subscription.</b> Download your data first if you need it.</p>
    <label class="row">Type DELETE to confirm <input id="delIn" autocomplete="off"></label><div class="row"><button class="danger" id="delGo">Delete everything</button></div></div>
  </section>
+ <p class="row" id="adminLink" hidden><a href="/admin.html">Open the admin page</a></p>
  <p class="muted" id="msg" role="status"></p>
 </main>
 <script src="/vendor/supabase.js"></script><script src="/js/td.js"></script>
@@ -85,6 +86,7 @@ async function load(){
   $("#portal").hidden=!me.hasBilling;
   $("#extraCard").hidden=!subscribed;
   $("#extraBal").innerHTML=`<b>You have ${me.extra||0} extra request${me.extra===1?"":"s"}.</b>`;
+  $("#adminLink").hidden=!me.admin;
   if(me.extra)$("#useLabel").textContent+=` · plus ${me.extra} extra`;
  }catch(e){msg.textContent=e.message}}
 for(const b of document.querySelectorAll("[data-plan]"))b.addEventListener("click",async()=>{b.disabled=true;b.textContent="Opening checkout…";
