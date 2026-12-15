@@ -483,7 +483,7 @@ function auditShow(items,fixed,note){const a=$("#audit");a.hidden=false;a.classL
  $("#asum").textContent=note;$("#alist").innerHTML=items.map(i=>`<li>${esc(i)}</li>`).join("");trustShow()}
 async function check(msgs){if(!sample||!raw)return null;const draft=raw;
  const ctx=msgs?msgs.filter(m=>m.role==="user").map(m=>m.content).join("\n\n"):prompt();
- status("Checking for errors: re-solving every answer…");$("#chk").disabled=true;
+ status("Checking for errors: re-solving every answer…");$("#chk").disabled=true;trustShow();
  try{const r=await sample(`${CHECK}\n\nWHAT THE TUTOR ASKED FOR:\n${ctx}${photos.length&&imgOK?"\n\n(The same photos are attached: check the transcription against them too.)":""}\n\nDRAFT TO CHECK:\n${draft}`,{...imgOpts(),cache:false,modelTier:"complex"});
   const t=r.text||"";const parts=t.split(/-{3}\s*CORRECTED\s*-{3}/i);
   const issues=(parts[0]||"").split("\n").map(l=>l.replace(/^\s*[-*•]\s*/,"").trim()).filter(l=>l&&!/^ISSUES:?$/i.test(l));
@@ -1157,7 +1157,7 @@ const SPEC={"AQA":"https://www.aqa.org.uk/subjects","Pearson Edexcel":"https://q
 const CHECKS={plan:1,qs:1,mark:1,explain:1};
 for(const k of Object.keys(CHECKS)){const f=TOOLS[k].p;TOOLS[k].p=v=>f(v)+`\n\nFinish with a short section "### Check before use": up to 3 bullets naming exactly what the tutor should verify against the official specification or mark scheme before using this (for example a paper format, a formula sheet or a command word), or the single bullet "Nothing specific to check." Don't repeat this advice elsewhere.`}
 let repOpen=false;
-function trustShow(){const el=$("#trust");if(!el)return;const on=!!raw&&!curSample&&tab!=="ask"&&!ctl&&view==="tool";el.hidden=!on;if(!on){repOpen=false;return}
+function trustShow(){const el=$("#trust");if(!el)return;const on=!!raw&&!curSample&&tab!=="ask"&&view==="tool"&&!(ctl&&!$("#chk").disabled);el.hidden=!on;if(!on){repOpen=false;return}
  const v=vals(),a=$("#audit"),busy=$("#chk").disabled;
  const st=busy?`<span class="tk">Checking: re-solving every answer…</span>`
   :!a.hidden&&a.classList.contains("fixed")?`<span class="tk fx">✓ Checked by a second AI examiner, corrections made (see below)</span>`
