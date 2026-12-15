@@ -151,6 +151,7 @@
     try {
       const me = await TD.api("/api/me");
       window.TD_ACCOUNT = me;
+      if (me.role === "parent") { location.replace("/parent.html"); return; }
       if (me.plan === "trial" && me.active) {
         const days = Math.max(0, Math.ceil((new Date(me.trialEndsAt) - Date.now()) / 864e5));
         a.textContent = `Trial: ${days} day${days === 1 ? "" : "s"} left · Upgrade`;

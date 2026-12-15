@@ -4,7 +4,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-type Row = Profile & { created_at: string };
+type Row = Profile & { created_at: string; role?: string | null };
 const noStore = (body: unknown, status = 200) => {
   const r = json(body, status); r.headers.set("Cache-Control", "no-store"); r.headers.set("X-Robots-Tag", "noindex"); return r;
 };
@@ -16,13 +16,13 @@ export async function GET(req: Request) {
 
   const sb = supabaseAdmin();
   // Every profile, a page at a time (Supabase returns at most 1000 rows per request).
-  const rows: Row[] = [];
+  const rows: Row[] = [], parents: Row[] = [];
   for (let from = 0; ; from += 1000) {
     const { data, error } = await sb.from("profiles")
-      .select("id,email,plan,status,trial_ends_at,stripe_customer_id,stripe_subscription_id,ai_month,ai_used,ai_extra,created_at")
+      .select("id,email,plan,status,trial_ends_at,stripe_customer_id,stripe_subscription_id,ai_month,ai_used,ai_extra,created_at,role")
       .order("created_at", { ascending: false }).range(from, from + 999);
     if (error) return noStore({ code: "unavailable", message: "Couldn't read accounts: " + error.message }, 500);
-    rows.push(...(data as Row[]));
+    for (const r of data as Row[]) (r.role === "parent" ? parents : rows).push(r);
     if (!data || data.length < 1000) break;
   }
 
@@ -78,5 +78,10 @@ export async function GET(req: Request) {
     money.error = "Couldn't reach Stripe: " + (e as Error).message;
   }
 
-  return noStore({ generated: now.toISOString(), counts: c, money, recent, nearLimit: nearLimit.sort((a, b) => b.used / b.limit - a.used / a.limit).slice(0, 25) });
+  const { count: linkCount } = await sb.from("parent_links").select("id", { count: "exact", head: true });
+  const { count: seenCount } = await sb.from("parent_links").select("id", { count: "exact", head: true }).not("last_seen_at", "is", null);
+  const { data: reports } = await sb.from("ai_reports").select("email,tool,note,excerpt,created_at").order("created_at", { ascending: false }).limit(20);
+  const portal = { parentAccounts: parents.length, links: linkCount ?? 0, linksSeen: seenCount ?? 0 };
+
+  return noStore({ portal, reports: reports || [], generated: now.toISOString(), counts: c, money, recent, nearLimit: nearLimit.sort((a, b) => b.used / b.limit - a.used / a.limit).slice(0, 25) });
 }

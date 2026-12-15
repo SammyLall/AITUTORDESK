@@ -67,6 +67,14 @@ th{color:var(--soft);font-weight:700}.pill{display:inline-block;padding:1px 8px;
    <div class="stat"><b id="cAi">–</b><span>AI requests this month (about <span id="cCost">£0</span>)</span></div>
   </div>
   <p class="muted" id="cNote"></p>
+  <h2>Parent portal</h2>
+  <div class="stats">
+   <div class="stat"><b id="pLinks">–</b><span>Parents given access</span></div>
+   <div class="stat"><b id="pSeen">–</b><span>Have signed in and looked</span></div>
+   <div class="stat"><b id="pAcc">–</b><span>Parent accounts</span></div>
+   <div class="stat"><b id="rCount">–</b><span>AI mistakes reported (latest 20)</span></div>
+  </div>
+  <section class="card"><h2>AI mistakes reported by tutors</h2><p class="muted">Use these to spot topics where the AI goes wrong. Each one includes the start of the result it was about.</p><div class="tbl"><table><thead><tr><th>When</th><th>Tutor</th><th>Tool</th><th>What was wrong</th></tr></thead><tbody id="reps"></tbody></table></div></section>
   <section class="card"><h2>Latest sign-ups</h2><div class="tbl"><table><thead><tr><th>Email</th><th>Plan</th><th>Joined</th><th>AI this month</th></tr></thead><tbody id="recent"></tbody></table></div></section>
   <section class="card"><h2>Close to their AI limit</h2><p class="muted">Tutors who have used 80% or more of this month's allowance. They may buy a top-up or upgrade.</p><div class="tbl"><table><thead><tr><th>Email</th><th>Plan</th><th>Used</th><th>Extra left</th></tr></thead><tbody id="near"></tbody></table></div></section>
   <p class="muted" id="gen"></p>
@@ -96,6 +104,13 @@ async function load(){
   $("#cEnded").textContent=c.trialEnded;$("#cAi").textContent=c.aiThisMonth.toLocaleString("en-GB");$("#cCost").textContent="£"+Math.round(c.aiThisMonth*0.02);
   const paid=c.starter+c.pro,tried=paid+c.trialEnded+c.cancelled;
   $("#cNote").textContent=(c.pastDue?c.pastDue+" paying tutor"+(c.pastDue===1?" has":"s have")+" a failed payment. ":"")+(tried?"Of tutors whose trial has finished, "+Math.round(paid/tried*100)+"% are paying.":"");
+  const pt=d.portal||{};$("#pLinks").textContent=pt.links??0;$("#pSeen").textContent=pt.linksSeen??0;$("#pAcc").textContent=pt.parentAccounts??0;
+  const reps=d.reports||[];$("#rCount").textContent=reps.length;const rp=$("#reps");rp.replaceChildren();
+  for(const r of reps){const tr=document.createElement("tr");cell(tr,day(r.created_at));cell(tr,r.email||"");cell(tr,r.tool||"");
+   const td=document.createElement("td");td.style.whiteSpace="normal";const b=document.createElement("b");b.textContent=r.note;td.append(b);
+   if(r.excerpt){const det=document.createElement("details"),sm=document.createElement("summary"),pre=document.createElement("pre");sm.textContent="Show the result";pre.style.whiteSpace="pre-wrap";pre.style.fontSize="13px";pre.textContent=r.excerpt.slice(0,1500);det.append(sm,pre);td.append(det)}
+   tr.append(td);rp.append(tr)}
+  if(!reps.length)empty(rp,"No mistakes reported yet.");
   const rb=$("#recent");rb.replaceChildren();
   for(const r of d.recent){const tr=document.createElement("tr");cell(tr,r.email||"(no email)");
    cell(tr,(NAMES[r.plan]||r.plan)+(r.active?"":" · ended"),r.active?(r.plan==="trial"?"":r.plan):"off");cell(tr,day(r.joined));cell(tr,r.used+" of "+r.limit+(r.extra?" (+"+r.extra+")":""));rb.append(tr)}

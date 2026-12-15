@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parent portal · Tutor Desk</title>
+<meta name="description" content="See your child's tutoring sessions, progress and invoices, shared by their tutor.">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tutor Desk">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));</script>
+
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#15171a);--paper:light-dark(#fffefb,#1f2226);--ink:light-dark(#1d1f24,#ecebe6);--soft:light-dark(#5b5f68,#a7abb3);--line:light-dark(#dcd8cf,#343840);--red:#c4161c;--hi:#ffd60a}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+header{background:var(--red);padding:16px max(5vw,16px);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header a{color:#fff;font-weight:700}.logo{background:#fff;color:#1d1f24!important;border-radius:6px;padding:6px 14px;font:800 22px Bitter,serif;text-decoration:none}
+main{max-width:880px;margin:28px auto 60px;padding:0 max(4vw,16px);display:grid;gap:18px}
+h1{font:800 clamp(30px,5vw,40px)/1.1 Bitter,serif;margin:0}h2{font:800 22px/1.2 Bitter,serif;margin:0}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:12px}
+.muted{color:var(--soft);margin:0}.big{font:800 34px/1.1 Bitter,serif}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:620px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plan{border:1.5px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px;align-content:start}.plan.on{border:2.5px solid var(--red)}
+.plan ul{margin:0;padding-left:20px;color:var(--soft);font-size:15px}
+button{font:700 16px "Atkinson Hyperlegible",sans-serif;min-height:46px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}button.danger{color:#b00020;border-color:#e3a1a8}button:disabled{opacity:.6}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.ok{background:light-dark(#e3f5ea,#15301f);border-color:#2f8a55}
+input{font:inherit;font-size:16px;min-height:46px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}[hidden]{display:none!important}
+
+.kid{display:grid;gap:14px}.kid h2{font-size:26px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:620px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{border:1.5px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:2px}.stat b{font:800 26px/1.1 Bitter,serif}.stat span{color:var(--soft);font-size:14px}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft)}
+td.nw{white-space:nowrap}.pill{display:inline-block;white-space:nowrap;padding:1px 9px;border-radius:99px;font-size:13px;font-weight:700}.pill.paid{background:light-dark(#e3f5ea,#15301f);color:light-dark(#1d6b40,#9be0b6)}.pill.due{background:light-dark(#fde7e8,#3a1517);color:light-dark(#a3141a,#ffb3b6)}
+.upd{border-left:4px solid var(--red);padding:4px 0 4px 14px;display:grid;gap:6px}.upd small{color:var(--soft)}.upd p{margin:0}
+.fig svg{width:100%;height:180px;display:block}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+label{display:grid;gap:6px;font-weight:700}
+</style></head>
+<body class="p-account p-parent">
+<header><a class="mark" href="/parent.html"><b>Tutor Desk</b></a><span class="back" style="color:#fff">Parent portal</span></header>
+<main>
+ <section id="signin" class="card" hidden>
+  <h1>Parent portal</h1>
+  <p class="muted">See your child's sessions, progress and invoices, shared by their tutor. Sign in with the email address your tutor added. We'll email you a secure sign-in link, so there's no password to remember.</p>
+  <form id="sform" class="row" style="align-items:end"><label style="flex:1 1 260px">Your email<input id="semail" type="email" autocomplete="email" required></label><button class="pri">Email me a sign-in link</button></form>
+  <p class="muted" id="smsg" role="status"></p>
+  <p class="muted" style="font-size:14px">Are you a tutor? <a href="/login.html">Sign in to Tutor Desk here</a>.</p>
+ </section>
+ <section id="home" hidden style="display:grid;gap:18px">
+  <div class="row" style="justify-content:space-between"><h1>Parent portal</h1><button id="out">Sign out</button></div>
+  <p class="muted" id="who"></p>
+  <div class="tabs" id="kidtabs" hidden></div>
+  <div id="kids"></div>
+ </section>
+ <p class="muted" id="msg" role="status"></p>
+ <p class="muted" style="font-size:14px">Only you and your child's tutor can see this page. Your tutor decides what's shared and can update or remove it at any time. <a href="/privacy.html">Privacy</a></p>
+</main>
+<script src="/vendor/supabase.js"></script><script src="/js/td.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),msg=$("#msg");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const gbp=n=>"£"+(+n||0).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fd=d=>d?new Date(d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
+const pct=s=>{if(!s)return null;let m=String(s).match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);if(m&&+m[2])return +m[1]/+m[2]*100;m=String(s).match(/(\d+(?:\.\d+)?)\s*%/);return m?+m[1]:null};
+/* Light Markdown for tutor updates: paragraphs, bullets and bold only, always escaped first. */
+function md(t){return esc(t).split(/\n{2,}/).map(b=>/^\s*[-*•] /m.test(b)?"<ul>"+b.split("\n").filter(l=>l.trim()).map(l=>"<li>"+l.replace(/^\s*[-*•]\s*/,"")+"</li>").join("")+"</ul>":"<p>"+b.replace(/\n/g,"<br>")+"</p>").join("").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
+function chart(ss){const pts=ss.filter(s=>pct(s.score)!=null).slice().reverse();if(pts.length<2)return"";
+ const W=600,H=180,P=28,xs=i=>P+i*(W-2*P)/(pts.length-1),ys=v=>H-P-(v/100)*(H-2*P);
+ const line=pts.map((s,i)=>`${i?"L":"M"}${xs(i).toFixed(1)},${ys(pct(s.score)).toFixed(1)}`).join("");
+ return `<div class="fig"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Scores over time, from ${Math.round(pct(pts[0].score))}% to ${Math.round(pct(pts[pts.length-1].score))}%">
+  ${[0,50,100].map(v=>`<line x1="${P}" x2="${W-P}" y1="${ys(v)}" y2="${ys(v)}" stroke="currentColor" opacity=".15"/><text x="2" y="${ys(v)+4}" font-size="11" fill="currentColor" opacity=".6">${v}%</text>`).join("")}
+  <path d="${line}" fill="none" stroke="#C4161C" stroke-width="3" stroke-linejoin="round"/>
+  ${pts.map((s,i)=>`<circle cx="${xs(i)}" cy="${ys(pct(s.score))}" r="4.5" fill="#C4161C"><title>${esc(fd(s.date))}: ${esc(s.score)}</title></circle>`).join("")}</svg></div>`}
+function kidHtml(k){const p=k.pupil||{},t=k.tutor||{},ss=(k.sessions||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+ const hrs=ss.reduce((a,s)=>a+(+s.mins||60),0)/60,sc=ss.filter(s=>pct(s.score)!=null);
+ const owed=(k.invoices||[]).filter(i=>!i.paid).reduce((a,i)=>a+(+i.total||0),0);
+ const ups=(k.updates||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+ const inv=(k.invoices||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+ return `<section class="card kid"><div><h2>${esc(p.name||"Your child")}</h2><p class="muted">${esc([p.subject,p.level,p.board&&p.board!=="Not exam-specific"?p.board:""].filter(Boolean).join(" · "))}${t.name?` · tutored by ${esc(t.name)}`:""}</p>
+  ${p.current||p.target?`<p class="muted">Working at ${esc(p.current||"not set")}, target ${esc(p.target||"not set")}</p>`:""}</div>
+  <div class="stats"><div class="stat"><b>${ss.length}</b><span>sessions</span></div><div class="stat"><b>${+hrs.toFixed(1)}</b><span>hours</span></div>
+   <div class="stat"><b>${sc.length?Math.round(pct(sc[0].score))+"%":"–"}</b><span>latest score</span></div><div class="stat"><b>${gbp(owed).replace(/\.00$/,"")}</b><span>to pay</span></div></div>
+  ${chart(ss)}
+  <h3>Updates from ${esc(t.name||"your tutor")}</h3>
+  ${ups.length?ups.map(u=>`<div class="upd"><small>${esc(fd(u.date))}</small><b>${esc(u.title||"Update")}</b>${md(u.body)}</div>`).join(""):`<p class="muted">No updates yet. They'll appear here when your tutor posts one.</p>`}
+  <h3>Sessions</h3>
+  ${ss.length?`<div class="tbl"><table><thead><tr><th>Date</th><th>What we covered</th><th>Score</th><th>Next time</th></tr></thead><tbody>${ss.map(s=>`<tr><td class="nw">${esc(fd(s.date))}<br><small>${esc(s.mins||60)} min</small></td><td>${esc(s.topic)}${s.notes?`<br><small>${esc(s.notes)}</small>`:""}</td><td class="nw">${esc(s.score)}</td><td>${esc(s.next)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">No sessions shared yet.</p>`}
+  <h3>Invoices</h3>
+  ${inv.length?`<div class="tbl"><table><thead><tr><th>Invoice</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead><tbody>${inv.map(i=>`<tr><td>${esc(i.no)}</td><td class="nw">${esc(fd(i.date))}</td><td class="nw">${gbp(i.total)}</td><td>${i.paid?`<span class="pill paid">Paid${i.paidOn?" "+esc(fd(i.paidOn)):""}</span>`:`<span class="pill due">Due ${esc(fd(i.due))}</span>`}</td></tr>`).join("")}</tbody></table></div>
+   ${owed&&k.pay?`<p><b>How to pay:</b> ${esc(k.pay)}. Please use the invoice number as the reference.</p>`:""}`:`<p class="muted">No invoices shared yet.</p>`}
+  <p class="muted" style="font-size:14px">Last updated by your tutor ${esc(new Date(k.updatedAt).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}))}.${t.email?` Questions? Email <a href="mailto:${esc(t.email)}">${esc(t.email)}</a>.`:""}</p>
+ </section>`}
+let kids=[],cur=0;
+function render(){const tabs=$("#kidtabs");tabs.hidden=kids.length<2;
+ tabs.innerHTML=kids.map((k,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===cur}">${esc((k.pupil&&k.pupil.name)||"Child")}${k.pupil&&k.pupil.subject?" · "+esc(k.pupil.subject):""}</button>`).join("");
+ $("#kids").innerHTML=kids.length?kidHtml(kids[cur]):`<section class="card"><h2>Nothing shared yet</h2><p class="muted">No pupils are linked to this email address yet. Ask your tutor to give access to <b>${esc($("#who").dataset.email||"this email")}</b> in Tutor Desk, then refresh this page.</p></section>`}
+$("#kidtabs").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){cur=+b.dataset.i;render()}});
+async function load(){
+ const s=await TD.session();
+ if(!s){$("#signin").hidden=false;$("#home").hidden=true;const q=new URLSearchParams(location.search).get("email");if(q)$("#semail").value=q;return}
+ $("#signin").hidden=true;$("#home").hidden=false;msg.textContent="Loading…";
+ try{const d=await TD.api("/api/parent");kids=d.children||[];$("#who").textContent="Signed in as "+d.email;$("#who").dataset.email=d.email;msg.textContent="";render()}
+ catch(e){msg.textContent=e.message}}
+$("#sform").addEventListener("submit",async e=>{e.preventDefault();const b=e.submitter||$("#sform button"),em=$("#semail").value.trim();
+ b.disabled=true;$("#smsg").textContent="Sending…";
+ try{const sb=await TD.client();const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+"/parent.html",shouldCreateUser:true,data:{role:"parent"}}});
+  if(error)throw error;$("#smsg").textContent=`Check your inbox at ${em} and open the sign-in link on this device. It can take a minute, and may land in spam.`}
+ catch(err){$("#smsg").textContent=/rate|seconds/i.test(err.message||"")?"Too many sign-in emails just now. Wait a minute and try again.":"Couldn't send the email: "+(err.message||err)}
+ finally{b.disabled=false}});
+$("#out").addEventListener("click",async()=>{const sb=await TD.client();await sb.auth.signOut();location.href="/parent.html"});
+TD.client().then(sb=>sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_IN")load()}));
+load();
+}
+</script><link rel="stylesheet" href="/css/fresh.css">
+</body></html>

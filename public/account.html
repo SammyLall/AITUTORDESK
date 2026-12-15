@@ -75,6 +75,7 @@ if(new URLSearchParams(location.search).get("paid"))$("#paid").hidden=false;
 async function load(){
  if(!await TD.requireSignIn())return;
  try{const me=await TD.api("/api/me");
+  if(me.role==="parent"){location.replace("/parent.html");return}
   $("#email").textContent="Signed in as "+me.email;
   $("#plan").textContent=NAMES[me.plan]||me.plan;
   if(me.plan==="trial"){const d=Math.max(0,Math.ceil((new Date(me.trialEndsAt)-Date.now())/864e5));$("#planNote").textContent=me.active?`${d} day${d===1?"":"s"} left, with all Pro features`:"Your trial has ended"}

@@ -160,6 +160,25 @@ textarea{min-height:96px;resize:vertical}
 .audit.fixed{background:light-dark(#fff7d6,#3a3214);border-color:light-dark(#e8cf6a,#7a6420)}
 .audit summary{cursor:pointer;font-weight:700;min-height:28px}
 .audit ul{margin:8px 0 2px;padding-left:20px;line-height:1.45}.audit li{margin-bottom:6px}
+.trust{margin:4px 16px 8px 84px;display:grid;gap:8px;font-size:15px}
+.trust .tl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.trust .tk{display:inline-flex;align-items:center;gap:6px;font-weight:700;padding:3px 10px;border-radius:99px;border:1.5px solid var(--line)}
+.trust .tk.ok{background:light-dark(#e8f6ee,#15301f);border-color:light-dark(#9fd5b4,#2f6b45)}.trust .tk.fx{background:light-dark(#fff7d6,#3a3214);border-color:light-dark(#e8cf6a,#7a6420)}
+.trust .tk.no{background:light-dark(#fde7e8,#3a1517);border-color:light-dark(#efb0b3,#7a2a2e)}
+.trust a,.trust .lnk{color:inherit;font-weight:700;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:15px;min-height:28px}
+.trust form{display:grid;gap:8px}.trust textarea{min-height:70px}
+@media(max-width:600px){.trust{margin-left:36px;margin-right:10px}}
+.portal{border:1.5px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:12px;background:var(--field)}
+.portal .who{display:grid;gap:6px;margin:0;padding:0;list-style:none}.portal .who li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+.portal .who small,.portal .posts small{color:var(--soft)}.portal form{display:grid;gap:8px}
+.portal .posts{display:grid;gap:8px;margin:0;padding:0;list-style:none}.portal .posts li{border-left:4px solid var(--red);padding:2px 0 2px 10px}
+#tour{position:fixed;inset:0;z-index:1000}
+#tour .hole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(15,20,35,.6);transition:all .25s ease;pointer-events:none;outline:3px solid #ffd60a}
+#tour .tcard{position:fixed;width:min(360px,calc(100vw - 24px));background:var(--paper);color:var(--ink);border-radius:14px;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.35);display:grid;gap:10px}
+#tour .tcard h3{margin:0;font-size:20px}#tour .tcard p{margin:0;line-height:1.5}
+#tour .tbar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}#tour .tbar i{display:block;height:100%;background:var(--red)}
+#tour .tbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}#tour .tbtns div{display:flex;gap:8px}
+@media(prefers-reduced-motion:reduce){#tour .hole{transition:none}}
 .cam{border:2px dashed var(--line);border-radius:12px;padding:12px;display:grid;gap:10px}
 .cam.drag{border-color:var(--red);background:light-dark(#fff0f0,#2a1618)}
 .cam b{font-size:14px}.cam p{margin:0;font-size:13px;color:var(--soft)}
@@ -194,8 +213,9 @@ textarea{min-height:96px;resize:vertical}
       <div class="acts"><button id="chk" type="button">Check for errors</button><button id="copy" type="button">Copy</button><button id="pdf" type="button" hidden>PDF</button><button id="docx" type="button" hidden>Word</button><button id="hist" type="button">History</button><button id="clear" type="button">Clear</button></div>
     </div>
     <div class="status" id="status"></div>
+    <div class="trust" id="trust" hidden></div>
     <details class="audit" id="audit" hidden><summary id="asum"></summary><ul id="alist"></ul></details>
-    <div class="send" id="send" hidden><b>Send to parents</b><div class="sbtn"><a id="mGmail" target="_blank" rel="noopener">Gmail</a><a id="mOut" target="_blank" rel="noopener">Outlook</a><a id="mApp">Email app</a><button type="button" id="mCopy">Copy email</button><button type="button" id="mPdf" hidden>Save as PDF</button><button type="button" id="mDoc" hidden>Save as Word</button></div><p class="note" id="mNote"></p></div>
+    <div class="send" id="send" hidden><b>Send to parents</b><div class="sbtn"><a id="mGmail" target="_blank" rel="noopener">Gmail</a><a id="mOut" target="_blank" rel="noopener">Outlook</a><a id="mApp">Email app</a><button type="button" id="mCopy">Copy email</button><button type="button" id="mPortal" hidden>Post to parent portal</button><button type="button" id="mPdf" hidden>Save as PDF</button><button type="button" id="mDoc" hidden>Save as Word</button></div><p class="note" id="mNote"></p></div>
     <span class="pen" id="pen">Sample</span>
     <article class="page" id="out"></article>
     <div class="savebar" id="savebar" hidden><b>Save this</b><div class="sbx"><button type="button" class="btn" id="sPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>Save as PDF</button><button type="button" class="btn alt" id="sDoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M8.5 12l1.5 6 2-4 2 4 1.5-6"/></svg>Save as Word</button><button type="button" class="btn alt" id="sCopy">Copy text</button><button type="button" class="btn alt" id="sSlides" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/></svg>Make slides</button></div><p class="note" id="snote"></p></div>
@@ -359,7 +379,7 @@ const TOOLS={
    {id:"style",l:"Approach",t:"select",o:["Step by step","Analogy first","Common mistakes first","Explain to a struggling student","Stretch and challenge"],v:"Step by step"}],
   p:v=>`Explain this to a student. Approach: ${v.style}.\nSubject: ${v.subject}. Level: ${v.level}. Exam board: ${v.board}.\nConcept: ${v.topic}.\nGive: a plain explanation pitched at that level; a worked example; an everyday analogy; the misconception tutors most often see; three check-for-understanding questions with answers; and one way to word it in the exam.`}};
 const ASK=`You are a knowledgeable, friendly AI assistant inside Tutor Desk, an app for UK private tutors. Help with anything they ask: subject knowledge at any level, explaining concepts, teaching strategies, SEND support, exam boards and specifications, 11+, parent communication, safeguarding basics, and running a tutoring business (pricing, tax basics, marketing). Use British spelling and UK terms. Be concise and practical, using Markdown with short headings, bullet points or tables when they help. If you're unsure about a specification detail, regulation or figure, say so and suggest the official source to check. Don't ask for full names or sensitive personal details about children.`;
-const SYS=`You are an experienced UK tutor and examiner helping a private tutor. Use British spelling and UK terms (Year 9, key stage, mark scheme, maths). Align with the National Curriculum for England unless the level is Scottish (Curriculum for Excellence/SQA), Welsh or Northern Irish. When naming an exam board's paper structure or assessment objectives, use only what you are confident is in the current specification and say "check the specification" if unsure. Format in Markdown: ### headings, bullet lists, **bold** for key terms, tables where useful. Be practical and concise; no preamble.`;
+const SYS=`You are an experienced UK tutor and examiner helping a private tutor. Use British spelling and UK terms (Year 9, key stage, mark scheme, maths). Align with the National Curriculum for England unless the level is Scottish (Curriculum for Excellence/SQA), Welsh or Northern Irish. When naming an exam board's paper structure or assessment objectives, use only what you are confident is in the current specification and say "check the specification" if unsure. Never invent specification reference codes, paper numbers, mark totals or grade boundaries; if you're not sure of one, leave it out or write "(check spec)" after it. Format in Markdown: ### headings, bullet lists, **bold** for key terms, tables where useful. Be practical and concise; no preamble.`;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -433,7 +453,7 @@ function md(s){const L=esc(s).split("\n");let h="",list=null,tbl=[];
   else if(!l.trim()){close()}
   else{close();h+=`<p>${inl(l)}</p>`}}
  flushT();close();return h}
-function show(text,isSample){raw=text;curSample=!!isSample;queueMicrotask(sendPanel);queueMicrotask(saveBar);if(isSample||!text)$("#audit").hidden=true;$("#out").innerHTML=text?md(text):`<p class="empty">Fill in the form and press Generate. Your result appears here.</p>`;$("#pen").hidden=!isSample}
+function show(text,isSample){raw=text;curSample=!!isSample;queueMicrotask(sendPanel);queueMicrotask(saveBar);queueMicrotask(trustShow);if(isSample||!text)$("#audit").hidden=true;$("#out").innerHTML=text?md(text):`<p class="empty">Fill in the form and press Generate. Your result appears here.</p>`;$("#pen").hidden=!isSample}
 function status(t){$("#status").textContent=t;if(t&&view!=="tool")toast(t)}
 function aiState(){const m=$("#aimsg");if(!m)return;const g=$("#gen");
  if(sample===false){imgOK=false;g.disabled=true;$("#rgo").disabled=true;m.textContent="AI generation isn't available in this view. Refresh the page or sign in again."}
@@ -446,7 +466,7 @@ async function run(msgs,title){if(!sample)return;ctl=new AbortController();$("#g
  catch(e){if(e&&e.text)show(e.text,false);
   status(e&&e.code==="rate_limited"?"Too many requests just now. Wait a minute and try again.":e&&e.code==="not_granted"?"Your plan doesn't include this right now. See your account page.":e&&e.name==="AbortError"?"Stopped.":"Something went wrong. Try again.");
   if(e&&e.code==="not_granted"){sample=false;aiState()}}
- finally{$("#gen").disabled=sample===false;$("#rgo").disabled=sample===false;const s=$("#stop");if(s)s.hidden=true;ctl=null;saveBar()}}
+ finally{$("#gen").disabled=sample===false;$("#rgo").disabled=sample===false;const s=$("#stop");if(s)s.hidden=true;ctl=null;saveBar();trustShow()}}
 const CHECK=`You are a meticulous UK senior examiner and subject specialist checking AI-written tutoring material before a tutor uses it with a pupil. Do not trust the draft.
 1. Re-solve every question, worked example and calculation yourself from scratch, step by step, before comparing with the draft's answer.
 2. Check mark allocations add up and match the mark scheme; method/accuracy marks are sensible.
@@ -460,7 +480,7 @@ ISSUES:
 ---CORRECTED---
 <the complete corrected material in the same Markdown format, or the single word UNCHANGED if there were no issues>`;
 function auditShow(items,fixed,note){const a=$("#audit");a.hidden=false;a.classList.toggle("fixed",fixed);a.open=fixed;
- $("#asum").textContent=note;$("#alist").innerHTML=items.map(i=>`<li>${esc(i)}</li>`).join("")}
+ $("#asum").textContent=note;$("#alist").innerHTML=items.map(i=>`<li>${esc(i)}</li>`).join("");trustShow()}
 async function check(msgs){if(!sample||!raw)return null;const draft=raw;
  const ctx=msgs?msgs.filter(m=>m.role==="user").map(m=>m.content).join("\n\n"):prompt();
  status("Checking for errors: re-solving every answer…");$("#chk").disabled=true;
@@ -472,7 +492,7 @@ async function check(msgs){if(!sample||!raw)return null;const draft=raw;
   show(corr,false);convo=[...(convo.length?convo.slice(0,-1):[]),{role:"assistant",content:corr}];
   auditShow(issues,true,`Checked: ${issues.length} ${issues.length===1?"correction":"corrections"} made (tap to see)`);status("");return corr}
  catch(e){status(e&&e.code==="rate_limited"?"Too busy to check right now. Try Check for errors in a minute.":"The error check couldn't run. Press Check for errors to try again.");return null}
- finally{$("#chk").disabled=false}}
+ finally{$("#chk").disabled=false;trustShow()}}
 /* ---------- export: email, PDF, Word ---------- */
 let dl=null,curSample=false;
 function splitSubject(md){const m=md.match(/^\s*\**\s*Subject\s*:?\**\s*:?\s*(.+)\n/i);return m?{subj:m[1].replace(/\*+/g,"").trim(),body:md.slice(m[0].length).trim()}:{subj:"",body:md.trim()}}
@@ -538,7 +558,8 @@ function sendPanel(){const sp=$("#send");const on=tab==="report"&&raw&&!curSampl
  $("#mOut").href=`https://outlook.live.com/mail/0/deeplink/compose?to=${e(to)}&subject=${e(subj)}&body=${e(text)}`;
  $("#mApp").href=`mailto:${e(to)}?subject=${e(subj)}&body=${e(text)}`;
  $("#mPdf").hidden=$("#mDoc").hidden=!dl;
- $("#mNote").textContent=`${to?`To: ${to}. `:"Add the parent's email in the form to fill in the To line. "}This opens a draft in your email so you can check it. Nothing is sent until you press Send there.`}
+ $("#mNote").textContent=`${to?`To: ${to}. `:"Add the parent's email in the form to fill in the To line. "}This opens a draft in your email so you can check it. Nothing is sent until you press Send there.`;
+ const pp=pById(curPupil);$("#mPortal").hidden=!(pp&&portalOn(pp.id))}
 function saveBar(){const b=$("#savebar");const on=!!raw&&!curSample&&!ctl;b.hidden=!on;if(!on)return;
  $("#sSlides").hidden=tab!=="plan";
  $("#sPdf").hidden=$("#sDoc").hidden=!dl;
@@ -697,10 +718,11 @@ async function dataInit(){
  dataReady=true;sortP();fillPupilSel();renderView()}
 function sortP(){pupils.sort((a,b)=>(a.name||"").localeCompare(b.name||""))}
 async function put(n,o){if(!o.id)o.id=nid();const a=arr(n),i=a.findIndex(x=>x.id===o.id);if(i<0)a.push(o);else a[i]=o;
- if(DB){try{await base().collection(n).doc(o.id).set(JSON.parse(JSON.stringify(o)));return true}
+ if(DB){try{await base().collection(n).doc(o.id).set(JSON.parse(JSON.stringify(o)));portalTouch(n,o);return true}
   catch(e){toast(e&&e.code==="quota_exceeded"?"Storage is full. Delete old records to save new ones.":"Couldn't save. Check your connection and try again.");return false}}
  store.set(LSK[n],a);return true}
-async function del(n,id){const a=arr(n),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);
+async function del(n,id){const a=arr(n),i=a.findIndex(x=>x.id===id),gone=i>=0?a[i]:null;if(i>=0)a.splice(i,1);
+ if(gone&&DB)setTimeout(()=>n==="pupils"?portalForget(gone.id):portalTouch(n,gone),0);
  if(DB){try{await base().collection(n).doc(id).delete()}catch(e){toast("Couldn't delete. Try again.")}}else store.set(LSK[n],a)}
 async function saveSettings(){if(DB){try{await base().set({settings:JSON.parse(JSON.stringify(settings))})}catch(e){toast("Couldn't save your details.")}}else store.set("td-settings",settings)}
 
@@ -754,6 +776,7 @@ function pupilBook(p){const ss=pSess(p.id),sc=ss.filter(s=>pct(s.score)!=null),h
  ${sc.length>1?`<div class="fig"><svg id="psvg" role="img" aria-label="${esc(p.name)}'s scores over time"></svg></div>`:`<p class="note">Log a score in two or more sessions to see a progress chart.</p>`}
  ${notesHtml(p)}
  <div class="ai"><button class="btn alt" type="button" id="prev">AI progress review</button><div id="prevout" class="mini"></div></div>
+ ${portalHtml(p)}
  <h3>Sessions</h3>
  ${ss.length?`<div class="tbl"><table><thead><tr><th>Date</th><th>Topic</th><th>Score</th><th>How it went</th><th>Next time</th><th></th></tr></thead><tbody>${ss.map(s=>`<tr><td class="nw">${esc(fd(s.date))}<br><small>${esc(s.mins||60)} min</small></td><td>${esc(s.topic||"")}</td><td class="nw">${esc(s.score||"")}</td><td>${esc(s.notes||"")}</td><td>${esc(s.next||"")}</td><td><button type="button" class="x" data-sdel="${esc(s.id)}">Delete</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="empty">No sessions logged yet. Use “Log a session” after each lesson.</p>`}
  </div></section>`}
@@ -1004,12 +1027,15 @@ function renderToday(){const el=$("#dv");
 ${prepCard()}
  <div class="dash">
   <section class="panel"><h3>Needs your attention</h3>${att.length?`<ul class="att">${att.slice(0,7).map(a=>`<li class="l${a.lvl}"><div><b>${esc(a.txt)}</b><small>${esc(a.sub)}</small></div><button class="x" data-a="${esc(a.act)}">${esc(a.btn)}</button></li>`).join("")}</ul>`:`<p class="empty">${pupils.length?"All clear. Everyone's been seen recently and nothing is overdue.":"Add a pupil and this list will flag missed sessions, falling scores and unpaid invoices."}</p>`}</section>
-  <section class="panel">${left?`<h3>Getting started<small>${4-left} of 4 done</small></h3><div class="prog"><i style="width:${(4-left)*25}%"></i></div><ol class="steps">${steps.map(s=>`<li class="${s[1]?"done":""}"><span>${esc(s[0])}</span>${s[1]?"<em>Done</em>":`<button class="x" data-a="${s[2]}">Start</button>`}</li>`).join("")}</ol>`
+  <section class="panel">${left?`<h3>Getting started<small>${4-left} of 4 done</small></h3><div class="qa"><button class="btn sm" data-a="tour:1">Take the 60-second tour</button>${pupils.some(x=>x.sample)?"":`<button class="btn sm alt" data-a="sample:1">Add a sample pupil</button>`}</div><div class="prog"><i style="width:${(4-left)*25}%"></i></div><ol class="steps">${steps.map(s=>`<li class="${s[1]?"done":""}"><span>${esc(s[0])}</span>${s[1]?"<em>Done</em>":`<button class="x" data-a="${s[2]}">Start</button>`}</li>`).join("")}</ol>`
    :`<h3>Recent sessions</h3>${recent.length?`<ul class="rec">${recent.map(s=>`<li><button data-a="pupil:${esc(s.pid)}"><b>${esc(pById(s.pid)?.name||"Pupil")}</b><span>${esc(s.topic||"Session")}</span><small>${esc(fd(s.date,{day:"numeric",month:"short"}))}${s.score?` · ${esc(s.score)}`:""}</small></button></li>`).join("")}</ul>`:`<p class="empty">No sessions yet.</p>`}`}</section></div>
- <p class="note">${esc(storeWhere)} “Time saved” is an estimate: about 30 minutes per lesson plan, 15 per parent update and 10 per piece of marking.</p>`}
+ <p class="note">${esc(storeWhere)} “Time saved” is an estimate: about 30 minutes per lesson plan, 15 per parent update and 10 per piece of marking. <button type="button" class="x" data-a="tour:1">Replay the tour</button></p>`;
+ if(!tourAuto&&!pupils.length&&!store.get("td-tour-seen",false)){tourAuto=true;setTimeout(()=>{if(view==="today"&&!pupils.length)tourStart()},900)}}
 $("#dv").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const [a,id]=b.dataset.a.split(":");
  if(a==="go")goView(id);
  if(a==="tool")openTool(id);
+ if(a==="tour")tourStart();
+ if(a==="sample")addSample();
  if(a==="pupil"){selP=id;store.set("td-selp",selP);goView("pupils")}
  if(a==="review"){selP=id;store.set("td-selp",selP);goView("pupils");const p=pById(id);if(p)review(p)}
  if(a==="inv"){invShow=id;goView("invoice")}
@@ -1117,7 +1143,7 @@ $("#wv").addEventListener("click",async e=>{const b=e.target.closest("[data-pa]"
  if(a==="edit"){curPupil=x.pid;store.set("td-pupil",curPupil);openTool(x.type==="plan"?"plan":"qs");show(x.body,false);convo=[];status(`Draft from Week prep for ${pById(x.pid)?.name||"pupil"}. Use the box below to change it.`)}});
 async function approve(x){x.status="approved";const p=pById(x.pid);
  if(x.type==="plan"||x.type==="practice"){const h=store.get("td-hist",[]);h.unshift({k:x.type==="plan"?"plan":"qs",title:`${p?.name||""}: ${x.title}`,text:x.body,at:new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})});store.set("td-hist",h.slice(0,25))}
- if(x.type==="parent"&&p){await put("pupils",{...p,lastUpdate:today()});await put("notes",{pid:p.id,text:`Progress update sent: ${splitSubject(x.body).subj||"weekly update"}`,tag:"Parent contact",date:today(),at:new Date().toISOString(),pinned:false})}
+ if(x.type==="parent"&&p){const sp=splitSubject(x.body);await put("pupils",{...p,lastUpdate:today(),posts:portalOn(p.id)?[{id:nid(),date:today(),title:sp.subj||"Progress update",body:sp.body},...(p.posts||[])].slice(0,100):p.posts});await put("notes",{pid:p.id,text:`Progress update sent: ${splitSubject(x.body).subj||"weekly update"}`,tag:"Parent contact",date:today(),at:new Date().toISOString(),pinned:false})}
  if(x.type==="reminder"){const i=invoices.find(v=>v.id===x.inv);if(i)await put("invoices",{...i,reminded:today()})}}
 function prepCard(){const lp=latestPrep(),wk=lp&&lp.week===weekStart(),dr=wk?lp.items.filter(x=>x.status==="draft").length:0;
  return `<section class="wcard"><div><span class="kick">AI week prep</span><h3>${wk?(dr?`Your week is ready: ${dr} draft${dr===1?"":"s"} to review`:"This week is prepared"):"Prepare my week in one tap"}</h3><p>${wk?`Prepared ${esc(new Date(lp.created).toLocaleDateString("en-GB",{weekday:"long"}))}. Lesson plans, parent updates and reminders are waiting for your OK.`:"Lesson plans, parent updates and payment reminders for every pupil, drafted from their records. You approve everything before it's used."}</p></div><button class="btn light" data-a="go:prep">${wk?"Review drafts":"Prepare my week"}</button></section>`}
@@ -1125,6 +1151,134 @@ function prepCard(){const lp=latestPrep(),wk=lp&&lp.week===weekStart(),dr=wk?lp.
 setView();form();dataInit();
 const first=store.get("td-hist",[]).find(h=>h.k===tab);show(first?first.text:(tab==="plan"?SAMPLE:""),!first&&tab==="plan");if(tab==="ask")chatRender();
 if(window.claude&&claude.use){claude.use("downloads").then(d=>{dl=d||null;$("#pdf").hidden=$("#docx").hidden=!dl;sendPanel();if(view==="invoice")renderInv();saveBar()}).catch(()=>{});claude.use("sample").then(async s=>{sample=s||false;aiState();$("#rgo").disabled=!s;try{imgOK=!!(s&&s.limits&&(await s.limits()).images)}catch(e){imgOK=false}thumbs()}).catch(()=>{sample=false;aiState()})}else{sample=false;aiState()}
+/* ---------- trust: what each result is based on, whether it was checked, where to verify it ---------- */
+const SPEC={"AQA":"https://www.aqa.org.uk/subjects","Pearson Edexcel":"https://qualifications.pearson.com/en/qualifications.html","OCR":"https://www.ocr.org.uk/qualifications/",
+ "WJEC / Eduqas":"https://www.eduqas.co.uk/","CCEA":"https://ccea.org.uk/","SQA":"https://www.sqa.org.uk/","Cambridge International":"https://www.cambridgeinternational.org/programmes-and-qualifications/"};
+const CHECKS={plan:1,qs:1,mark:1,explain:1};
+for(const k of Object.keys(CHECKS)){const f=TOOLS[k].p;TOOLS[k].p=v=>f(v)+`\n\nFinish with a short section "### Check before use": up to 3 bullets naming exactly what the tutor should verify against the official specification or mark scheme before using this (for example a paper format, a formula sheet or a command word), or the single bullet "Nothing specific to check." Don't repeat this advice elsewhere.`}
+let repOpen=false;
+function trustShow(){const el=$("#trust");if(!el)return;const on=!!raw&&!curSample&&tab!=="ask"&&!ctl&&view==="tool";el.hidden=!on;if(!on){repOpen=false;return}
+ const v=vals(),a=$("#audit"),busy=$("#chk").disabled;
+ const st=busy?`<span class="tk">Checking: re-solving every answer…</span>`
+  :!a.hidden&&a.classList.contains("fixed")?`<span class="tk fx">✓ Checked by a second AI examiner, corrections made (see below)</span>`
+  :!a.hidden?`<span class="tk ok">✓ Checked by a second AI examiner: no errors found</span>`
+  :`<span class="tk no">Not checked yet</span><button type="button" class="lnk" data-tr="chk">Check it now</button>`;
+ const board=v.board&&v.board!=="Not exam-specific"?v.board:"",what=[board,v.level,v.subject].filter(Boolean).join(" ");
+ const spec=SPEC[board];
+ el.innerHTML=`<div class="tl">${st}</div>
+  <div class="tl">${what?`<span>Written for <b>${esc(what)}</b></span>`:""}${spec?`<a href="${spec}" target="_blank" rel="noopener">Check the official ${esc(board)} specification ↗</a>`:""}<button type="button" class="lnk" data-tr="rep">Report a mistake</button></div>
+  ${repOpen?`<form id="repf"><label>What was wrong? <span class="h">(sent to the Tutor Desk team so we can improve it)</span><textarea id="repn" placeholder="e.g. Question 4's answer should be 12, not 14"></textarea></label><div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm">Send report</button><button type="button" class="btn sm alt" data-tr="repx">Cancel</button></div></form>`:""}`;
+ if(repOpen)$("#repn").focus()}
+$("#trust").addEventListener("click",e=>{const b=e.target.closest("[data-tr]");if(!b)return;const a=b.dataset.tr;
+ if(a==="chk")$("#chk").click();if(a==="rep"){repOpen=!repOpen;trustShow()}if(a==="repx"){repOpen=false;trustShow()}});
+$("#trust").addEventListener("submit",async e=>{e.preventDefault();const note=($("#repn").value||"").trim();if(note.length<3){toast("Say briefly what was wrong.");return}
+ const btn=e.target.querySelector("button");btn.disabled=true;
+ try{await TD.api("/api/feedback",{method:"POST",body:JSON.stringify({tool:tab,note,excerpt:(raw||"").slice(0,4000)})});
+  repOpen=false;trustShow();const r=$("#rin");if(r){r.value=`Fix this: ${note}`;r.focus()}toast("Thanks, reported. Press Refine to fix it now.")}
+ catch(err){btn.disabled=false;toast(err.message||"Couldn't send. Try again.")}});
+
+/* ---------- parent portal: parents see a read-only copy of a pupil's record ---------- */
+let portalLinks=null,portalLoading=false;const portalTimers={};
+const portalOn=pid=>!!(portalLinks&&portalLinks.some(l=>l.pupil_id===pid));
+const hasApi=()=>!!(DB&&window.TD);
+async function portalLoad(force){if(!hasApi()||portalLoading||(portalLinks&&!force))return;portalLoading=true;
+ try{const d=await TD.api("/api/parents");portalLinks=d.links||[]}catch(e){portalLinks=portalLinks||[]}
+ finally{portalLoading=false;if(view==="pupils")renderPupils()}}
+function portalSnap(pid){const p=pById(pid)||{};
+ return {pupil:{name:p.name,subject:p.subject,level:p.level,board:p.board,current:p.current,target:p.target},
+  tutor:{name:settings.name||"",email:settings.email||""},
+  sessions:pSess(pid).map(s=>({date:s.date,mins:s.mins,topic:s.topic,score:s.score,next:s.next,notes:p.shareNotes?s.notes:""})),
+  updates:(p.posts||[]).map(u=>({date:u.date,title:u.title,body:u.body})),
+  invoices:invoices.filter(i=>i.pid===pid).map(i=>({no:i.no,date:i.date,due:i.due,total:i.total,paid:i.paid,paidOn:i.paidOn})),
+  pay:settings.pay||""}}
+function portalTouch(n,o){if(!o||!hasApi())return;const pid=n==="pupils"?o.id:(n==="sessions"||n==="invoices")?o.pid:null;if(!pid||!portalOn(pid))return;
+ clearTimeout(portalTimers[pid]);portalTimers[pid]=setTimeout(()=>TD.api("/api/parents",{method:"POST",body:JSON.stringify({action:"publish",pupilId:pid,snapshot:portalSnap(pid)})}).catch(e=>toast("Parent portal not updated: "+e.message)),1500)}
+function portalForget(pid){if(!hasApi()||!portalOn(pid))return;portalLinks=portalLinks.filter(l=>l.pupil_id!==pid);
+ TD.api("/api/parents",{method:"POST",body:JSON.stringify({action:"removeAll",pupilId:pid})}).catch(()=>{})}
+const portalUrl=e=>`${location.origin}/parent.html${e?`?email=${encodeURIComponent(e)}`:""}`;
+function portalInvite(p,email){return {subj:`See ${p.name}'s tutoring progress online`,
+ body:`Hello${p.parent?` ${p.parent}`:""},\n\nI've set up a private parent page where you can see ${p.name}'s sessions, progress, my updates and invoices at any time.\n\nOpen ${portalUrl(email)} and sign in with this email address (${email}). You'll get a secure sign-in link by email, so there's no password to remember.\n\nKind regards,\n${settings.name||""}`.trim()}}
+function portalHtml(p){
+ if(!hasApi())return `<div class="portal"><h3>Parent portal</h3><p class="note">Sign in to your Tutor Desk account to share progress with parents.</p></div>`;
+ if(!portalLinks){portalLoad();return `<div class="portal"><h3>Parent portal</h3><p class="note">Loading…</p></div>`}
+ const ls=portalLinks.filter(l=>l.pupil_id===p.id),posts=(p.posts||[]);
+ const seen=l=>l.last_seen_at?`last looked ${fd(l.last_seen_at.slice(0,10),{day:"numeric",month:"short"})}`:"hasn't signed in yet";
+ return `<div class="portal" id="portal"><h3>Parent portal</h3>
+ <p class="note">Parents sign in to a private page to see ${esc(p.name)}'s sessions, scores, your updates and invoices. It updates by itself when you log a session or create an invoice. Private notes and the AI's working are never shared.</p>
+ ${ls.length?`<ul class="who">${ls.map(l=>`<li><span><b>${esc(l.parent_email)}</b> <small>${esc(seen(l))}</small></span><span><button type="button" class="x" data-pt="inv:${esc(l.parent_email)}">Send invite</button> <button type="button" class="x" data-pt="rm:${esc(l.parent_email)}">Remove access</button></span></li>`).join("")}</ul>`:""}
+ <form id="ptinv"><label>${ls.length?"Add another parent or carer":"Parent or carer's email"}<input type="email" id="pt_email" required value="${ls.length?"":esc(p.email||"")}" placeholder="parent@example.com"></label><button class="btn sm">Give access</button></form>
+ <label class="auto"><input type="checkbox" id="pt_notes"${p.shareNotes?" checked":""}> Also share my “How it went” notes for each session</label>
+ ${ls.length?`<form id="ptpost"><h4>Post an update for parents</h4><input id="pt_title" placeholder="Title, e.g. Great progress with fractions" aria-label="Update title"><textarea id="pt_body" placeholder="Write your update. Tip: make one with Parent update, then press Post to parent portal." aria-label="Update"></textarea><button class="btn sm">Post update</button></form>
+ ${posts.length?`<ul class="posts">${posts.slice(0,5).map(u=>`<li><small>${esc(fd(u.date))}</small> <b>${esc(u.title)}</b> <button type="button" class="x" data-pt="del:${esc(u.id)}">Delete</button></li>`).join("")}</ul>`:""}
+ <p class="note"><a href="${portalUrl("")}" target="_blank" rel="noopener">Open the parent page</a> to see how it looks to parents.</p>`:""}</div>`}
+function portalInviteMail(p,email){const {subj,body}=portalInvite(p,email),h=mailHrefs(email,subj,body);
+ window.open(h.a,"_self");navigator.clipboard&&navigator.clipboard.writeText(body).catch(()=>{});toast("Invite opened in your email app and copied, in case you'd rather text it.")}
+$("#pv").addEventListener("submit",async e=>{const f=e.target;if(f.id!=="ptinv"&&f.id!=="ptpost")return;e.preventDefault();const p=pById(selP);if(!p)return;
+ const btn=f.querySelector("button");btn.disabled=true;
+ try{if(f.id==="ptinv"){const email=$("#pt_email").value.trim().toLowerCase();
+   await TD.api("/api/parents",{method:"POST",body:JSON.stringify({action:"invite",pupilId:p.id,email,snapshot:portalSnap(p.id)})});
+   if(!p.email){await put("pupils",{...p,email})}
+   await portalLoad(true);toast(`${email} can now see ${p.name}'s progress.`);portalInviteMail(pById(p.id),email)}
+  else{const title=$("#pt_title").value.trim()||"Update",body=$("#pt_body").value.trim();if(!body){toast("Write your update first.");btn.disabled=false;return}
+   await put("pupils",{...p,posts:[{id:nid(),date:today(),title,body},...(p.posts||[])].slice(0,100)});renderPupils();toast("Posted. Parents will see it next time they look.")}}
+ catch(err){toast(err.message||"Something went wrong.")}finally{btn.disabled=false}},true);
+$("#pv").addEventListener("change",async e=>{if(e.target.id!=="pt_notes")return;const p=pById(selP);if(!p)return;
+ await put("pupils",{...p,shareNotes:e.target.checked});toast(e.target.checked?"Session notes will be shared with parents.":"Session notes are now private.")});
+$("#pv").addEventListener("click",async e=>{const b=e.target.closest("[data-pt]");if(!b)return;const p=pById(selP);if(!p)return;
+ const [a,...r]=b.dataset.pt.split(":"),arg=r.join(":");
+ if(a==="inv")portalInviteMail(p,arg);
+ if(a==="rm")twoStep(b,async()=>{try{await TD.api("/api/parents",{method:"POST",body:JSON.stringify({action:"remove",pupilId:p.id,email:arg})});await portalLoad(true);toast(`${arg} can no longer see ${p.name}'s record.`)}catch(err){toast(err.message)}});
+ if(a==="del")twoStep(b,async()=>{await put("pupils",{...p,posts:(p.posts||[]).filter(x=>x.id!==arg)});renderPupils()})});
+$("#mPortal").addEventListener("click",async()=>{const p=pById(curPupil);if(!p||!raw)return;const {subj,body}=splitSubject(raw);
+ await put("pupils",{...p,posts:[{id:nid(),date:today(),title:subj||"Progress update",body},...(p.posts||[])].slice(0,100)});toast(`Posted to ${p.name}'s parent portal.`)});
+
+/* ---------- 60-second guided tour ---------- */
+let tourAuto=false,tourI=0,tourEl=null;
+const TOUR=[
+ {v:"today",sel:'#tabs [data-k="today"]',h:"Your desk",t:"Today shows this week's sessions, money owed and anything that needs you, like a pupil you haven't seen or an overdue invoice."},
+ {v:"pupils",sel:'#tabs [data-k="pupils"]',h:"A record for every pupil",t:"Add each pupil's level, targets and every session. The AI uses this record to personalise plans, questions and parent updates."},
+ {v:"tool",tool:"plan",sel:"#gen",h:"AI that does the prep",t:"Lesson plans, practice questions with mark schemes, marking and explanations. Pick a pupil, press Generate, and turn any plan into slides."},
+ {v:"tool",tool:"plan",sel:"#chk",h:"Checked before you use it",t:"A second AI examiner re-solves every answer and fixes mistakes. Each result shows what it was written for and links to the official specification."},
+ {v:"today",sel:".wcard",h:"Prepare your whole week",t:"One tap drafts plans, parent updates and payment reminders for every pupil. Nothing is sent or saved until you approve it."},
+ {v:"invoice",sel:'#tabs [data-k="invoice"]',h:"Invoices and the parent portal",t:"Turn logged sessions into an invoice in seconds. Parents can sign in to see progress, your updates and what they owe."},
+ {v:"today",sel:null,h:"You're ready",t:"Try everything with a sample pupil, or add your first real one. You can replay this tour from the Today page."}];
+function tourStart(){store.set("td-tour-seen",true);tourI=0;if(!tourEl){tourEl=document.createElement("div");tourEl.id="tour";tourEl.innerHTML=`<div class="hole"></div><div class="tcard" role="dialog" aria-modal="true" aria-labelledby="tourh" tabindex="-1"></div>`;
+  tourEl.addEventListener("click",e=>{const b=e.target.closest("[data-tour]");if(!b)return;const a=b.dataset.tour;
+   if(a==="next")tourGo(tourI+1);if(a==="back")tourGo(tourI-1);if(a==="end")tourEnd();if(a==="sample"){tourEnd();addSample()}if(a==="mine"){tourEnd();goView("pupils")}});
+  document.addEventListener("keydown",e=>{if(!tourEl||!tourEl.isConnected)return;if(e.key==="Escape")tourEnd();if(e.key==="ArrowRight")tourGo(tourI+1);if(e.key==="ArrowLeft")tourGo(tourI-1)});
+  addEventListener("resize",()=>tourEl&&tourEl.isConnected&&tourPlace())}
+ document.body.appendChild(tourEl);tourGo(0)}
+function tourGo(i){if(i<0||i>=TOUR.length)return;tourI=i;const s=TOUR[i];
+ if(s.v==="tool"){if(view!=="tool"||tab!==s.tool)openTool(s.tool)}else if(view!==s.v)goView(s.v);
+ const last=i===TOUR.length-1,c=tourEl.querySelector(".tcard");
+ c.innerHTML=`<div class="tbar" aria-hidden="true"><i style="width:${(i+1)/TOUR.length*100}%"></i></div><small>${i+1} of ${TOUR.length}</small><h3 id="tourh">${esc(s.h)}</h3><p>${esc(s.t)}</p>
+  <div class="tbtns">${last?`<button class="btn sm alt" data-tour="mine">Add my own pupil</button><button class="btn sm" data-tour="sample">Add a sample pupil</button>`
+   :`<button class="x" data-tour="end">Skip tour</button><div>${i?`<button class="btn sm alt" data-tour="back">Back</button>`:""}<button class="btn sm" data-tour="next">Next</button></div>`}</div>`;
+ requestAnimationFrame(()=>{tourPlace();c.focus()})}
+function tourPlace(){const s=TOUR[tourI],hole=tourEl.querySelector(".hole"),c=tourEl.querySelector(".tcard");
+ const t=s.sel&&document.querySelector(s.sel);
+ if(t)t.scrollIntoView({block:"center",behavior:"instant"});
+ requestAnimationFrame(()=>{const r=t?t.getBoundingClientRect():null;
+  if(r&&r.width){const pad=8;Object.assign(hole.style,{display:"block",left:r.left-pad+"px",top:r.top-pad+"px",width:r.width+pad*2+"px",height:r.height+pad*2+"px"});
+   const cw=c.offsetWidth,ch=c.offsetHeight,below=r.bottom+16+ch<innerHeight;
+   c.style.left=Math.max(12,Math.min(innerWidth-cw-12,r.left+r.width/2-cw/2))+"px";const above=r.top-16-ch>=12;c.style.top=(below?r.bottom+16:above?r.top-16-ch:innerHeight-ch-12)+"px"}
+  else{Object.assign(hole.style,{display:"block",left:"50%",top:"50%",width:"0px",height:"0px"});c.style.left=Math.max(12,(innerWidth-c.offsetWidth)/2)+"px";c.style.top=Math.max(12,(innerHeight-c.offsetHeight)/2)+"px"}})}
+function tourEnd(){if(tourEl)tourEl.remove()}
+
+/* a sample pupil with four sessions, so every feature has something to work with */
+async function addSample(){if(pupils.some(x=>x.sample)){const x=pupils.find(y=>y.sample);selP=x.id;store.set("td-selp",selP);goView("pupils");return}
+ const d=n=>{const x=new Date();x.setDate(x.getDate()-n);return ymd(x)};
+ const p={id:nid(),sample:true,name:"Amira (sample)",subject:"Maths",level:"GCSE Higher",board:"AQA",current:"5",target:"7",parent:"Mrs Khan",rate:35,email:"",
+  notes:"Sample pupil so you can try Tutor Desk. Confident with algebra, loses marks on worded problems. Delete her when you're done."};
+ if(!await put("pupils",p))return;
+ const ss=[[28,"Expanding and factorising quadratics","26/50","Rushed negatives in the second half.","Solving quadratics by factorising"],
+  [21,"Solving quadratics by factorising","29/50","Much more careful with signs.","Quadratic formula"],
+  [14,"The quadratic formula","32/50","Remembered the formula; slips when b is negative.","Completing the square"],
+  [7,"Completing the square","36/50","Best score yet. Ready for harder worded problems.","Quadratic worded problems"]];
+ for(const [n,topic,score,notes,next] of ss)await put("sessions",{id:nid(),pid:p.id,date:d(n),mins:60,topic,score,notes,next});
+ sortP();fillPupilSel();selP=p.id;store.set("td-selp",selP);curPupil=p.id;store.set("td-pupil",curPupil);goView("pupils");
+ toast("Amira (sample) added with four sessions. Try Plan next lesson or AI progress review.")}
+
 }
 </script>
 <link rel="stylesheet" href="/css/fresh.css">
