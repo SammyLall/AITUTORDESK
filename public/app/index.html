@@ -172,6 +172,7 @@ textarea{min-height:96px;resize:vertical}
 .portal .who{display:grid;gap:6px;margin:0;padding:0;list-style:none}.portal .who li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
 .portal .who small,.portal .posts small{color:var(--soft)}.portal form{display:grid;gap:8px}
 .portal .posts{display:grid;gap:8px;margin:0;padding:0;list-style:none}.portal .posts li{border-left:4px solid var(--red);padding:2px 0 2px 10px}
+#out blockquote,.mini blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid var(--red);background:var(--field);border-radius:0 8px 8px 0}#out blockquote p{margin:6px 0}
 #tour{position:fixed;inset:0;z-index:1000}
 #tour .hole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(15,20,35,.6);transition:all .25s ease;pointer-events:none;outline:3px solid #ffd60a}
 #tour .tcard{position:fixed;width:min(360px,calc(100vw - 24px));background:var(--paper);color:var(--ink);border-radius:14px;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.35);display:grid;gap:10px}
@@ -440,7 +441,7 @@ async function addFiles(list){const fs=[...list].filter(f=>/^image\//.test(f.typ
 function vals(){const o={};for(const f of TOOLS[tab].f){const e=document.getElementById(f.id);o[f.id]=e?e.value.trim():""}return o}
 function md(s){const L=esc(s).split("\n");let h="",list=null,tbl=[];
  const inl=x=>x.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*])\*(?!\s)(.+?)\*/g,"$1<em>$2</em>").replace(/`(.+?)`/g,"<code>$1</code>");
- const close=()=>{if(list){h+=`</${list}>`;list=null}};
+ const close=()=>{if(list){h+=`</${list==="bq"?"blockquote":list}>`;list=null}};
  const flushT=()=>{if(!tbl.length)return;const rows=tbl.filter(r=>!/^\|?\s*:?-{2,}/.test(r)).map(r=>r.replace(/^\||\|$/g,"").split("|").map(c=>inl(c.trim())));
   h+=`<div class="tbl"><table><thead><tr>${rows[0].map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;tbl=[]};
  for(const l of L){
@@ -450,6 +451,7 @@ function md(s){const L=esc(s).split("\n");let h="",list=null,tbl=[];
   else if(m=l.match(/^#{4,6}\s+(.*)/)){close();h+=`<h4>${inl(m[1])}</h4>`}
   else if(m=l.match(/^\s*[-*•]\s+(.*)/)){if(list!=="ul"){close();h+="<ul>";list="ul"}h+=`<li>${inl(m[1])}</li>`}
   else if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(list!=="ol"){close();h+="<ol>";list="ol"}h+=`<li>${inl(m[1])}</li>`}
+  else if(m=l.match(/^\s*&gt;\s?(.*)/)){if(list!=="bq"){close();h+="<blockquote>";list="bq"}if(m[1].trim())h+=`<p>${inl(m[1])}</p>`}
   else if(!l.trim()){close()}
   else{close();h+=`<p>${inl(l)}</p>`}}
  flushT();close();return h}
@@ -458,8 +460,8 @@ function status(t){$("#status").textContent=t;if(t&&view!=="tool")toast(t)}
 function aiState(){const m=$("#aimsg");if(!m)return;const g=$("#gen");
  if(sample===false){imgOK=false;g.disabled=true;$("#rgo").disabled=true;m.textContent="AI generation isn't available in this view. Refresh the page or sign in again."}
  else if(sample===null){m.textContent="Connecting…"}else m.textContent=""}
-async function run(msgs,title){if(!sample)return;ctl=new AbortController();$("#gen").disabled=true;$("#rgo").disabled=true;$("#stop").hidden=false;status("Writing…");$("#audit").hidden=true;$("#pen").hidden=true;
- try{const r=await sample(msgs,{...imgOpts(),signal:ctl.signal,cache:false,onText:({text})=>{show(text,false)}});
+async function run(msgs,title){if(!sample)return;ctl=new AbortController();$("#gen").disabled=true;$("#rgo").disabled=true;$("#stop").hidden=false;status("Thinking it through. The first words usually appear within 30 to 40 seconds…");let first=true;$("#audit").hidden=true;$("#pen").hidden=true;
+ try{const r=await sample(msgs,{...imgOpts(),signal:ctl.signal,cache:false,onText:({text})=>{if(first){first=false;status("Writing…")}show(text,false)}});
   show(r.text,false);convo=[...msgs,{role:"assistant",content:r.text}];track(tab);status(r.truncated?"Stopped early: the answer was long. Ask it to continue.":"");
   let final=r.text;const ac=$("#autochk");if(ac&&ac.checked&&!r.truncated)final=await check(msgs)||final;
   const h=store.get("td-hist",[]);h.unshift({k:tab,title,text:final,at:new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})});store.set("td-hist",h.slice(0,25))}
@@ -992,7 +994,7 @@ $("#ppv").addEventListener("click",e=>{const b=e.target.closest("[data-pgo]");if
 const SAVE={plan:30,qs:25,report:15,mark:10,explain:10,ask:5,review:15,invoice:10};
 function usage(){const m=today().slice(0,7),u=store.get("td-usage",{});if(u.m!==m){u.m=m;u.min=0;u.n=0}return u}
 function track(k){const u=usage();u.min=(u.min||0)+(SAVE[k]||5);u.n=(u.n||0)+1;u.total=(u.total||0)+1;store.set("td-usage",u)}
-function openTool(k){tab=k;store.set("td-tab",tab);view="tool";store.set("td-view2",view);setView();form();convo=[];$("#audit").hidden=true;
+function openTool(k){tab=k;store.set("td-tab",tab);view="tool";store.set("td-view2",view);setView();form();if(curPupil)applyPupil(pById(curPupil));convo=[];$("#audit").hidden=true;
  const last=store.get("td-hist",[]).find(h=>h.k===tab);show(last?last.text:(tab==="plan"?SAMPLE:""),!last&&tab==="plan");if(tab==="ask")chatRender();status("");window.scrollTo(0,0)}
 function goView(v){view=v;store.set("td-view2",v);setView();window.scrollTo(0,0)}
 const daysAgo=d=>Math.round((pd(today())-pd(d))/864e5);
@@ -1183,7 +1185,7 @@ const portalOn=pid=>!!(portalLinks&&portalLinks.some(l=>l.pupil_id===pid));
 const hasApi=()=>!!(DB&&window.TD);
 async function portalLoad(force){if(!hasApi()||portalLoading||(portalLinks&&!force))return;portalLoading=true;
  try{const d=await TD.api("/api/parents");portalLinks=d.links||[]}catch(e){portalLinks=portalLinks||[]}
- finally{portalLoading=false;if(view==="pupils")renderPupils()}}
+ finally{portalLoading=false;const el=document.querySelector("#pv .portal"),p=pById(selP);if(view==="pupils"&&el&&p)el.outerHTML=portalHtml(p)}}
 function portalSnap(pid){const p=pById(pid)||{};
  return {pupil:{name:p.name,subject:p.subject,level:p.level,board:p.board,current:p.current,target:p.target},
   tutor:{name:settings.name||"",email:settings.email||""},
