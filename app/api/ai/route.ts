@@ -20,7 +20,9 @@ export async function POST(req: Request) {
   const messages = (body.messages || []).filter(m => (m.role === "user" || m.role === "assistant") && typeof m.content === "string");
   if (!messages.length || messages[messages.length - 1].role !== "user")
     return json({ code: "bad_request", message: "The last message must be from the user." }, 400);
-  if (JSON.stringify(messages).length > 400_000) return json({ code: "bad_request", message: "That request is too long." }, 413);
+  // Long requests cost far more than a normal one, so keep them to a size the tools actually need (about 30,000 words).
+  if (JSON.stringify(messages).length > 150_000)
+    return json({ code: "too_long", message: "That's too long to send in one go. Shorten the text or start a new chat." }, 413);
   const images = (body.images || []).filter(i => IMG_TYPES.includes(i.type) && typeof i.data === "string").slice(0, 4);
   if (body.feature === "prep" && !a.pro)
     return json({ code: "upgrade", message: "Week prep is part of the Pro plan. Upgrade on your account page." }, 403);

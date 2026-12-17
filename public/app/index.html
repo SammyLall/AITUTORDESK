@@ -466,7 +466,7 @@ async function run(msgs,title){if(!sample)return;ctl=new AbortController();$("#g
   let final=r.text;const ac=$("#autochk");if(ac&&ac.checked&&!r.truncated)final=await check(msgs)||final;
   const h=store.get("td-hist",[]);h.unshift({k:tab,title,text:final,at:new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})});store.set("td-hist",h.slice(0,25))}
  catch(e){if(e&&e.text)show(e.text,false);
-  status(e&&e.code==="rate_limited"?"Too many requests just now. Wait a minute and try again.":e&&e.code==="not_granted"?"Your plan doesn't include this right now. See your account page.":e&&e.name==="AbortError"?"Stopped.":"Something went wrong. Try again.");
+  status(e&&e.code==="too_long"?e.message:e&&e.code==="rate_limited"?"Too many requests just now. Wait a minute and try again.":e&&e.code==="not_granted"?"Your plan doesn't include this right now. See your account page.":e&&e.name==="AbortError"?"Stopped.":"Something went wrong. Try again.");
   if(e&&e.code==="not_granted"){sample=false;aiState()}}
  finally{$("#gen").disabled=sample===false;$("#rgo").disabled=sample===false;const s=$("#stop");if(s)s.hidden=true;ctl=null;saveBar();trustShow()}}
 const CHECK=`You are a meticulous UK senior examiner and subject specialist checking AI-written tutoring material before a tutor uses it with a pupil. Do not trust the draft.
@@ -705,7 +705,7 @@ const LSK={pupils:"td-pupils",sessions:"td-sessions",invoices:"td-invoices",note
 const arr=n=>n==="pupils"?pupils:n==="sessions"?sessions:n==="notes"?notes:n==="preps"?preps:invoices;
 const base=()=>DB.doc(`data/users/${UID}/profile`);
 const pById=id=>pupils.find(p=>p.id===id);
-const pSess=id=>sessions.filter(s=>s.pid===id).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+const pSess=id=>sessions.map((s,i)=>[s,i]).filter(([s])=>s.pid===id).sort(([a,ia],[b,ib])=>(b.date||"").localeCompare(a.date||"")||(b.at||"").localeCompare(a.at||"")||ib-ia).map(([s])=>s);
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),3500)}
 function twoStep(btn,fn){if(btn.classList.contains("sure")){fn();return}const t=btn.textContent;btn.classList.add("sure");btn.textContent="Tap again to delete";setTimeout(()=>{btn.classList.remove("sure");btn.textContent=t},4000)}
 async function dataInit(){
@@ -844,13 +844,16 @@ $("#pv").addEventListener("submit",async e=>{e.preventDefault();const v=id=>(doc
  if(e.target.classList.contains("nedit")){const x=notes.find(n=>n.id===e.target.dataset.nid),t=v("ne_text");if(!x)return;if(!t){$("#ne_text").focus();return}
   if(await put("notes",{...x,text:t,tag:v("ne_tag")||"General",date:v("ne_date")||x.date})){editNote=null;renderPupils();toast("Note saved.")}return}
  if(e.target.id==="sform"){if(!v("s_date")){$("#s_date").focus();return}
-  const o={pid:selP,date:v("s_date"),mins:+v("s_mins")||60,topic:v("s_topic"),score:v("s_score"),notes:v("s_notes"),next:v("s_next")};
+  const o={pid:selP,at:new Date().toISOString(),date:v("s_date"),mins:+v("s_mins")||60,topic:v("s_topic"),score:v("s_score"),notes:v("s_notes"),next:v("s_next")};
   if(await put("sessions",o)){renderPupils();toast("Session saved.")}}});
 
 /* invoices */
 function monthRange(){const d=new Date();return [ymd(new Date(d.getFullYear(),d.getMonth(),1)),ymd(new Date(d.getFullYear(),d.getMonth()+1,0))]}
-function invLines(pid,from,to){const p=pById(pid),rate=+(p&&p.rate)||0;
- return pSess(pid).filter(s=>s.date>=from&&s.date<=to).reverse().map(s=>({date:s.date,topic:s.topic||"Tutoring session",mins:+s.mins||60,rate,amount:Math.round((+s.mins||60)/60*rate*100)/100}))}
+/* the invoice a session is already on, if any (older invoices are matched by date and topic) */
+const billedOn=s=>invoices.find(i=>i.pid===s.pid&&(i.lines||[]).some(l=>l.sid?l.sid===s.id:(l.date===s.date&&l.topic===(s.topic||"Tutoring session"))));
+function invLines(pid,from,to,withBilled){const p=pById(pid),rate=+(p&&p.rate)||0;
+ const ss=pSess(pid).filter(s=>s.date>=from&&s.date<=to).reverse(),fresh=ss.filter(s=>!billedOn(s)),ls=fresh.map(s=>({sid:s.id,date:s.date,topic:s.topic||"Tutoring session",mins:+s.mins||60,rate,amount:Math.round((+s.mins||60)/60*rate*100)/100}));
+ if(withBilled)ls.billed=[...new Set(ss.filter(s=>billedOn(s)).map(s=>billedOn(s).no))],ls.nBilled=ss.length-fresh.length;return ls}
 function invoiceMd(i){const b=i.biz||settings;
  return `Subject: Invoice ${i.no} – tutoring for ${i.pname}
 
@@ -877,9 +880,10 @@ function setMail(pre,to,subj,text){const e=encodeURIComponent;
  $(`#${pre}A`).href=`mailto:${e(to)}?subject=${e(subj)}&body=${e(text)}`}
 function invEmail(i){const {subj,body}=splitSubject(invoiceMd(i)),b=i.biz||settings;
  return {subj,text:`Dear ${i.parent||"parent or carer"},\n\nPlease find invoice ${i.no} for ${i.pname}'s tutoring below. The total is ${gbp(i.total)}, due by ${fd(i.due,LONG)}.\n\n${toText(body)}\n\nKind regards,\n${b.name||""}`.trim()}}
-function invPreview(){const el=$("#i_prev");if(!el)return;const pid=$("#i_p").value,p=pById(pid),ls=invLines(pid,$("#i_from").value,$("#i_to").value);
+function invPreview(){const el=$("#i_prev");if(!el)return;const pid=$("#i_p").value,p=pById(pid),ls=invLines(pid,$("#i_from").value,$("#i_to").value,true);
  const tot=ls.reduce((a,l)=>a+l.amount,0),h=ls.reduce((a,l)=>a+l.mins,0)/60;
- el.textContent=!ls.length?"No sessions logged for these dates.":`${ls.length} session${ls.length>1?"s":""}, ${+h.toFixed(2)} hours, ${gbp(tot)}.`+(p&&!p.rate?` ${p.name} has no hourly rate yet: add one on the Pupils tab.`:"")}
+ const already=ls.nBilled?` ${ls.nBilled} session${ls.nBilled>1?"s are":" is"} already on ${ls.billed.join(", ")}, so ${ls.nBilled>1?"they're":"it's"} left out.`:"";
+ el.textContent=(!ls.length?(ls.nBilled?"Every session in these dates is already invoiced.":"No sessions logged for these dates."):`${ls.length} session${ls.length>1?"s":""}, ${+h.toFixed(2)} hour${+h.toFixed(2)===1?"":"s"}, ${gbp(tot)}.`+(p&&!p.rate?` ${p.name} has no hourly rate yet: add one on the Pupils tab.`:""))+(ls.length?already:(ls.nBilled?` See ${ls.billed.join(", ")}.`:""))}
 function renderInv(){const el=$("#iv");if(!dataReady){el.innerHTML=`<p class="intro">Loading…</p>`;return}
  const [a,b]=monthRange(),st=settings,owed=invoices.filter(i=>!i.paid).reduce((s,i)=>s+(+i.total||0),0);
  const sorted=[...invoices].sort((x,y)=>(y.date||"").localeCompare(x.date||"")||(y.no||"").localeCompare(x.no||""));
@@ -910,9 +914,10 @@ $("#iv").addEventListener("change",e=>{if(["i_p","i_from","i_to"].includes(e.tar
 $("#iv").addEventListener("submit",async e=>{e.preventDefault();const v=id=>(document.getElementById(id)?.value||"").trim();
  if(e.target.id==="bform"){settings={...settings,name:v("b_name"),email:v("b_email"),addr:v("b_addr"),pay:v("b_pay"),days:Math.max(0,+v("b_days")||0),next:Math.max(1,parseInt(v("b_no"))||1)};await saveSettings();renderInv();toast("Details saved.");return}
  if(e.target.id==="iform"){const pid=v("i_p"),p=pById(pid),from=v("i_from"),to=v("i_to");if(!p)return;if(from>to){toast("The From date is after the To date.");return}
-  const lines=invLines(pid,from,to);if(!lines.length){toast(`No sessions logged for ${p.name} in those dates.`);return}
+  const lines=invLines(pid,from,to,true);if(!lines.length){toast(lines.nBilled?`Those sessions are already on ${lines.billed.join(", ")}. Delete that invoice first if you want to redo it.`:`No sessions logged for ${p.name} in those dates.`);return}
+  const L=lines.map(({sid,date,topic,mins,rate,amount})=>({sid,date,topic,mins,rate,amount}));
   const n=settings.next||1,d=new Date(),due=new Date(d.getFullYear(),d.getMonth(),d.getDate()+(+settings.days>=0&&settings.days!==""?+settings.days:14));
-  const inv={no:`INV-${String(n).padStart(4,"0")}`,pid,pname:p.name,parent:p.parent||"",email:p.email||"",from,to,date:today(),due:ymd(due),lines,total:Math.round(lines.reduce((a,l)=>a+l.amount,0)*100)/100,paid:false,
+  const inv={no:`INV-${String(n).padStart(4,"0")}`,pid,pname:p.name,parent:p.parent||"",email:p.email||"",from,to,date:today(),due:ymd(due),lines:L,total:Math.round(L.reduce((a,l)=>a+l.amount,0)*100)/100,paid:false,
    biz:{name:settings.name||"",email:settings.email||"",addr:settings.addr||"",pay:settings.pay||""}};
   if(await put("invoices",inv)){settings={...settings,next:n+1};await saveSettings();invShow=inv.id;renderInv();track("invoice");toast(`${inv.no} created.`);
    if(!p.rate)toast(`${p.name} has no hourly rate, so the total is £0. Add a rate on the Pupils tab and create it again.`)}}});
@@ -1004,7 +1009,7 @@ function attention(){const out=[],t=today();
   if(sc.length>1){const d=pct(sc[0].score)-pct(sc[1].score);if(d<=-5)out.push({lvl:2,txt:`${p.name}'s latest score fell ${Math.round(-d)} points`,sub:`${sc[1].score} → ${sc[0].score}`,act:`review:${p.id}`,btn:"Review progress"})}
   if(!ss.length)out.push({lvl:1,txt:`No sessions logged for ${p.name} yet`,sub:"Log one after your next lesson",act:`pupil:${p.id}`,btn:"Log session"});
   else{const d=daysAgo(ss[0].date);if(d>=14)out.push({lvl:1,txt:`${p.name} hasn't had a session for ${d} days`,sub:`Last: ${ss[0].topic||"session"}`,act:`pupil:${p.id}`,btn:"Open record"})}
-  const lastTo=invoices.filter(i=>i.pid===p.id).map(i=>i.to).sort().pop()||"";const un=ss.filter(s=>s.date>lastTo&&s.date<=t);
+  const un=ss.filter(s=>s.date<=t&&!billedOn(s));
   if(un.length>=3)out.push({lvl:1,txt:`${un.length} of ${p.name}'s sessions aren't invoiced`,sub:p.rate?`About ${gbp(un.reduce((a,s)=>a+(+s.mins||60)/60*p.rate,0))}`:"Add an hourly rate first",act:`bill:${p.id}`,btn:"Create invoice"});
   if(ss.length&&!p.rate)out.push({lvl:0,txt:`${p.name} has no hourly rate`,sub:"Needed for invoices",act:`pupil:${p.id}`,btn:"Add rate"})}
  return out.sort((a,b)=>b.lvl-a.lvl)}
