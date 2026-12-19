@@ -171,6 +171,11 @@ textarea{min-height:96px;resize:vertical}
 .portal{border:1.5px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:12px;background:var(--field)}
 .portal .who{display:grid;gap:6px;margin:0;padding:0;list-style:none}.portal .who li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
 .portal .who small,.portal .posts small{color:var(--soft)}.portal form{display:grid;gap:8px}
+.portal .who li{flex-direction:column;align-items:stretch}.portal .who li>span{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center}
+.newc{background:var(--red);color:#fff;border-radius:99px;padding:1px 8px;font-size:13px;font-weight:700}
+.cthread{display:grid;gap:8px}.cthread ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}.cthread li{border-radius:10px;padding:8px 12px;max-width:90%;display:grid;gap:2px;border:0!important}
+.cthread li p{margin:0}.cthread li.parent{background:light-dark(#eef3fb,#1c2640);justify-self:start}.cthread li.tutor{background:light-dark(#fdf0f0,#331a1c);justify-self:end}.cthread li.unread{outline:2px solid var(--red)}
+.cthread small{color:var(--soft)}.ptreply{display:grid;gap:6px}.ptreply textarea{min-height:56px}
 .portal .posts{display:grid;gap:8px;margin:0;padding:0;list-style:none}.portal .posts li{border-left:4px solid var(--red);padding:2px 0 2px 10px}
 #out blockquote,.mini blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid var(--red);background:var(--field);border-radius:0 8px 8px 0}#out blockquote p{margin:6px 0}
 #tour{position:fixed;inset:0;z-index:1000}
@@ -766,7 +771,7 @@ function sessionForm(){return `<form class="card" id="sform"><h3>Log a session</
  <div class="row"><label>Date<input type="date" id="s_date" value="${today()}" required></label><label>Length<select id="s_mins">${[30,45,60,75,90,120].map(m=>`<option value="${m}"${m===60?" selected":""}>${m} min</option>`).join("")}</select></label></div>
  <label>Topic covered<input id="s_topic" placeholder="e.g. Simultaneous equations"></label>
  <label>Score <span class="h">(optional, e.g. 31/40 or 72%)</span><input id="s_score" inputmode="text"></label>
- <label>How it went<textarea id="s_notes" placeholder="What clicked, what didn't, homework set"></textarea></label>
+ <label>How it went <span class="h">(parents see this if they have portal access)</span><textarea id="s_notes" placeholder="What clicked, what didn't, homework set"></textarea></label>
  <label>Next time<input id="s_next" placeholder="e.g. Elimination with negative coefficients"></label>
  <button class="btn">Save session</button></form>`}
 function pupilBook(p){const ss=pSess(p.id),sc=ss.filter(s=>pct(s.score)!=null),hrs=ss.reduce((a,s)=>a+(+s.mins||0),0)/60;
@@ -1004,6 +1009,7 @@ function openTool(k){tab=k;store.set("td-tab",tab);view="tool";store.set("td-vie
 function goView(v){view=v;store.set("td-view2",v);setView();window.scrollTo(0,0)}
 const daysAgo=d=>Math.round((pd(today())-pd(d))/864e5);
 function attention(){const out=[],t=today();
+ if(portalLinks)for(const p of pupils){const nu=portalUnread(p.id);if(nu.length)out.push({lvl:3,txt:`New comment from ${nu[0].parent_email} about ${p.name}`,sub:nu[0].body.slice(0,90)+(nu[0].body.length>90?"…":""),act:`pupil:${p.id}`,btn:"Read and reply"})}
  for(const i of invoices.filter(i=>!i.paid&&i.due&&i.due<t))out.push({lvl:3,txt:`${i.no} for ${i.pname} is ${daysAgo(i.due)} day${daysAgo(i.due)===1?"":"s"} overdue`,sub:gbp(i.total),act:`inv:${i.id}`,btn:"View invoice"});
  for(const p of pupils){const ss=pSess(p.id),sc=ss.filter(s=>pct(s.score)!=null);
   if(sc.length>1){const d=pct(sc[0].score)-pct(sc[1].score);if(d<=-5)out.push({lvl:2,txt:`${p.name}'s latest score fell ${Math.round(-d)} points`,sub:`${sc[1].score} → ${sc[0].score}`,act:`review:${p.id}`,btn:"Review progress"})}
@@ -1037,6 +1043,7 @@ ${prepCard()}
   <section class="panel">${left?`<h3>Getting started<small>${4-left} of 4 done</small></h3><div class="qa"><button class="btn sm" data-a="tour:1">Take the 60-second tour</button>${pupils.some(x=>x.sample)?"":`<button class="btn sm alt" data-a="sample:1">Add a sample pupil</button>`}</div><div class="prog"><i style="width:${(4-left)*25}%"></i></div><ol class="steps">${steps.map(s=>`<li class="${s[1]?"done":""}"><span>${esc(s[0])}</span>${s[1]?"<em>Done</em>":`<button class="x" data-a="${s[2]}">Start</button>`}</li>`).join("")}</ol>`
    :`<h3>Recent sessions</h3>${recent.length?`<ul class="rec">${recent.map(s=>`<li><button data-a="pupil:${esc(s.pid)}"><b>${esc(pById(s.pid)?.name||"Pupil")}</b><span>${esc(s.topic||"Session")}</span><small>${esc(fd(s.date,{day:"numeric",month:"short"}))}${s.score?` · ${esc(s.score)}`:""}</small></button></li>`).join("")}</ul>`:`<p class="empty">No sessions yet.</p>`}`}</section></div>
  <p class="note">${esc(storeWhere)} “Time saved” is an estimate: about 30 minutes per lesson plan, 15 per parent update and 10 per piece of marking. <button type="button" class="x" data-a="tour:1">Replay the tour</button></p>`;
+ if(!portalLinks&&hasApi())portalLoad();
  if(!tourAuto&&!pupils.length&&!store.get("td-tour-seen",false)){tourAuto=true;setTimeout(()=>{if(view==="today"&&!pupils.length)tourStart()},900)}}
 $("#dv").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const [a,id]=b.dataset.a.split(":");
  if(a==="go")goView(id);
@@ -1185,16 +1192,18 @@ $("#trust").addEventListener("submit",async e=>{e.preventDefault();const note=($
  catch(err){btn.disabled=false;toast(err.message||"Couldn't send. Try again.")}});
 
 /* ---------- parent portal: parents see a read-only copy of a pupil's record ---------- */
-let portalLinks=null,portalLoading=false;const portalTimers={};
+let portalLinks=null,portalComments=[],portalLoading=false;const portalTimers={},portalReading={};
 const portalOn=pid=>!!(portalLinks&&portalLinks.some(l=>l.pupil_id===pid));
 const hasApi=()=>!!(DB&&window.TD);
 async function portalLoad(force){if(!hasApi()||portalLoading||(portalLinks&&!force))return;portalLoading=true;
- try{const d=await TD.api("/api/parents");portalLinks=d.links||[]}catch(e){portalLinks=portalLinks||[]}
- finally{portalLoading=false;const el=document.querySelector("#pv .portal"),p=pById(selP);if(view==="pupils"&&el&&p)el.outerHTML=portalHtml(p)}}
+ try{const d=await TD.api("/api/parents");portalLinks=d.links||[];portalComments=d.comments||[]}catch(e){portalLinks=portalLinks||[]}
+ finally{portalLoading=false;portalRefresh();if(view==="today")renderToday()}}
+function portalRefresh(){const el=document.querySelector("#pv .portal"),p=pById(selP);if(view==="pupils"&&el&&p)el.outerHTML=portalHtml(p)}
+const portalUnread=pid=>portalComments.filter(c=>c.author==="parent"&&!c.read_at&&(!pid||c.pupil_id===pid));
 function portalSnap(pid){const p=pById(pid)||{};
  return {pupil:{name:p.name,subject:p.subject,level:p.level,board:p.board,current:p.current,target:p.target},
   tutor:{name:settings.name||"",email:settings.email||""},
-  sessions:pSess(pid).map(s=>({date:s.date,mins:s.mins,topic:s.topic,score:s.score,next:s.next,notes:p.shareNotes?s.notes:""})),
+  sessions:pSess(pid).map(s=>({date:s.date,mins:s.mins,topic:s.topic,next:s.next,notes:p.shareNotes===false?"":s.notes})),
   updates:(p.posts||[]).map(u=>({date:u.date,title:u.title,body:u.body})),
   invoices:invoices.filter(i=>i.pid===pid).map(i=>({no:i.no,date:i.date,due:i.due,total:i.total,paid:i.paid,paidOn:i.paidOn})),
   pay:settings.pay||""}}
@@ -1209,17 +1218,27 @@ function portalHtml(p){
  if(!hasApi())return `<div class="portal"><h3>Parent portal</h3><p class="note">Sign in to your Tutor Desk account to share progress with parents.</p></div>`;
  if(!portalLinks){portalLoad();return `<div class="portal"><h3>Parent portal</h3><p class="note">Loading…</p></div>`}
  const ls=portalLinks.filter(l=>l.pupil_id===p.id),posts=(p.posts||[]);
+ if(portalUnread(p.id).length)portalMarkRead(p.id);
  const seen=l=>l.last_seen_at?`last looked ${fd(l.last_seen_at.slice(0,10),{day:"numeric",month:"short"})}`:"hasn't signed in yet";
  return `<div class="portal" id="portal"><h3>Parent portal</h3>
- <p class="note">Parents sign in to a private page to see ${esc(p.name)}'s sessions, scores, your updates and invoices. It updates by itself when you log a session or create an invoice. Private notes and the AI's working are never shared.</p>
- ${ls.length?`<ul class="who">${ls.map(l=>`<li><span><b>${esc(l.parent_email)}</b> <small>${esc(seen(l))}</small></span><span><button type="button" class="x" data-pt="inv:${esc(l.parent_email)}">Send invite</button> <button type="button" class="x" data-pt="rm:${esc(l.parent_email)}">Remove access</button></span></li>`).join("")}</ul>`:""}
+ <p class="note">Parents sign in to a private page to see ${esc(p.name)}'s sessions, your comments, your updates and invoices, and can write comments to you. Scores are never shown to parents. It updates by itself when you log a session or create an invoice. Private notes and the AI's working are never shared.</p>
+ ${ls.length?`<ul class="who">${ls.map(l=>{const th=portalComments.filter(c=>c.pupil_id===p.id&&c.parent_email===l.parent_email).slice().reverse(),nu=th.filter(c=>c.author==="parent"&&!c.read_at).length;
+  return `<li><span><b>${esc(l.parent_email)}</b> <small>${esc(seen(l))}</small>${nu?` <span class="newc">${nu} new</span>`:""}</span><span><button type="button" class="x" data-pt="inv:${esc(l.parent_email)}">Send invite</button> <button type="button" class="x" data-pt="rm:${esc(l.parent_email)}">Remove access</button></span>
+  <div class="cthread">${th.length?`<ol>${th.slice(-8).map(c=>`<li class="${c.author}${c.author==="parent"&&!c.read_at?" unread":""}"><small>${c.author==="parent"?"Parent":"You"} · ${esc(new Date(c.created_at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}</small>${md(c.body)}</li>`).join("")}</ol>`:`<p class="note">No comments yet. Parents can write to you from their page.</p>`}
+  <form class="ptreply" data-email="${esc(l.parent_email)}"><textarea maxlength="2000" rows="2" placeholder="Reply to ${esc(l.parent_email)}" aria-label="Reply to ${esc(l.parent_email)}"></textarea><button class="btn sm">Send reply</button></form></div></li>`}).join("")}</ul>`:""}
  <form id="ptinv"><label>${ls.length?"Add another parent or carer":"Parent or carer's email"}<input type="email" id="pt_email" required value="${ls.length?"":esc(p.email||"")}" placeholder="parent@example.com"></label><button class="btn sm">Give access</button></form>
- <label class="auto"><input type="checkbox" id="pt_notes"${p.shareNotes?" checked":""}> Also share my “How it went” notes for each session</label>
+ <label class="auto"><input type="checkbox" id="pt_notes"${p.shareNotes===false?"":" checked"}> Show parents my “How it went” comment for each session</label>
  ${ls.length?`<form id="ptpost"><h4>Post an update for parents</h4><input id="pt_title" placeholder="Title, e.g. Great progress with fractions" aria-label="Update title"><textarea id="pt_body" placeholder="Write your update. Tip: make one with Parent update, then press Post to parent portal." aria-label="Update"></textarea><button class="btn sm">Post update</button></form>
  ${posts.length?`<ul class="posts">${posts.slice(0,5).map(u=>`<li><small>${esc(fd(u.date))}</small> <b>${esc(u.title)}</b> <button type="button" class="x" data-pt="del:${esc(u.id)}">Delete</button></li>`).join("")}</ul>`:""}
  <p class="note"><a href="${portalUrl("")}" target="_blank" rel="noopener">Open the parent page</a> to see how it looks to parents.</p>`:""}</div>`}
+function portalMarkRead(pid){if(!portalUnread(pid).length||portalReading[pid])return;portalReading[pid]=1;
+ setTimeout(()=>TD.api("/api/parents",{method:"POST",body:JSON.stringify({action:"read",pupilId:pid})}).then(()=>{const t=new Date().toISOString();for(const c of portalUnread(pid))c.read_at=t}).catch(()=>{}).finally(()=>{portalReading[pid]=0}),2500)}
 function portalInviteMail(p,email){const {subj,body}=portalInvite(p,email),h=mailHrefs(email,subj,body);
  window.open(h.a,"_self");navigator.clipboard&&navigator.clipboard.writeText(body).catch(()=>{});toast("Invite opened in your email app and copied, in case you'd rather text it.")}
+$("#pv").addEventListener("submit",async e=>{const f=e.target;if(!f.classList.contains("ptreply"))return;e.preventDefault();e.stopImmediatePropagation();const p=pById(selP);if(!p)return;
+ const ta=f.querySelector("textarea"),btn=f.querySelector("button"),body=ta.value.trim();if(!body){ta.focus();return}btn.disabled=true;
+ try{const d=await TD.api("/api/parents",{method:"POST",body:JSON.stringify({action:"reply",pupilId:p.id,email:f.dataset.email,body})});portalComments.unshift(d.comment);portalRefresh();toast("Reply sent. The parent will see it on their page.")}
+ catch(err){toast(err.message||"Couldn't send your reply.");btn.disabled=false}},true);
 $("#pv").addEventListener("submit",async e=>{const f=e.target;if(f.id!=="ptinv"&&f.id!=="ptpost")return;e.preventDefault();const p=pById(selP);if(!p)return;
  const btn=f.querySelector("button");btn.disabled=true;
  try{if(f.id==="ptinv"){const email=$("#pt_email").value.trim().toLowerCase();
@@ -1230,7 +1249,7 @@ $("#pv").addEventListener("submit",async e=>{const f=e.target;if(f.id!=="ptinv"&
    await put("pupils",{...p,posts:[{id:nid(),date:today(),title,body},...(p.posts||[])].slice(0,100)});renderPupils();toast("Posted. Parents will see it next time they look.")}}
  catch(err){toast(err.message||"Something went wrong.")}finally{btn.disabled=false}},true);
 $("#pv").addEventListener("change",async e=>{if(e.target.id!=="pt_notes")return;const p=pById(selP);if(!p)return;
- await put("pupils",{...p,shareNotes:e.target.checked});toast(e.target.checked?"Session notes will be shared with parents.":"Session notes are now private.")});
+ await put("pupils",{...p,shareNotes:e.target.checked});toast(e.target.checked?"Parents will see your session comments.":"Your session comments are now private.")});
 $("#pv").addEventListener("click",async e=>{const b=e.target.closest("[data-pt]");if(!b)return;const p=pById(selP);if(!p)return;
  const [a,...r]=b.dataset.pt.split(":"),arg=r.join(":");
  if(a==="inv")portalInviteMail(p,arg);

@@ -1,6 +1,6 @@
 import { requireUser, supabaseAdmin, json } from "@/lib/server";
 import { access } from "@/lib/plans";
-import { cleanEmail, cleanId, cleanSnapshot, MAX_EMAILS_PER_PUPIL, MAX_LINKS_PER_TUTOR } from "@/lib/parents";
+import { cleanComment, cleanEmail, cleanId, cleanSnapshot, MAX_EMAILS_PER_PUPIL, MAX_LINKS_PER_TUTOR } from "@/lib/parents";
 export const runtime = "nodejs";
 
 /** The tutor's parent links: who can see which pupil, and when they last looked. */
@@ -10,7 +10,9 @@ export async function GET(req: Request) {
   const { data, error } = await supabaseAdmin().from("parent_links")
     .select("pupil_id,parent_email,created_at,updated_at,last_seen_at").eq("tutor_id", who.user.id);
   if (error) return json({ code: "unavailable", message: "Couldn't load parent access." }, 500);
-  return json({ links: data || [] });
+  const { data: cs } = await supabaseAdmin().from("parent_comments")
+    .select("id,pupil_id,parent_email,author,body,created_at,read_at").eq("tutor_id", who.user.id).order("created_at", { ascending: false }).limit(500);
+  return json({ links: data || [], comments: cs || [] });
 }
 
 /** invite: give a parent email access to a pupil. publish: update what parents see. remove: take access away. */
@@ -29,6 +31,21 @@ export async function POST(req: Request) {
     if (!email) return json({ code: "bad_request", message: "That email address doesn't look right." }, 400);
     await sb.from("parent_links").delete().eq("tutor_id", tid).eq("pupil_id", pupilId).eq("parent_email", email);
     return json({ ok: true });
+  }
+  if (action === "read") {
+    await sb.from("parent_comments").update({ read_at: new Date().toISOString() })
+      .eq("tutor_id", tid).eq("pupil_id", pupilId).eq("author", "parent").is("read_at", null);
+    return json({ ok: true });
+  }
+  if (action === "reply") {
+    const email = cleanEmail(body.email), text = cleanComment(body.body);
+    if (!email || !text) return json({ code: "bad_request", message: "Write your reply first (up to 2,000 characters)." }, 400);
+    const { data: link } = await sb.from("parent_links").select("id").eq("tutor_id", tid).eq("pupil_id", pupilId).eq("parent_email", email).maybeSingle();
+    if (!link) return json({ code: "bad_request", message: "That parent no longer has access." }, 400);
+    const { data, error } = await sb.from("parent_comments").insert({ link_id: link.id, tutor_id: tid, pupil_id: pupilId, parent_email: email,
+      author: "tutor", body: text, read_at: new Date().toISOString() }).select("id,created_at").single();
+    if (error) return json({ code: "unavailable", message: "Couldn't send your reply. Try again." }, 500);
+    return json({ ok: true, comment: { id: data.id, pupil_id: pupilId, parent_email: email, author: "tutor", body: text, created_at: data.created_at } });
   }
   if (action === "removeAll") {
     await sb.from("parent_links").delete().eq("tutor_id", tid).eq("pupil_id", pupilId);

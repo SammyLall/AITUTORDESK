@@ -41,6 +41,9 @@ td.nw{white-space:nowrap}.pill{display:inline-block;white-space:nowrap;padding:1
 .fig svg{width:100%;height:180px;display:block}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 label{display:grid;gap:6px;font-weight:700}
+.thread{list-style:none;margin:0;padding:0;display:grid;gap:10px}.thread li{border-radius:12px;padding:10px 14px;max-width:88%;display:grid;gap:4px}.thread li p{margin:0}
+.thread li.par{justify-self:end;background:light-dark(#eef3fb,#1c2640)}.thread li.tut{justify-self:start;background:light-dark(#fdf0f0,#331a1c);border-left:4px solid var(--red)}
+.thread li.none{padding:0}.thread small{color:var(--soft)}.cform{display:grid;gap:8px}.cform textarea{font:inherit;font-weight:400;padding:10px;border-radius:10px;border:1.5px solid var(--line)}
 </style></head>
 <body class="p-account p-parent">
 <header><a class="mark" href="/parent.html"><b>Tutor Desk</b></a><span class="back" style="color:#fff">Parent portal</span></header>
@@ -68,30 +71,25 @@ const $=s=>document.querySelector(s),msg=$("#msg");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const gbp=n=>"£"+(+n||0).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
 const fd=d=>d?new Date(d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
-const pct=s=>{if(!s)return null;let m=String(s).match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);if(m&&+m[2])return +m[1]/+m[2]*100;m=String(s).match(/(\d+(?:\.\d+)?)\s*%/);return m?+m[1]:null};
 /* Light Markdown for tutor updates: paragraphs, bullets and bold only, always escaped first. */
 function md(t){return esc(t).split(/\n{2,}/).map(b=>/^\s*[-*•] /m.test(b)?"<ul>"+b.split("\n").filter(l=>l.trim()).map(l=>"<li>"+l.replace(/^\s*[-*•]\s*/,"")+"</li>").join("")+"</ul>":"<p>"+b.replace(/\n/g,"<br>")+"</p>").join("").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
-function chart(ss){const pts=ss.filter(s=>pct(s.score)!=null).slice().reverse();if(pts.length<2)return"";
- const W=600,H=180,P=28,xs=i=>P+i*(W-2*P)/(pts.length-1),ys=v=>H-P-(v/100)*(H-2*P);
- const line=pts.map((s,i)=>`${i?"L":"M"}${xs(i).toFixed(1)},${ys(pct(s.score)).toFixed(1)}`).join("");
- return `<div class="fig"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Scores over time, from ${Math.round(pct(pts[0].score))}% to ${Math.round(pct(pts[pts.length-1].score))}%">
-  ${[0,50,100].map(v=>`<line x1="${P}" x2="${W-P}" y1="${ys(v)}" y2="${ys(v)}" stroke="currentColor" opacity=".15"/><text x="2" y="${ys(v)+4}" font-size="11" fill="currentColor" opacity=".6">${v}%</text>`).join("")}
-  <path d="${line}" fill="none" stroke="#C4161C" stroke-width="3" stroke-linejoin="round"/>
-  ${pts.map((s,i)=>`<circle cx="${xs(i)}" cy="${ys(pct(s.score))}" r="4.5" fill="#C4161C"><title>${esc(fd(s.date))}: ${esc(s.score)}</title></circle>`).join("")}</svg></div>`}
 function kidHtml(k){const p=k.pupil||{},t=k.tutor||{},ss=(k.sessions||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
- const hrs=ss.reduce((a,s)=>a+(+s.mins||60),0)/60,sc=ss.filter(s=>pct(s.score)!=null);
+ const hrs=ss.reduce((a,s)=>a+(+s.mins||60),0)/60,cs=k.comments||[];
  const owed=(k.invoices||[]).filter(i=>!i.paid).reduce((a,i)=>a+(+i.total||0),0);
  const ups=(k.updates||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
  const inv=(k.invoices||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
  return `<section class="card kid"><div><h2>${esc(p.name||"Your child")}</h2><p class="muted">${esc([p.subject,p.level,p.board&&p.board!=="Not exam-specific"?p.board:""].filter(Boolean).join(" · "))}${t.name?` · tutored by ${esc(t.name)}`:""}</p>
   ${p.current||p.target?`<p class="muted">Working at ${esc(p.current||"not set")}, target ${esc(p.target||"not set")}</p>`:""}</div>
   <div class="stats"><div class="stat"><b>${ss.length}</b><span>sessions</span></div><div class="stat"><b>${+hrs.toFixed(1)}</b><span>hours</span></div>
-   <div class="stat"><b>${sc.length?Math.round(pct(sc[0].score))+"%":"–"}</b><span>latest score</span></div><div class="stat"><b>${gbp(owed).replace(/\.00$/,"")}</b><span>to pay</span></div></div>
-  ${chart(ss)}
+   <div class="stat"><b>${ss.length?esc(fd(ss[0].date).replace(/ \d{4}$/,"")):"–"}</b><span>last session</span></div><div class="stat"><b>${gbp(owed).replace(/\.00$/,"")}</b><span>to pay</span></div></div>
   <h3>Updates from ${esc(t.name||"your tutor")}</h3>
   ${ups.length?ups.map(u=>`<div class="upd"><small>${esc(fd(u.date))}</small><b>${esc(u.title||"Update")}</b>${md(u.body)}</div>`).join(""):`<p class="muted">No updates yet. They'll appear here when your tutor posts one.</p>`}
   <h3>Sessions</h3>
-  ${ss.length?`<div class="tbl"><table><thead><tr><th>Date</th><th>What we covered</th><th>Score</th><th>Next time</th></tr></thead><tbody>${ss.map(s=>`<tr><td class="nw">${esc(fd(s.date))}<br><small>${esc(s.mins||60)} min</small></td><td>${esc(s.topic)}${s.notes?`<br><small>${esc(s.notes)}</small>`:""}</td><td class="nw">${esc(s.score)}</td><td>${esc(s.next)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">No sessions shared yet.</p>`}
+  ${ss.length?`<div class="tbl"><table><thead><tr><th>Date</th><th>What we covered</th><th>${esc(t.name||"Tutor")}'s comments</th><th>Next time</th></tr></thead><tbody>${ss.map(s=>`<tr><td class="nw">${esc(fd(s.date))}<br><small>${esc(s.mins||60)} min</small></td><td>${esc(s.topic)}</td><td>${s.notes?esc(s.notes):`<small class="muted">No comment</small>`}</td><td>${esc(s.next)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">No sessions shared yet.</p>`}
+  <h3 id="ch-${esc(k.id)}">Comments</h3>
+  <p class="muted" style="margin-top:-6px">Leave a comment or question for ${esc(t.name||"your tutor")}. Only you and ${esc(t.name||"your tutor")} can see these.</p>
+  <ol class="thread">${cs.length?cs.map(c=>`<li class="${c.author==="tutor"?"tut":"par"}"><small>${c.author==="tutor"?esc(t.name||"Your tutor"):"You"} · ${esc(new Date(c.at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}</small>${md(c.body)}</li>`).join(""):`<li class="none muted">No comments yet.</li>`}</ol>
+  <form class="cform" data-child="${esc(k.id)}"><label>Your comment<textarea name="body" maxlength="2000" rows="3" required placeholder="e.g. She found the homework tricky this week. Could you go over question 3?"></textarea></label><div class="row"><button class="pri">Send comment</button><span class="muted cmsg" role="status"></span></div></form>
   <h3>Invoices</h3>
   ${inv.length?`<div class="tbl"><table><thead><tr><th>Invoice</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead><tbody>${inv.map(i=>`<tr><td>${esc(i.no)}</td><td class="nw">${esc(fd(i.date))}</td><td class="nw">${gbp(i.total)}</td><td>${i.paid?`<span class="pill paid">Paid${i.paidOn?" "+esc(fd(i.paidOn)):""}</span>`:`<span class="pill due">Due ${esc(fd(i.due))}</span>`}</td></tr>`).join("")}</tbody></table></div>
    ${owed&&k.pay?`<p><b>How to pay:</b> ${esc(k.pay)}. Please use the invoice number as the reference.</p>`:""}`:`<p class="muted">No invoices shared yet.</p>`}
@@ -101,6 +99,14 @@ let kids=[],cur=0;
 function render(){const tabs=$("#kidtabs");tabs.hidden=kids.length<2;
  tabs.innerHTML=kids.map((k,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===cur}">${esc((k.pupil&&k.pupil.name)||"Child")}${k.pupil&&k.pupil.subject?" · "+esc(k.pupil.subject):""}</button>`).join("");
  $("#kids").innerHTML=kids.length?kidHtml(kids[cur]):`<section class="card"><h2>Nothing shared yet</h2><p class="muted">No pupils are linked to this email address yet. Ask your tutor to give access to <b>${esc($("#who").dataset.email||"this email")}</b> in Tutor Desk, then refresh this page.</p></section>`}
+$("#kids").addEventListener("submit",async e=>{const f=e.target.closest(".cform");if(!f)return;e.preventDefault();
+ const ta=f.querySelector("textarea"),b=f.querySelector("button"),m=f.querySelector(".cmsg"),body=ta.value.trim();if(!body)return;
+ b.disabled=true;m.textContent="Sending…";
+ try{const d=await TD.api("/api/parent",{method:"POST",body:JSON.stringify({childId:f.dataset.child,body})});
+  const k=kids.find(x=>x.id===f.dataset.child);(k.comments=k.comments||[]).push(d.comment);render();
+  const h=document.getElementById("ch-"+f.dataset.child);if(h)h.scrollIntoView({block:"start"});
+  const nm=document.querySelector(`.cform[data-child="${f.dataset.child}"] .cmsg`);if(nm)nm.textContent="Sent. Your tutor will see it in Tutor Desk."}
+ catch(err){m.textContent=err.message;b.disabled=false}});
 $("#kidtabs").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){cur=+b.dataset.i;render()}});
 async function load(){
  const s=await TD.session();

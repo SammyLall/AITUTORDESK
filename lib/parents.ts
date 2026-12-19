@@ -23,7 +23,7 @@ export function cleanSnapshot(x: unknown) {
     pupil: { name: str(p.name, 80), subject: str(p.subject, 80), level: str(p.level, 80), board: str(p.board, 80), current: str(p.current, 40), target: str(p.target, 40) },
     tutor: { name: str(t.name, 120), email: str(t.email, 200) },
     sessions: (Array.isArray(o.sessions) ? o.sessions : []).slice(0, 300).map((s: any) => ({
-      date: str(s.date, 10), mins: num(s.mins), topic: str(s.topic, 300), score: str(s.score, 30), next: str(s.next, 500), notes: str(s.notes, 1500) })),
+      date: str(s.date, 10), mins: num(s.mins), topic: str(s.topic, 300), next: str(s.next, 500), notes: str(s.notes, 1500) })),
     updates: (Array.isArray(o.updates) ? o.updates : []).slice(0, 100).map((u: any) => ({ date: str(u.date, 10), title: str(u.title, 200), body: str(u.body, 6000) })),
     invoices: (Array.isArray(o.invoices) ? o.invoices : []).slice(0, 200).map((i: any) => ({
       no: str(i.no, 30), date: str(i.date, 10), due: str(i.due, 10), total: num(i.total), paid: !!i.paid, paidOn: str(i.paidOn, 10) })),
@@ -31,4 +31,10 @@ export function cleanSnapshot(x: unknown) {
     updatedAt: new Date().toISOString(),
   };
   return JSON.stringify(snap).length <= MAX_SNAPSHOT_BYTES ? snap : null;
+}
+
+export const MAX_COMMENT = 2000;
+export function cleanComment(x: unknown) {
+  const s = String(x || "").replace(/\r\n/g, "\n").trim();
+  return s.length >= 1 && s.length <= MAX_COMMENT ? s : "";
 }
