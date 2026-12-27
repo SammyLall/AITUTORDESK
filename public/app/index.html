@@ -403,6 +403,9 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let tab=store.get("td-tab","plan"),sample=null,ctl=null,convo=[],raw="";
+let shownMeta=null,repOpen=false;
+const SPEC={"AQA":"https://www.aqa.org.uk/subjects","Pearson Edexcel":"https://qualifications.pearson.com/en/qualifications.html","OCR":"https://www.ocr.org.uk/qualifications/",
+ "WJEC / Eduqas":"https://www.eduqas.co.uk/","CCEA":"https://ccea.org.uk/","SQA":"https://www.sqa.org.uk/","Cambridge International":"https://www.cambridgeinternational.org/programmes-and-qualifications/"};
 const SAMPLE=`### Objectives
 - Solve quadratics by **factorising**, including when a ≠ 1
 - Choose and use the **quadratic formula** when factorising fails
@@ -1192,13 +1195,9 @@ setView();form();dataInit();
 const first=store.get("td-hist",[]).find(h=>h.k===tab);if(first)showSaved(first);else show(tab==="plan"?SAMPLE:"",tab==="plan");if(tab==="ask")chatRender();
 if(window.claude&&claude.use){claude.use("downloads").then(d=>{dl=d||null;$("#pdf").hidden=$("#docx").hidden=!dl;sendPanel();if(view==="invoice")renderInv();saveBar()}).catch(()=>{});claude.use("sample").then(async s=>{sample=s||false;aiState();$("#rgo").disabled=!s;try{imgOK=!!(s&&s.limits&&(await s.limits()).images)}catch(e){imgOK=false}thumbs()}).catch(()=>{sample=false;aiState()})}else{sample=false;aiState()}
 /* ---------- trust: what each result is based on, whether it was checked, where to verify it ---------- */
-const SPEC={"AQA":"https://www.aqa.org.uk/subjects","Pearson Edexcel":"https://qualifications.pearson.com/en/qualifications.html","OCR":"https://www.ocr.org.uk/qualifications/",
- "WJEC / Eduqas":"https://www.eduqas.co.uk/","CCEA":"https://ccea.org.uk/","SQA":"https://www.sqa.org.uk/","Cambridge International":"https://www.cambridgeinternational.org/programmes-and-qualifications/"};
 const CHECKS={plan:1,qs:1,mark:1,explain:1};
 for(const k of Object.keys(CHECKS)){const f=TOOLS[k].p;TOOLS[k].p=v=>f(v)+`\n\nFinish with a short section "### Check before use": up to 3 bullets naming exactly what the tutor should verify against the official specification or mark scheme before using this (for example a paper format, a formula sheet or a command word), or the single bullet "Nothing specific to check." Don't repeat this advice elsewhere.`}
-let repOpen=false;
 /* what a result was made for: kept with it in History so reopening it later describes it correctly */
-let shownMeta=null;
 function writtenFor(){const v=vals(),board=v.board&&v.board!=="Not exam-specific"?v.board:"",lvl=(v.level||"").replace(/^11\+ entrance$/,"11+");
  return {what:[lvl,v.subject].filter(Boolean).join(" ")+(board?` (${board})`:""),board,chk:null}}
 function histMark(chk){const h=store.get("td-hist",[]);if(h[0]&&h[0].text&&raw&&(h[0].text===raw||h[0].k===tab)){h[0].meta={...(h[0].meta||writtenFor()),chk};store.set("td-hist",h)}if(shownMeta)shownMeta.chk=chk}
