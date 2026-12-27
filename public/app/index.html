@@ -17,6 +17,7 @@
 <script src="/vendor/supabase.js"></script>
 <script src="/js/td.js"></script>
 <script src="/app/shim.js"></script>
+<script src="/app/topics.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;800&family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -123,6 +124,16 @@ input,select,textarea{width:100%;min-height:44px;padding:10px 12px;font-size:16p
 textarea{min-height:96px;resize:vertical}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
+.fld{display:grid;gap:6px}.fld>label{font-weight:700}
+.combo{position:relative}.combo input{width:100%;padding-right:48px}
+.combo-btn{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center;border-radius:8px}
+.combo-btn:focus-visible{outline:3px solid var(--red)}
+.combo-list{position:absolute;z-index:40;left:0;right:0;top:calc(100% + 4px);max-height:min(320px,50vh);overflow-y:auto;margin:0;padding:6px;list-style:none;background:var(--paper);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(15,20,35,.18)}
+.combo-list li{padding:10px 12px;border-radius:8px;cursor:pointer;line-height:1.3}
+.combo-list li[aria-selected=true],.combo-list li:hover{background:var(--field)}
+.combo-list li.hd{cursor:default;font-size:13px;font-weight:700;color:var(--soft);padding:8px 12px 4px;background:none}
+.combo-list li.own{font-style:italic}
+.combo-list mark{background:none;color:inherit;font-weight:800}
 .chips button{border:1.5px solid var(--line);background:var(--field);border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:14px}
 .go{display:flex;gap:10px;flex-wrap:wrap}
 .btn{border:0;border-radius:10px;padding:12px 20px;min-height:48px;font-weight:700;cursor:pointer;background:var(--red);color:#fff;box-shadow:0 3px 0 #7a0a0e}
@@ -358,12 +369,12 @@ const TOOLS={
   f:[{id:"q",l:"Your question",t:"area",v:"",chips:["How do I explain negative numbers to a Year 5?","Ideas to motivate a reluctant Year 10","How should I raise my rates politely?","What changes between GCSE Foundation and Higher maths?"]}],
   p:v=>v.q},
  plan:{n:"Lesson plan",cam:"Photograph a past paper, textbook page or the pupil's recent work to plan around it.",d:"A timed one-to-one or small-group session with starter, teaching, practice and a check for understanding.",
-  f:[...common,{id:"topic",l:"Topic",v:"Solving quadratic equations by factorising and the formula",chips:["Simultaneous equations","Pythagoras and trigonometry","Persuasive writing","Macbeth: ambition","Electrolysis"]},
+  f:[...common,{id:"topic",l:"Topic",t:"topic",v:""},
    {id:"mins",l:"Length",t:"select",o:["30 minutes","45 minutes","60 minutes","90 minutes"],v:"60 minutes"},
    {id:"who",l:"About the student",h:"optional",t:"area",v:"Year 11, confident with expanding brackets but rushes negatives. Predicted grade 6, aiming for 7."}],
   p:v=>`Write a lesson plan for a ${v.mins} tutoring session.\nSubject: ${v.subject}. Level: ${v.level}. Exam board: ${v.board}.\nTopic: ${v.topic}.\nStudent: ${v.who||"not given"}.\nInclude: learning objectives; a timed table (time, activity, tutor does, student does); a starter/retrieval task; worked examples with full working; 4–6 practice questions rising in difficulty with answers; common misconceptions; an exit check; homework; and how it links to the specification.`},
  qs:{n:"Practice questions",cam:"Photograph a question and it will write more like it, with a mark scheme.",d:"Exam-style questions with marks and a mark scheme you can hand straight over.",
-  f:[...common,{id:"topic",l:"Topic",v:"Circle theorems",chips:["Fractions of amounts","Ratio and proportion","Cell biology","Comprehension: inference","Moles and concentration"]},
+  f:[...common,{id:"topic",l:"Topic",t:"topic",v:""},
    {id:"n",l:"Number of questions",t:"select",o:["5","8","10","15","20"],v:"8"},
    {id:"style",l:"Style",t:"select",o:["Exam-style, mixed difficulty","Quick-fire recall","Problem solving / unfamiliar contexts","Multiple choice","Extended writing"],v:"Exam-style, mixed difficulty"}],
   p:v=>`Write ${v.n} ${v.style} practice questions.\nSubject: ${v.subject}. Level: ${v.level}. Exam board: ${v.board}.\nTopic: ${v.topic}.\nNumber them, show the marks for each in square brackets, and match the command words and style of that board. Then give a full mark scheme with method marks (M1, A1, B1 or the board's equivalent) and points that earn credit.`},
@@ -381,7 +392,7 @@ const TOOLS={
    {id:"ans",l:"Student's answer",t:"area",v:"The particles get more energy so they move faster and collide more. So the reaction is faster."}],
   p:v=>`Mark this student answer as an experienced ${v.board} examiner would.\nSubject: ${v.subject}. Level: ${v.level}.\nQuestion: ${v.q}\nMarks available: ${v.max}\nStudent answer: ${v.ans}\nGive: the mark awarded and why, point by point against a likely mark scheme; What went well (2 points); Even better if (2 points); a model full-mark answer; and one follow-up question to close the gap. Address the student directly in the WWW/EBI.`},
  explain:{n:"Explain it",cam:"Photograph a question the pupil is stuck on.",d:"A clear explanation at the right level, with an analogy and check-in questions.",
-  f:[...common,{id:"topic",l:"Concept",v:"Why we flip the inequality sign when dividing by a negative",chips:["Photosynthesis","Iambic pentameter","Supply and demand","The French perfect tense","Fractions of a number"]},
+  f:[...common,{id:"topic",l:"Concept",t:"topic",v:""},
    {id:"style",l:"Approach",t:"select",o:["Step by step","Analogy first","Common mistakes first","Explain to a struggling student","Stretch and challenge"],v:"Step by step"}],
   p:v=>`Explain this to a student. Approach: ${v.style}.\nSubject: ${v.subject}. Level: ${v.level}. Exam board: ${v.board}.\nConcept: ${v.topic}.\nGive: a plain explanation pitched at that level; a worked example; an everyday analogy; the misconception tutors most often see; three check-for-understanding questions with answers; and one way to word it in the exam.`}};
 const ASK=`You are a knowledgeable, friendly AI assistant inside Tutor Desk, an app for UK private tutors. Help with anything they ask: subject knowledge at any level, explaining concepts, teaching strategies, SEND support, exam boards and specifications, 11+, parent communication, safeguarding basics, and running a tutoring business (pricing, tax basics, marketing). Use British spelling and UK terms. Be concise and practical, using Markdown with short headings, bullet points or tables when they help. If you're unsure about a specification detail, regulation or figure, say so and suggest the official source to check. Don't ask for full names or sensitive personal details about children.`;
@@ -411,7 +422,9 @@ const SAMPLE=`### Objectives
 const NAV=[["today","Today"],["pupils","Pupils"],["tools","AI tools"],["papers","Past papers"],["invoice","Invoices"]];
 function tabs(){const cur=view==="tool"?"tools":view==="prep"?"today":view;$("#tabs").innerHTML=NAV.map(([k,n])=>`<button role="tab" data-k="${k}" aria-selected="${cur===k}">${n}</button>`).join("");
  const st=$("#subtabs");st.hidden=view!=="tool";st.innerHTML=Object.entries(TOOLS).map(([k,t])=>`<button type="button" data-t="${k}" aria-pressed="${k===tab}">${t.n}</button>`).join("")}
-function field(f){const saved=store.get("td-f-"+tab,{});const v=esc(saved[f.id]??f.v??"");
+const OLD_TOPIC_DEFAULTS=["Circle theorems","Solving quadratic equations by factorising and the formula","Why we flip the inequality sign when dividing by a negative"];
+function field(f){const saved=store.get("td-f-"+tab,{});if(f.t==="topic"&&OLD_TOPIC_DEFAULTS.includes(saved[f.id]))saved[f.id]="";const v=esc(saved[f.id]??f.v??"");
+ if(f.t==="topic")return `<div class="fld"><label for="${f.id}">${esc(f.l)}</label><div class="combo"><input id="${f.id}" value="${v}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${f.id}-list" autocomplete="off" autocapitalize="sentences" placeholder="Choose from the list or type your own"><button type="button" class="combo-btn" data-combo="${f.id}" aria-label="Show ${esc(f.l.toLowerCase())} list" tabindex="-1"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><ul class="combo-list" id="${f.id}-list" role="listbox" hidden></ul></div></div>`;
  const lab=`${esc(f.l)}${f.h?` <span class="h">(${f.h})</span>`:""}`;let c;
  if(f.t==="select")c=`<select id="${f.id}">${f.o.map(o=>`<option${o===(saved[f.id]??f.v)?" selected":""}>${esc(o)}</option>`).join("")}</select>`;
  else if(f.t==="area")c=`<textarea id="${f.id}">${v}</textarea>`;
@@ -666,7 +679,7 @@ $("#form").addEventListener("input",()=>{store.set("td-f-"+tab,vals());if(tab===
 $("#form").addEventListener("click",e=>{const c=e.target.closest("[data-chip]");if(c){const i=document.getElementById(c.dataset.chip);i.value=c.textContent;store.set("td-f-"+tab,vals())}
  if(e.target.id==="stop"&&ctl)ctl.abort();
  if(e.target.id==="cp"){navigator.clipboard.writeText(prompt()).then(()=>status("Prompt copied."),()=>status("Couldn't copy: select and copy manually."))}});
-$("#form").addEventListener("submit",e=>{e.preventDefault();if(tab==="ask"){ask();return}const v=vals();run([{role:"user",content:prompt()}],v.topic||v.name||v.q||TOOLS[tab].n)});
+$("#form").addEventListener("submit",e=>{e.preventDefault();if(tab==="ask"){ask();return}const v=vals();const tf=document.querySelector("#form .combo input");if(tf&&!tf.value.trim()){const m=$("#aimsg");if(m)m.textContent=`Choose a ${tab==="explain"?"concept":"topic"} from the list or type your own first.`;tf.focus();comboOpen(tf,true);return}run([{role:"user",content:prompt()}],v.topic||v.name||v.q||TOOLS[tab].n)});
 $("#refine").addEventListener("submit",e=>{e.preventDefault();const t=$("#rin").value.trim();if(!t||!raw)return;
  const base=convo.length?convo:[{role:"user",content:prompt()},{role:"assistant",content:raw}];
  $("#rin").value="";run([...base,{role:"user",content:t+"\n\nReturn the full revised version."}],"Refined: "+t)});
@@ -1304,6 +1317,38 @@ async function addSample(){if(pupils.some(x=>x.sample)){const x=pupils.find(y=>y
  for(const [n,topic,score,notes,next] of ss)await put("sessions",{id:nid(),pid:p.id,date:d(n),mins:60,topic,score,notes,next});
  sortP();fillPupilSel();selP=p.id;store.set("td-selp",selP);curPupil=p.id;store.set("td-pupil",curPupil);goView("pupils");
  toast("Amira (sample) added with four sessions. Try Plan next lesson or AI progress review.")}
+
+/* ---------- topic box: a dropdown of topics for the chosen subject and level, or type your own ---------- */
+const combo={el:null,list:null,items:[],act:-1};
+function comboOptions(q){const v=vals(),base=(window.TD_TOPICS?TD_TOPICS(v.subject,v.level):[]);const p=pById(curPupil),s=q.trim().toLowerCase();
+ const fromPupil=p?[...new Set(pSess(p.id).slice(0,6).flatMap(x=>[x.next,x.topic]).filter(Boolean))].slice(0,5):[];
+ const match=t=>!s||t.toLowerCase().includes(s);
+ const groups=[];const fp=fromPupil.filter(match);if(fp.length)groups.push([`From ${p.name}'s sessions`,fp]);
+ const bs=base.filter(t=>match(t)&&!fp.includes(t));if(bs.length)groups.push([`${v.subject||"Suggested"} topics${v.level?` · ${v.level}`:""}`,bs]);
+ return groups}
+function comboOpen(el,showAll){combo.el=el;combo.list=document.getElementById(el.id+"-list");const q=showAll?"":el.value;
+ const groups=comboOptions(q),s=q.trim();let h="",items=[];
+ const hl=t=>{if(!s)return esc(t);const i=t.toLowerCase().indexOf(s.toLowerCase());return i<0?esc(t):esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+s.length))+"</mark>"+esc(t.slice(i+s.length))};
+ for(const [hd,ts] of groups){h+=`<li class="hd" role="presentation">${esc(hd)}</li>`;for(const t of ts){h+=`<li role="option" id="${el.id}-o${items.length}" data-v="${esc(t)}">${hl(t)}</li>`;items.push(t)}}
+ if(s&&!items.some(t=>t.toLowerCase()===s.toLowerCase())){h+=`${items.length?`<li class="hd" role="presentation">Your own</li>`:""}<li role="option" class="own" id="${el.id}-o${items.length}" data-v="${esc(s)}">Use “${esc(s)}”</li>`;items.push(s)}
+ if(!items.length)h=`<li class="hd" role="presentation">Type any topic and it will be used as written.</li>`;
+ combo.items=items;combo.act=-1;combo.list.innerHTML=h;combo.list.hidden=false;el.setAttribute("aria-expanded","true");el.removeAttribute("aria-activedescendant")}
+function comboClose(){if(!combo.list)return;combo.list.hidden=true;combo.el&&combo.el.setAttribute("aria-expanded","false");combo.act=-1}
+function comboPick(v){if(!combo.el)return;combo.el.value=v;store.set("td-f-"+tab,vals());comboClose();combo.el.focus()}
+function comboMove(d){const opts=[...combo.list.querySelectorAll('[role=option]')];if(!opts.length)return;combo.act=(combo.act+d+opts.length)%opts.length;
+ opts.forEach((o,i)=>o.setAttribute("aria-selected",i===combo.act));const o=opts[combo.act];o.scrollIntoView({block:"nearest"});combo.el.setAttribute("aria-activedescendant",o.id)}
+$("#form").addEventListener("focusin",e=>{if(e.target.matches(".combo input"))comboOpen(e.target,!e.target.value||(window.TD_TOPICS&&TD_TOPICS(vals().subject,vals().level).includes(e.target.value)))});
+$("#form").addEventListener("input",e=>{if(e.target.matches(".combo input"))comboOpen(e.target,false)});
+$("#form").addEventListener("keydown",e=>{if(!e.target.matches(".combo input"))return;const open=combo.list&&!combo.list.hidden;
+ if(e.key==="ArrowDown"){e.preventDefault();if(!open)comboOpen(e.target,true);comboMove(1)}
+ else if(e.key==="ArrowUp"&&open){e.preventDefault();comboMove(-1)}
+ else if(e.key==="Enter"&&open&&combo.act>=0){e.preventDefault();comboPick(combo.list.querySelectorAll('[role=option]')[combo.act].dataset.v)}
+ else if(e.key==="Escape"&&open){e.preventDefault();comboClose()}
+ else if(e.key==="Tab")comboClose()});
+$("#form").addEventListener("pointerdown",e=>{const o=e.target.closest(".combo-list [role=option]");if(o){e.preventDefault();comboPick(o.dataset.v);return}
+ const b=e.target.closest("[data-combo]");if(b){e.preventDefault();const el=document.getElementById(b.dataset.combo);if(combo.list&&!combo.list.hidden&&combo.el===el)comboClose();else{el.focus({preventScroll:true});comboOpen(el,true)}}});
+document.addEventListener("pointerdown",e=>{if(combo.list&&!combo.list.hidden&&!e.target.closest(".combo"))comboClose()});
+$("#form").addEventListener("focusout",e=>{if(e.target.matches(".combo input"))setTimeout(()=>{if(!document.activeElement||!document.activeElement.closest(".combo"))comboClose()},120)});
 
 }
 </script>
