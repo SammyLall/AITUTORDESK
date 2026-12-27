@@ -163,7 +163,7 @@ textarea{min-height:96px;resize:vertical}
 .page table{border-collapse:collapse;width:100%;margin:8px 0;line-height:1.4;font-size:15px;background:var(--paper)}
 .page th,.page td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 .page th{background:light-dark(#f3f0e8,#272a30)}
-.tbl{overflow-x:auto}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}.tbl th,.tbl td{min-width:4.5em}.tbl th:first-child,.tbl td:first-child{min-width:2.5em}
 .pen{font-family:Caveat,cursive;color:var(--redd);font-size:24px;position:absolute;right:18px;top:62px;transform:rotate(-4deg)}
 .empty{color:var(--soft)}
 .status{font-size:14px;color:var(--soft);padding:0 16px 0 84px;min-height:24px}
@@ -398,7 +398,7 @@ const TOOLS={
    {id:"style",l:"Approach",t:"select",o:["Step by step","Analogy first","Common mistakes first","Explain to a struggling student","Stretch and challenge"],v:"Step by step"}],
   p:v=>`Explain this to a student. Approach: ${v.style}.\nSubject: ${v.subject}. Level: ${v.level}. Exam board: ${v.board}.\nConcept: ${v.topic}.\nGive: a plain explanation pitched at that level; a worked example; an everyday analogy; the misconception tutors most often see; three check-for-understanding questions with answers; and one way to word it in the exam.`}};
 const ASK=`You are a knowledgeable, friendly AI assistant inside Tutor Desk, an app for UK private tutors. Help with anything they ask: subject knowledge at any level, explaining concepts, teaching strategies, SEND support, exam boards and specifications, 11+, parent communication, safeguarding basics, and running a tutoring business (pricing, tax basics, marketing). Use British spelling and UK terms. Be concise and practical, using Markdown with short headings, bullet points or tables when they help. If you're unsure about a specification detail, regulation or figure, say so and suggest the official source to check. Don't ask for full names or sensitive personal details about children.`;
-const SYS=`You are an experienced UK tutor and examiner helping a private tutor. Use British spelling and UK terms (Year 9, key stage, mark scheme, maths). Align with the National Curriculum for England unless the level is Scottish (Curriculum for Excellence/SQA), Welsh or Northern Irish. When naming an exam board's paper structure or assessment objectives, use only what you are confident is in the current specification and say "check the specification" if unsure. Never invent specification reference codes, paper numbers, mark totals or grade boundaries; if you're not sure of one, leave it out or write "(check spec)" after it. Format in Markdown: ### headings, bullet lists, **bold** for key terms, tables where useful. Be practical and concise; no preamble.`;
+const SYS=`You are an experienced UK tutor and examiner helping a private tutor. Use British spelling and UK terms (Year 9, key stage, mark scheme, maths). Align with the National Curriculum for England unless the level is Scottish (Curriculum for Excellence/SQA), Welsh or Northern Irish. When naming an exam board's paper structure or assessment objectives, use only what you are confident is in the current specification and say "check the specification" if unsure. Write multiple-choice options as a list, one option per line (A, B, C…), never run together on one line. Never invent specification reference codes, paper numbers, mark totals or grade boundaries; if you're not sure of one, leave it out or write "(check spec)" after it. Format in Markdown: ### headings, bullet lists, **bold** for key terms, tables where useful. Be practical and concise; no preamble.`;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -462,7 +462,7 @@ function vals(){const o={};for(const f of TOOLS[tab].f){const e=document.getElem
 function md(s){const L=esc(s).split("\n");let h="",list=null,tbl=[];
  const inl=x=>x.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*])\*(?!\s)(.+?)\*/g,"$1<em>$2</em>").replace(/`(.+?)`/g,"<code>$1</code>");
  const close=()=>{if(list){h+=`</${list==="bq"?"blockquote":list}>`;list=null}};
- const flushT=()=>{if(!tbl.length)return;const rows=tbl.filter(r=>!/^\|?\s*:?-{2,}/.test(r)).map(r=>r.replace(/^\||\|$/g,"").split("|").map(c=>inl(c.trim())));
+ const flushT=()=>{if(!tbl.length)return;const rows=tbl.filter(r=>!/^\|?\s*:?-{2,}/.test(r)).map(r=>r.replace(/^\||\|$/g,"").split("|").map(c=>inl(c.trim()).replace(/&lt;br\s*\/?&gt;/gi,"<br>")));
   h+=`<div class="tbl"><table><thead><tr>${rows[0].map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;tbl=[]};
  for(const l of L){
   if(/^\s*\|/.test(l)){close();tbl.push(l.trim());continue}flushT();
@@ -473,7 +473,7 @@ function md(s){const L=esc(s).split("\n");let h="",list=null,tbl=[];
   else if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(list!=="ol"){close();h+="<ol>";list="ol"}h+=`<li>${inl(m[1])}</li>`}
   else if(m=l.match(/^\s*&gt;\s?(.*)/)){if(list!=="bq"){close();h+="<blockquote>";list="bq"}if(m[1].trim())h+=`<p>${inl(m[1])}</p>`}
   else if(!l.trim()){close()}
-  else{close();h+=`<p>${inl(l)}</p>`}}
+  else{close();h+=`<p>${inl(l).replace(/&lt;br\s*\/?&gt;/gi,"<br>")}</p>`}}
  flushT();close();return h}
 function show(text,isSample){raw=text;curSample=!!isSample;queueMicrotask(sendPanel);queueMicrotask(saveBar);queueMicrotask(trustShow);if(isSample||!text)$("#audit").hidden=true;$("#out").innerHTML=text?md(text):`<p class="empty">Fill in the form and press Generate. Your result appears here.</p>`;$("#pen").hidden=!isSample}
 function status(t){$("#status").textContent=t;if(t&&view!=="tool")toast(t)}
@@ -1203,7 +1203,7 @@ function trustShow(){const el=$("#trust");if(!el)return;const on=!!raw&&!curSamp
   :!a.hidden&&a.classList.contains("fixed")?`<span class="tk fx">✓ Checked by a second AI examiner, corrections made (see below)</span>`
   :!a.hidden?`<span class="tk ok">✓ Checked by a second AI examiner: no errors found</span>`
   :`<span class="tk no">Not checked yet</span><button type="button" class="lnk" data-tr="chk">Check it now</button>`;
- const board=v.board&&v.board!=="Not exam-specific"?v.board:"",what=[board,v.level,v.subject].filter(Boolean).join(" ");
+ const board=v.board&&v.board!=="Not exam-specific"?v.board:"",lvl=(v.level||"").replace(/^11\+ entrance$/,"11+"),what=[lvl,v.subject].filter(Boolean).join(" ")+(board?` (${board})`:"");
  const spec=SPEC[board];
  el.innerHTML=`<div class="tl">${st}</div>
   <div class="tl">${what?`<span>Written for <b>${esc(what)}</b></span>`:""}${spec?`<a href="${spec}" target="_blank" rel="noopener">Check the official ${esc(board)} specification ↗</a>`:""}<button type="button" class="lnk" data-tr="rep">Report a mistake</button></div>
