@@ -682,7 +682,7 @@ $("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 $("#form").addEventListener("input",()=>{store.set("td-f-"+tab,vals());if(tab==="report")sendPanel()});
 $("#form").addEventListener("click",e=>{const c=e.target.closest("[data-chip]");if(c){const i=document.getElementById(c.dataset.chip);i.value=c.textContent;store.set("td-f-"+tab,vals())}
  if(e.target.id==="stop"&&ctl)ctl.abort();
- if(e.target.id==="cp"){navigator.clipboard.writeText(prompt()).then(()=>{status("Prompt copied.");toast("Prompt copied.")},()=>status("Couldn't copy: select and copy manually."))}});
+ if(e.target.id==="cp"){copyText(prompt()).then(()=>{status("Prompt copied.");toast("Prompt copied.")},()=>status("Couldn't copy: select and copy manually."))}});
 $("#form").addEventListener("submit",e=>{e.preventDefault();if(tab==="ask"){ask();return}const v=vals();const tf=document.querySelector("#form .combo input");if(tf&&!tf.value.trim()){const m=$("#aimsg");if(m)m.textContent=`Choose a ${tab==="explain"?"concept":"topic"} from the list or type your own first.`;tf.focus();comboOpen(tf,true);return}run([{role:"user",content:prompt()}],v.topic||v.name||v.q||TOOLS[tab].n)});
 $("#refine").addEventListener("submit",e=>{e.preventDefault();const t=$("#rin").value.trim();if(!t||!raw)return;
  const base=convo.length?convo:[{role:"user",content:prompt()},{role:"assistant",content:raw}];
@@ -702,11 +702,10 @@ $("#chk").addEventListener("click",async()=>{if(!raw)return;if(!sample){status("
 $("#sPdf").addEventListener("click",()=>saveAs("pdf"));$("#sDoc").addEventListener("click",()=>saveAs("docx"));$("#sCopy").addEventListener("click",()=>$("#copy").click());
 $("#pdf").addEventListener("click",()=>saveAs("pdf"));$("#docx").addEventListener("click",()=>saveAs("docx"));
 $("#mPdf").addEventListener("click",()=>saveAs("pdf"));$("#mDoc").addEventListener("click",()=>saveAs("docx"));
-$("#mCopy").addEventListener("click",()=>{const {subj,body}=splitSubject(raw);navigator.clipboard.writeText(`Subject: ${subj}\n\n${toText(body)}`).then(()=>status("Email copied. Paste it into a new message."),()=>status("Couldn't copy: select the text instead."))});
-$("#copy").addEventListener("click",async()=>{if(!raw)return;const plain=toText(raw);
- try{if(window.ClipboardItem&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([`<div>${$("#out").innerHTML}</div>`],{type:"text/html"}),"text/plain":new Blob([plain],{type:"text/plain"})})])}
-  else await navigator.clipboard.writeText(plain);status("Copied. Paste it into an email, Word or a message and the formatting comes with it.");toast("Copied.")}
- catch(e){try{await navigator.clipboard.writeText(plain);status("Copied as plain text.");toast("Copied.")}catch(e2){status("Couldn't copy: select the text instead.")}}});
+$("#mCopy").addEventListener("click",()=>{const {subj,body}=splitSubject(raw);copyText(`Subject: ${subj}\n\n${toText(body)}`).then(()=>status("Email copied. Paste it into a new message."),()=>status("Couldn't copy: select the text instead."))});
+$("#copy").addEventListener("click",async()=>{if(!raw)return;
+ try{await copyText(toText(raw),`<div>${$("#out").innerHTML}</div>`);status("Copied. Paste it into an email, Word or a message.");toast("Copied.")}
+ catch(e){status("Couldn't copy here. Press and hold the text to select it, then copy.")}});
 $("#clear").addEventListener("click",()=>{if(tab==="ask"){chat=[];store.set("td-chat",[]);chatRender();status("");return}show("",false);convo=[];status("")});
 const dlg=$("#dlg");
 $("#hist").addEventListener("click",()=>{const h=store.get("td-hist",[]);
@@ -731,6 +730,11 @@ const arr=n=>n==="pupils"?pupils:n==="sessions"?sessions:n==="notes"?notes:n==="
 const base=()=>DB.doc(`data/users/${UID}/profile`);
 const pById=id=>pupils.find(p=>p.id===id);
 const pSess=id=>sessions.map((s,i)=>[s,i]).filter(([s])=>s.pid===id).sort(([a,ia],[b,ib])=>(b.date||"").localeCompare(a.date||"")||(b.at||"").localeCompare(a.at||"")||ib-ia).map(([s])=>s);
+/* copy text, falling back to the older method some browsers still need */
+async function copyText(text,html){try{if(html&&window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([text],{type:"text/plain"})})]);return true}}catch(e){}
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){await copyText(text);return true}}catch(e){}
+ try{const ta=document.createElement("textarea");ta.value=text;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,text.length);const ok=document.execCommand("copy");ta.remove();if(ok)return true}catch(e){}
+ throw new Error("copy failed")}
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),3500)}
 function twoStep(btn,fn,word){if(btn.classList.contains("sure")){fn();return}const t=btn.textContent;btn.classList.add("sure");btn.textContent=`Tap again to ${word||(/remove/i.test(t)?"remove":"delete")}`;setTimeout(()=>{btn.classList.remove("sure");btn.textContent=t},4000)}
 async function dataInit(){
@@ -953,8 +957,8 @@ $("#iv").addEventListener("click",async e=>{const t=e.target;let b;const i=invoi
  if(b=t.closest("[data-inv]")){invShow=b.dataset.inv;renderInv();return}
  if(b=t.closest("[data-paid]")){const x=invoices.find(y=>y.id===b.dataset.paid);if(!x)return;const o={...x,paid:!x.paid,paidOn:x.paid?"":today()};if(await put("invoices",o))renderInv();return}
  if(!i)return;
- if(t.id==="icopy")navigator.clipboard.writeText(toText(splitSubject(invoiceMd(i)).body)).then(()=>toast("Invoice copied."),()=>toast("Couldn't copy."));
- if(t.id==="iC"){const m=invEmail(i);navigator.clipboard.writeText(`Subject: ${m.subj}\n\n${m.text}`).then(()=>toast("Email copied."),()=>toast("Couldn't copy."))}
+ if(t.id==="icopy")copyText(toText(splitSubject(invoiceMd(i)).body)).then(()=>toast("Invoice copied."),()=>toast("Couldn't copy."));
+ if(t.id==="iC"){const m=invEmail(i);copyText(`Subject: ${m.subj}\n\n${m.text}`).then(()=>toast("Email copied."),()=>toast("Couldn't copy."))}
  if(t.id==="ipdf")saveAs("pdf",invoiceMd(i),`${i.no} ${i.pname}`);
  if(t.id==="idoc")saveAs("docx",invoiceMd(i),`${i.no} ${i.pname}`);
  if(t.id==="idel")twoStep(t,async()=>{await del("invoices",i.id);invShow=null;renderInv();toast("Invoice deleted.")})});
@@ -1174,7 +1178,7 @@ $("#wv").addEventListener("click",async e=>{const b=e.target.closest("[data-pa]"
  if(a==="ok"){await approve(x);await savePrep();renderPrep();toast(x.type==="plan"?"Approved and saved to History.":"Marked as sent.")}
  if(a==="no"){x.status="dismissed";await savePrep();renderPrep()}
  if(a==="undo"){x.status="draft";await savePrep();renderPrep()}
- if(a==="copy")navigator.clipboard.writeText(toText(x.body)).then(()=>toast("Copied."),()=>toast("Couldn't copy."));
+ if(a==="copy")copyText(toText(x.body)).then(()=>toast("Copied."),()=>toast("Couldn't copy."));
  if(a==="pdf"||a==="doc")saveAs(a==="pdf"?"pdf":"docx",`Subject: ${x.title}\n\n${x.body}`,`${pById(x.pid)?.name||""} ${x.title.replace(/^[^:]+:\s*/,"")}`);
  if(a==="edit"){curPupil=x.pid;store.set("td-pupil",curPupil);openTool(x.type==="plan"?"plan":"qs");show(x.body,false);convo=[];status(`Draft from Week prep for ${pById(x.pid)?.name||"pupil"}. Use the box below to change it.`)}});
 async function approve(x){x.status="approved";const p=pById(x.pid);
@@ -1256,7 +1260,7 @@ function portalHtml(p){
 function portalMarkRead(pid){if(!portalUnread(pid).length||portalReading[pid])return;portalReading[pid]=1;
  setTimeout(()=>TD.api("/api/parents",{method:"POST",body:JSON.stringify({action:"read",pupilId:pid})}).then(()=>{const t=new Date().toISOString();for(const c of portalUnread(pid))c.read_at=t}).catch(()=>{}).finally(()=>{portalReading[pid]=0}),2500)}
 function portalInviteMail(p,email){const {subj,body}=portalInvite(p,email),h=mailHrefs(email,subj,body);
- window.open(h.a,"_self");navigator.clipboard&&navigator.clipboard.writeText(body).catch(()=>{});toast("Invite opened in your email app and copied, in case you'd rather text it.")}
+ window.open(h.a,"_self");navigator.clipboard&&copyText(body).catch(()=>{});toast("Invite opened in your email app and copied, in case you'd rather text it.")}
 $("#pv").addEventListener("submit",async e=>{const f=e.target;if(!f.classList.contains("ptreply"))return;e.preventDefault();e.stopImmediatePropagation();const p=pById(selP);if(!p)return;
  const ta=f.querySelector("textarea"),btn=f.querySelector("button"),body=ta.value.trim();if(!body){ta.focus();return}btn.disabled=true;
  try{const d=await TD.api("/api/parents",{method:"POST",body:JSON.stringify({action:"reply",pupilId:p.id,email:f.dataset.email,body})});portalComments.unshift(d.comment);portalRefresh();toast("Reply sent. The parent will see it on their page.")}
@@ -1346,7 +1350,7 @@ function comboClose(){if(!combo.list)return;combo.list.hidden=true;combo.el&&com
 function comboPick(v){if(!combo.el)return;combo.el.value=v;store.set("td-f-"+tab,vals());comboClose();combo.el.focus()}
 function comboMove(d){const opts=[...combo.list.querySelectorAll('[role=option]')];if(!opts.length)return;combo.act=(combo.act+d+opts.length)%opts.length;
  opts.forEach((o,i)=>o.setAttribute("aria-selected",i===combo.act));const o=opts[combo.act];o.scrollIntoView({block:"nearest"});combo.el.setAttribute("aria-activedescendant",o.id)}
-$("#form").addEventListener("focusin",e=>{if(e.target.matches(".combo input"))comboOpen(e.target,!e.target.value||(window.TD_TOPICS&&TD_TOPICS(vals().subject,vals().level).includes(e.target.value)))});
+$("#form").addEventListener("focusin",e=>{if(e.target.matches(".combo input")){comboOpen(e.target,true);try{e.target.select()}catch(_){}}});
 $("#form").addEventListener("input",e=>{if(e.target.matches(".combo input"))comboOpen(e.target,false)});
 $("#form").addEventListener("keydown",e=>{if(!e.target.matches(".combo input"))return;const open=combo.list&&!combo.list.hidden;
  if(e.key==="ArrowDown"){e.preventDefault();if(!open)comboOpen(e.target,true);comboMove(1)}
