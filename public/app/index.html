@@ -480,11 +480,11 @@ function status(t){$("#status").textContent=t;if(t&&view!=="tool")toast(t)}
 function aiState(){const m=$("#aimsg");if(!m)return;const g=$("#gen");
  if(sample===false){imgOK=false;g.disabled=true;$("#rgo").disabled=true;m.textContent="AI generation isn't available in this view. Refresh the page or sign in again."}
  else if(sample===null){m.textContent="Connecting…"}else m.textContent=""}
-async function run(msgs,title){if(!sample)return;ctl=new AbortController();$("#gen").disabled=true;$("#rgo").disabled=true;$("#stop").hidden=false;status("Thinking it through. The first words usually appear within 30 to 40 seconds…");let first=true;$("#audit").hidden=true;$("#pen").hidden=true;
+async function run(msgs,title){if(!sample)return;shownMeta=null;ctl=new AbortController();$("#gen").disabled=true;$("#rgo").disabled=true;$("#stop").hidden=false;status("Thinking it through. The first words usually appear within 30 to 40 seconds…");let first=true;$("#audit").hidden=true;$("#pen").hidden=true;
  try{const r=await sample(msgs,{...imgOpts(),signal:ctl.signal,cache:false,onText:({text})=>{if(first){first=false;status("Writing…")}show(text,false)}});
   show(r.text,false);convo=[...msgs,{role:"assistant",content:r.text}];track(tab);status(r.truncated?"Stopped early: the answer was long. Ask it to continue.":"");
-  let final=r.text;const ac=$("#autochk");if(ac&&ac.checked&&!r.truncated)final=await check(msgs)||final;
-  const h=store.get("td-hist",[]);h.unshift({k:tab,title,text:final,at:new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})});store.set("td-hist",h.slice(0,25))}
+  let final=r.text;const ac=$("#autochk");let chk=null;if(ac&&ac.checked&&!r.truncated){const fx=await check(msgs);final=fx||final;const a=$("#audit");chk=a.hidden?null:(a.classList.contains("fixed")?"fixed":"clean")}
+  const h=store.get("td-hist",[]);h.unshift({k:tab,title,text:final,meta:{...writtenFor(),chk},at:new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})});store.set("td-hist",h.slice(0,25))}
  catch(e){if(e&&e.text)show(e.text,false);
   status(e&&e.code==="too_long"?e.message:e&&e.code==="rate_limited"?"Too many requests just now. Wait a minute and try again.":e&&e.code==="not_granted"?"Your plan doesn't include this right now. See your account page.":e&&e.name==="AbortError"?"Stopped.":"Something went wrong. Try again.");
   if(e&&e.code==="not_granted"){sample=false;aiState()}}
@@ -502,7 +502,7 @@ ISSUES:
 ---CORRECTED---
 <the complete corrected material in the same Markdown format, or the single word UNCHANGED if there were no issues>`;
 function auditShow(items,fixed,note){const a=$("#audit");a.hidden=false;a.classList.toggle("fixed",fixed);a.open=fixed;
- $("#asum").textContent=note;$("#alist").innerHTML=items.map(i=>`<li>${esc(i)}</li>`).join("");trustShow()}
+ $("#asum").textContent=note;$("#alist").innerHTML=items.map(i=>`<li>${esc(i)}</li>`).join("");histMark(fixed?"fixed":"clean");trustShow()}
 async function check(msgs){if(!sample||!raw)return null;const draft=raw;
  const ctx=msgs?msgs.filter(m=>m.role==="user").map(m=>m.content).join("\n\n"):prompt();
  status("Checking for errors: re-solving every answer…");$("#chk").disabled=true;trustShow();
@@ -711,7 +711,7 @@ const dlg=$("#dlg");
 $("#hist").addEventListener("click",()=>{const h=store.get("td-hist",[]);
  $("#hlist").innerHTML=h.length?h.map((x,i)=>`<li><button data-i="${i}"><strong>${esc(TOOLS[x.k]?.n||"")}</strong>: ${esc(x.title)}<small>${esc(x.at)}</small></button></li>`).join(""):`<li class="empty">Nothing saved yet. Generated work is kept in this browser.</li>`;dlg.showModal()});
 $("#hlist").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;const x=store.get("td-hist",[])[+b.dataset.i];
- tab=x.k;view="tool";store.set("td-view2",view);setView();form();show(x.text,false);$("#audit").hidden=true;convo=[];dlg.close()});
+ tab=x.k;view="tool";store.set("td-view2",view);setView();form();$("#audit").hidden=true;showSaved(x);convo=[];dlg.close()});
 $("#dclose").addEventListener("click",()=>dlg.close());
 
 /* ---------- pupils, sessions, invoices ---------- */
@@ -1031,7 +1031,7 @@ const SAVE={plan:30,qs:25,report:15,mark:10,explain:10,ask:5,review:15,invoice:1
 function usage(){const m=today().slice(0,7),u=store.get("td-usage",{});if(u.m!==m){u.m=m;u.min=0;u.n=0}return u}
 function track(k){const u=usage();u.min=(u.min||0)+(SAVE[k]||5);u.n=(u.n||0)+1;u.total=(u.total||0)+1;store.set("td-usage",u)}
 function openTool(k){tab=k;store.set("td-tab",tab);view="tool";store.set("td-view2",view);setView();form();if(curPupil)applyPupil(pById(curPupil));convo=[];$("#audit").hidden=true;
- const last=store.get("td-hist",[]).find(h=>h.k===tab);show(last?last.text:(tab==="plan"?SAMPLE:""),!last&&tab==="plan");if(tab==="ask")chatRender();status("");window.scrollTo(0,0)}
+ const last=store.get("td-hist",[]).find(h=>h.k===tab);if(last)showSaved(last);else{shownMeta=null;show(tab==="plan"?SAMPLE:"",tab==="plan")}if(tab==="ask")chatRender();status("");window.scrollTo(0,0)}
 function goView(v){view=v;store.set("td-view2",v);setView();window.scrollTo(0,0)}
 const daysAgo=d=>Math.round((pd(today())-pd(d))/864e5);
 function attention(){const out=[],t=today();
@@ -1189,7 +1189,7 @@ function prepCard(){const lp=latestPrep(),wk=lp&&lp.week===weekStart(),dr=wk?lp.
  return `<section class="wcard"><div><span class="kick">AI week prep</span><h3>${wk?(dr?`Your week is ready: ${dr} draft${dr===1?"":"s"} to review`:"This week is prepared"):"Prepare my week in one tap"}</h3><p>${wk?`Prepared ${esc(new Date(lp.created).toLocaleDateString("en-GB",{weekday:"long"}))}. Lesson plans, parent updates and reminders are waiting for your OK.`:"Lesson plans, parent updates and payment reminders for every pupil, drafted from their records. You approve everything before it's used."}</p></div><button class="btn light" data-a="go:prep">${wk?"Review drafts":"Prepare my week"}</button></section>`}
 
 setView();form();dataInit();
-const first=store.get("td-hist",[]).find(h=>h.k===tab);show(first?first.text:(tab==="plan"?SAMPLE:""),!first&&tab==="plan");if(tab==="ask")chatRender();
+const first=store.get("td-hist",[]).find(h=>h.k===tab);if(first)showSaved(first);else show(tab==="plan"?SAMPLE:"",tab==="plan");if(tab==="ask")chatRender();
 if(window.claude&&claude.use){claude.use("downloads").then(d=>{dl=d||null;$("#pdf").hidden=$("#docx").hidden=!dl;sendPanel();if(view==="invoice")renderInv();saveBar()}).catch(()=>{});claude.use("sample").then(async s=>{sample=s||false;aiState();$("#rgo").disabled=!s;try{imgOK=!!(s&&s.limits&&(await s.limits()).images)}catch(e){imgOK=false}thumbs()}).catch(()=>{sample=false;aiState()})}else{sample=false;aiState()}
 /* ---------- trust: what each result is based on, whether it was checked, where to verify it ---------- */
 const SPEC={"AQA":"https://www.aqa.org.uk/subjects","Pearson Edexcel":"https://qualifications.pearson.com/en/qualifications.html","OCR":"https://www.ocr.org.uk/qualifications/",
@@ -1197,13 +1197,22 @@ const SPEC={"AQA":"https://www.aqa.org.uk/subjects","Pearson Edexcel":"https://q
 const CHECKS={plan:1,qs:1,mark:1,explain:1};
 for(const k of Object.keys(CHECKS)){const f=TOOLS[k].p;TOOLS[k].p=v=>f(v)+`\n\nFinish with a short section "### Check before use": up to 3 bullets naming exactly what the tutor should verify against the official specification or mark scheme before using this (for example a paper format, a formula sheet or a command word), or the single bullet "Nothing specific to check." Don't repeat this advice elsewhere.`}
 let repOpen=false;
+/* what a result was made for: kept with it in History so reopening it later describes it correctly */
+let shownMeta=null;
+function writtenFor(){const v=vals(),board=v.board&&v.board!=="Not exam-specific"?v.board:"",lvl=(v.level||"").replace(/^11\+ entrance$/,"11+");
+ return {what:[lvl,v.subject].filter(Boolean).join(" ")+(board?` (${board})`:""),board,chk:null}}
+function histMark(chk){const h=store.get("td-hist",[]);if(h[0]&&h[0].text&&raw&&(h[0].text===raw||h[0].k===tab)){h[0].meta={...(h[0].meta||writtenFor()),chk};store.set("td-hist",h)}if(shownMeta)shownMeta.chk=chk}
+function showSaved(x){show(x.text,false);shownMeta=x.meta?{...x.meta}:{what:"",board:"",chk:"unknown"};queueMicrotask(trustShow)}
 function trustShow(){const el=$("#trust");if(!el)return;const on=!!raw&&!curSample&&tab!=="ask"&&view==="tool"&&!(ctl&&!$("#chk").disabled);el.hidden=!on;if(!on){repOpen=false;return}
  const v=vals(),a=$("#audit"),busy=$("#chk").disabled;
  const st=busy?`<span class="tk">Checking: re-solving every answer…</span>`
   :!a.hidden&&a.classList.contains("fixed")?`<span class="tk fx">✓ Checked by a second AI examiner, corrections made (see below)</span>`
   :!a.hidden?`<span class="tk ok">✓ Checked by a second AI examiner: no errors found</span>`
+  :shownMeta&&shownMeta.chk==="fixed"?`<span class="tk fx">✓ Checked by a second AI examiner when it was made, with corrections</span>`
+  :shownMeta&&shownMeta.chk==="clean"?`<span class="tk ok">✓ Checked by a second AI examiner when it was made: no errors found</span>`
+  :shownMeta&&shownMeta.chk==="unknown"?`<span class="tk">Saved result</span><button type="button" class="lnk" data-tr="chk">Check it for errors</button>`
   :`<span class="tk no">Not checked yet</span><button type="button" class="lnk" data-tr="chk">Check it now</button>`;
- const board=v.board&&v.board!=="Not exam-specific"?v.board:"",lvl=(v.level||"").replace(/^11\+ entrance$/,"11+"),what=[lvl,v.subject].filter(Boolean).join(" ")+(board?` (${board})`:"");
+ const m=shownMeta||writtenFor(),board=m.board,what=m.what;
  const spec=SPEC[board];
  el.innerHTML=`<div class="tl">${st}</div>
   <div class="tl">${what?`<span>Written for <b>${esc(what)}</b></span>`:""}${spec?`<a href="${spec}" target="_blank" rel="noopener">Check the official ${esc(board)} specification ↗</a>`:""}<button type="button" class="lnk" data-tr="rep">Report a mistake</button></div>
