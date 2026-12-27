@@ -686,7 +686,8 @@ $("#form").addEventListener("input",()=>{store.set("td-f-"+tab,vals());if(tab===
 $("#form").addEventListener("click",e=>{const c=e.target.closest("[data-chip]");if(c){const i=document.getElementById(c.dataset.chip);i.value=c.textContent;store.set("td-f-"+tab,vals())}
  if(e.target.id==="stop"&&ctl)ctl.abort();
  if(e.target.id==="cp"){copyText(prompt()).then(()=>{status("Prompt copied.");toast("Prompt copied.")},()=>status("Couldn't copy: select and copy manually."))}});
-$("#form").addEventListener("submit",e=>{e.preventDefault();if(tab==="ask"){ask();return}const v=vals();const tf=document.querySelector("#form .combo input");if(tf&&!tf.value.trim()){const m=$("#aimsg");if(m)m.textContent=`Choose a ${tab==="explain"?"concept":"topic"} from the list or type your own first.`;tf.focus();comboOpen(tf,true);return}run([{role:"user",content:prompt()}],v.topic||v.name||v.q||TOOLS[tab].n)});
+$("#form").addEventListener("submit",e=>{e.preventDefault();if(tab==="ask"){ask();return}const v=vals();if(tab==="report"&&!curPupil&&!(v.good||"").trim()&&!(v.next||"").trim()){const m=$("#aimsg");if(m)m.textContent="Pick the pupil at the top so their sessions are used, or fill in Strengths and progress, so the update isn't full of blanks.";$("#pupilSel").focus();return}
+ const tf=document.querySelector("#form .combo input");if(tf&&!tf.value.trim()){const m=$("#aimsg");if(m)m.textContent=`Choose a ${tab==="explain"?"concept":"topic"} from the list or type your own first.`;tf.focus();comboOpen(tf,true);return}run([{role:"user",content:prompt()}],v.topic||v.name||v.q||TOOLS[tab].n)});
 $("#refine").addEventListener("submit",e=>{e.preventDefault();const t=$("#rin").value.trim();if(!t||!raw)return;
  const base=convo.length?convo:[{role:"user",content:prompt()},{role:"assistant",content:raw}];
  $("#rin").value="";run([...base,{role:"user",content:t+"\n\nReturn the full revised version."}],"Refined: "+t)});
