@@ -73,7 +73,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .att b{display:block;font-size:15px}.att small{color:var(--soft)}.att .x{flex:none}
 .prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:var(--red)}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}.steps li{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
-.steps li.done span{text-decoration:line-through;color:var(--soft)}.steps em{font-style:normal;font-weight:700;color:#2f8a55;font-size:14px}
+.steps li.done span{text-decoration:line-through;color:var(--soft)}.steps em{font-style:normal;font-weight:700;color:#1f6e43;font-size:14px}
 .rec{list-style:none;margin:0;padding:0;display:grid;gap:6px}.rec button{width:100%;text-align:left;display:grid;gap:1px;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 2px;cursor:pointer}
 .rec small{color:var(--soft)}
 .sk{background:linear-gradient(90deg,var(--line),var(--paper),var(--line));background-size:200% 100%;animation:sh 1.2s infinite;border-radius:10px;height:22px}.sk.w60{width:60%;height:44px}.sk.w40{width:40%}.sk.h{height:110px}
@@ -88,14 +88,14 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ck input{width:20px;min-height:20px;margin-top:3px;flex:none;accent-color:var(--red)}.ck span{display:grid}.ck small{color:var(--soft);font-size:13px}
 .ck:has(input:checked){border-color:var(--red)}
 .wprog{list-style:none;margin:0;padding:0;display:grid;gap:6px}.wprog li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;background:var(--field)}
-.wprog small{color:var(--soft)}.w-working small,.w-waiting small{color:var(--redd);font-weight:700}.w-done small{color:#2f8a55;font-weight:700}
+.wprog small{color:var(--soft)}.w-working small,.w-waiting small{color:var(--redd);font-weight:700}.w-done small{color:#1f6e43;font-weight:700}
 .wsum{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.wsum>div:not(.go){background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:10px 16px;display:grid}
 .wsum b{font:800 28px/1.1 Bitter,serif}.wsum span{font-size:13px;color:var(--soft)}.wsum .go{margin-left:auto}
 .wgroup{display:grid;gap:10px}.wgroup h3{font-size:22px}.focus{margin:0;padding:10px 14px;border-radius:10px;background:light-dark(#fff7d6,#3a3214)}
 .plist2{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .pi{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
-.pi.s-approved{border-color:#2f8a55;box-shadow:inset 5px 0 0 #2f8a55}.pi.s-dismissed{opacity:.55}
-.pih{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pih em{font-style:normal;font-weight:700;font-size:13px;color:#2f8a55}.s-dismissed .pih em{color:var(--soft)}
+.pi.s-approved{border-color:#1f6e43;box-shadow:inset 5px 0 0 #1f6e43}.pi.s-dismissed{opacity:.55}
+.pih{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pih em{font-style:normal;font-weight:700;font-size:13px;color:#1f6e43}.s-dismissed .pih em{color:var(--soft)}
 .pi details summary{cursor:pointer;color:var(--soft);font-size:14px;min-height:28px}.pi .mini{padding-top:6px;max-height:420px;overflow:auto}
 .pi .mini table{border-collapse:collapse;width:100%;font-size:14px}.pi .mini th,.pi .mini td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
 .badge.t-plan{background:light-dark(#dcebff,#1b2d45)}.badge.t-parent{background:light-dark(#efe1ff,#33224a)}.badge.t-practice{background:light-dark(#e3f5ea,#15301f)}.badge.t-reminder{background:light-dark(#fff4d1,#3a2f10)}
@@ -189,6 +189,8 @@ textarea{min-height:96px;resize:vertical}
 .cthread small{color:var(--soft)}.ptreply{display:grid;gap:6px}.ptreply textarea{min-height:56px}
 .portal .posts{display:grid;gap:8px;margin:0;padding:0;list-style:none}.portal .posts li{border-left:4px solid var(--red);padding:2px 0 2px 10px}
 #out blockquote,.mini blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid var(--red);background:var(--field);border-radius:0 8px 8px 0}#out blockquote p{margin:6px 0}
+label.auto{min-height:44px;display:flex;align-items:center;gap:10px}label.auto input[type=checkbox]{width:22px;height:22px;flex:none}
+.trust a,.trust .lnk{min-height:40px;display:inline-flex;align-items:center}
 #tour{position:fixed;inset:0;z-index:1000}
 #tour .hole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(15,20,35,.6);transition:all .25s ease;pointer-events:none;outline:3px solid #ffd60a}
 #tour .tcard{position:fixed;width:min(360px,calc(100vw - 24px));background:var(--paper);color:var(--ink);border-radius:14px;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.35);display:grid;gap:10px}
@@ -276,7 +278,7 @@ details.card summary{cursor:pointer;min-height:28px}details.card form{display:gr
 .ilist li>button:first-child{flex:1;text-align:left;border:1.5px solid var(--line);background:var(--field);border-radius:8px;padding:8px 10px;cursor:pointer;display:grid}
 .ilist small{color:var(--soft)}.ilist .on{border-color:var(--red)}
 .pill{flex:none;border:1.5px solid #c98a00;background:light-dark(#fff4d1,#3a2f10);color:var(--ink);border-radius:99px;padding:0 14px;min-height:44px;cursor:pointer;font-weight:700;font-size:13px}
-.pill.paid{border-color:#2f8a55;background:light-dark(#e3f5ea,#15301f)}
+.pill.paid{border-color:#1f6e43;background:light-dark(#e3f5ea,#15301f)}
 .book .send{margin:12px 16px 4px 84px}
 .flow{list-style:none;counter-reset:f;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .flow li{counter-increment:f;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--field);display:grid;gap:6px;align-content:start}
@@ -532,7 +534,7 @@ function fname(ext){const v=vals();const base=tab==="ask"?`AI chat ${new Date().
  return base.replace(/[^\p{L}\p{N} ._-]/gu," ").replace(/\s+/g," ").trim().slice(0,80)+"."+ext}
 function loadLib(src,test){return test()?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=()=>test()?ok():no(new Error("lib"));s.onerror=no;document.head.appendChild(s)})}
 const pdfSafe=t=>t.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-").replace(/[→]/g,"->").replace(/[≠]/g,"!=").replace(/[≤]/g,"<=").replace(/[≥]/g,">=").replace(/[×]/g,"x").replace(/[÷]/g,"/").replace(/[²]/g,"^2").replace(/[³]/g,"^3").replace(/[√]/g,"sqrt").replace(/[π]/g,"pi").replace(/[θ]/g,"theta").replace(/[^\x00-\xff€£]/g,"");
-async function makePdf(md){await loadLib("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",()=>window.jspdf&&window.jspdf.jsPDF);
+async function makePdf(md){await loadLib("/vendor/jspdf.umd.min.js",()=>window.jspdf&&window.jspdf.jsPDF);
  const {subj,body}=splitSubject(md);const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});const W=210,M=20,CW=W-2*M,BOT=297-18;let y=22;
  const need=h=>{if(y+h>BOT){doc.addPage();y=20}};
  doc.setFillColor(196,22,28);doc.rect(0,0,W,8,"F");
@@ -564,7 +566,7 @@ function docXml(md){const {subj,body}=splitSubject(md);let x=wPara([{t:subj||TOO
    x+=`<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/>${bd}<w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${"<w:gridCol w:w=\""+cw+"\"/>".repeat(n)}</w:tblGrid>`+
     b.rows.map((row,ri)=>`<w:tr>${[...Array(n)].map((_,i)=>`<w:tc><w:tcPr><w:tcW w:w="${cw}" w:type="dxa"/>${ri?"":'<w:shd w:val="clear" w:color="auto" w:fill="F3F0E8"/>'}</w:tcPr>${wPara(runs(row[i]||""),{b:!ri,sz:20,after:40})}</w:tc>`).join("")}</w:tr>`).join("")+`</w:tbl>`+wPara([{t:""}],{after:80})}}
  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${x}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1300" w:right="1300" w:bottom="1300" w:left="1300" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`}
-async function makeDocx(md){await loadLib("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",()=>window.JSZip);const z=new window.JSZip();
+async function makeDocx(md){await loadLib("/vendor/jszip.min.js",()=>window.JSZip);const z=new window.JSZip();
  z.file("[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`);
  z.file("_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
  z.file("word/document.xml",docXml(md));return z.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"})}
@@ -621,7 +623,9 @@ function presShow(){const n=slides.slides.length;pIdx=Math.max(0,Math.min(n-1,pI
  const nb=$("#pnotes");nb.innerHTML=`<b>Tutor notes</b>${esc(s.notes||"No notes for this slide.")}`}
 function presStart(i){pIdx=i||0;if($("#sldlg").open)$("#sldlg").close();const p=$("#pres");p.hidden=false;$("#pnotes").hidden=true;presShow();
  try{if(p.requestFullscreen&&!document.fullscreenElement)p.requestFullscreen().catch(()=>{})}catch(e){}$("#pNext").focus()}
-function presEnd(){$("#pres").hidden=true;try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+function presEnd(){$("#pres").hidden=true;try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+ /* back to the slide list, so the tutor can present again or save it */
+ if(slides&&!$("#sldlg").open)try{$("#sldlg").showModal()}catch(e){}}
 async function slidesPptx(){if(!slides||!dl)return;const m=$("#slmsg");m.textContent="Making PowerPoint…";
  try{await loadLib("/vendor/pptxgen.bundle.js",()=>window.PptxGenJS);const P=new window.PptxGenJS();P.layout="LAYOUT_WIDE";P.title=slides.title||"Lesson slides";
   const n=slides.slides.length;
@@ -651,7 +655,7 @@ $("#pslide").addEventListener("click",()=>{if(slides&&pIdx<slides.slides.length-
 document.addEventListener("keydown",e=>{if($("#pres").hidden)return;const k=e.key;
  if(["ArrowRight","PageDown"," ","Enter"].includes(k)){e.preventDefault();if(pIdx<slides.slides.length-1){pIdx++;presShow()}}
  else if(["ArrowLeft","PageUp","Backspace"].includes(k)){e.preventDefault();if(pIdx>0){pIdx--;presShow()}}
- else if(k==="Escape"){presEnd()}else if(k==="n"||k==="N"){$("#pNotes").click()}});
+ else if(k==="Escape"){e.preventDefault();presEnd()}else if(k==="n"||k==="N"){$("#pNotes").click()}});
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&!$("#pres").hidden)presEnd()});
 let chat=store.get("td-chat",[]);
 function chatText(){return chat.map(m=>m.role==="user"?`**You:** ${m.show}`:m.content).join("\n\n")}
@@ -678,7 +682,7 @@ $("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 $("#form").addEventListener("input",()=>{store.set("td-f-"+tab,vals());if(tab==="report")sendPanel()});
 $("#form").addEventListener("click",e=>{const c=e.target.closest("[data-chip]");if(c){const i=document.getElementById(c.dataset.chip);i.value=c.textContent;store.set("td-f-"+tab,vals())}
  if(e.target.id==="stop"&&ctl)ctl.abort();
- if(e.target.id==="cp"){navigator.clipboard.writeText(prompt()).then(()=>status("Prompt copied."),()=>status("Couldn't copy: select and copy manually."))}});
+ if(e.target.id==="cp"){navigator.clipboard.writeText(prompt()).then(()=>{status("Prompt copied.");toast("Prompt copied.")},()=>status("Couldn't copy: select and copy manually."))}});
 $("#form").addEventListener("submit",e=>{e.preventDefault();if(tab==="ask"){ask();return}const v=vals();const tf=document.querySelector("#form .combo input");if(tf&&!tf.value.trim()){const m=$("#aimsg");if(m)m.textContent=`Choose a ${tab==="explain"?"concept":"topic"} from the list or type your own first.`;tf.focus();comboOpen(tf,true);return}run([{role:"user",content:prompt()}],v.topic||v.name||v.q||TOOLS[tab].n)});
 $("#refine").addEventListener("submit",e=>{e.preventDefault();const t=$("#rin").value.trim();if(!t||!raw)return;
  const base=convo.length?convo:[{role:"user",content:prompt()},{role:"assistant",content:raw}];
@@ -699,7 +703,10 @@ $("#sPdf").addEventListener("click",()=>saveAs("pdf"));$("#sDoc").addEventListen
 $("#pdf").addEventListener("click",()=>saveAs("pdf"));$("#docx").addEventListener("click",()=>saveAs("docx"));
 $("#mPdf").addEventListener("click",()=>saveAs("pdf"));$("#mDoc").addEventListener("click",()=>saveAs("docx"));
 $("#mCopy").addEventListener("click",()=>{const {subj,body}=splitSubject(raw);navigator.clipboard.writeText(`Subject: ${subj}\n\n${toText(body)}`).then(()=>status("Email copied. Paste it into a new message."),()=>status("Couldn't copy: select the text instead."))});
-$("#copy").addEventListener("click",()=>{if(!raw)return;navigator.clipboard.writeText(raw).then(()=>status("Copied as text, ready to paste."),()=>status("Couldn't copy: select the text instead."))});
+$("#copy").addEventListener("click",async()=>{if(!raw)return;const plain=toText(raw);
+ try{if(window.ClipboardItem&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([`<div>${$("#out").innerHTML}</div>`],{type:"text/html"}),"text/plain":new Blob([plain],{type:"text/plain"})})])}
+  else await navigator.clipboard.writeText(plain);status("Copied. Paste it into an email, Word or a message and the formatting comes with it.");toast("Copied.")}
+ catch(e){try{await navigator.clipboard.writeText(plain);status("Copied as plain text.");toast("Copied.")}catch(e2){status("Couldn't copy: select the text instead.")}}});
 $("#clear").addEventListener("click",()=>{if(tab==="ask"){chat=[];store.set("td-chat",[]);chatRender();status("");return}show("",false);convo=[];status("")});
 const dlg=$("#dlg");
 $("#hist").addEventListener("click",()=>{const h=store.get("td-hist",[]);
@@ -725,7 +732,7 @@ const base=()=>DB.doc(`data/users/${UID}/profile`);
 const pById=id=>pupils.find(p=>p.id===id);
 const pSess=id=>sessions.map((s,i)=>[s,i]).filter(([s])=>s.pid===id).sort(([a,ia],[b,ib])=>(b.date||"").localeCompare(a.date||"")||(b.at||"").localeCompare(a.at||"")||ib-ia).map(([s])=>s);
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),3500)}
-function twoStep(btn,fn){if(btn.classList.contains("sure")){fn();return}const t=btn.textContent;btn.classList.add("sure");btn.textContent="Tap again to delete";setTimeout(()=>{btn.classList.remove("sure");btn.textContent=t},4000)}
+function twoStep(btn,fn,word){if(btn.classList.contains("sure")){fn();return}const t=btn.textContent;btn.classList.add("sure");btn.textContent=`Tap again to ${word||(/remove/i.test(t)?"remove":"delete")}`;setTimeout(()=>{btn.classList.remove("sure");btn.textContent=t},4000)}
 async function dataInit(){
  try{const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);if(db&&user){const id=await user.id();if(id){DB=db;UID=id}}}catch(e){}
  if(DB){try{const to=new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),10000));
@@ -862,6 +869,8 @@ $("#pv").addEventListener("submit",async e=>{e.preventDefault();const v=id=>(doc
  if(e.target.classList.contains("nedit")){const x=notes.find(n=>n.id===e.target.dataset.nid),t=v("ne_text");if(!x)return;if(!t){$("#ne_text").focus();return}
   if(await put("notes",{...x,text:t,tag:v("ne_tag")||"General",date:v("ne_date")||x.date})){editNote=null;renderPupils();toast("Note saved.")}return}
  if(e.target.id==="sform"){if(!v("s_date")){$("#s_date").focus();return}
+  if(!v("s_topic").trim()){$("#s_topic").focus();toast("Add what you covered, e.g. Fractions of amounts.");return}
+  {const sc=v("s_score").trim();if(sc&&!/^\s*\d+(\.\d+)?\s*(\/\s*\d+(\.\d+)?|%)\s*$/.test(sc)){$("#s_score").focus();toast("Write the score like 31/40 or 72%, or leave it blank.");return}}
   const o={pid:selP,at:new Date().toISOString(),date:v("s_date"),mins:+v("s_mins")||60,topic:v("s_topic"),score:v("s_score"),notes:v("s_notes"),next:v("s_next")};
   if(await put("sessions",o)){renderPupils();toast("Session saved.")}}});
 

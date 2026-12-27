@@ -132,3 +132,4 @@ body{background:var(--bg);color:var(--ink)}
 
 .p-account [data-pack]:not(.pri){background:var(--paper);color:var(--ink);border:1.5px solid var(--ink)}
 .p-account [data-pack]:not(.pri):hover{background:var(--bg)}
+footer a,.foot a{display:inline-block;padding:10px 4px;min-height:40px}#forgot{min-height:40px;padding:8px 0}
