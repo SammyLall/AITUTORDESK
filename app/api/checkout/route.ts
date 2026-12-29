@@ -17,6 +17,11 @@ export async function POST(req: Request) {
   if (!packInfo && !price) return json({ code: "bad_request", message: "Choose Starter, Pro or Pro yearly." }, 400);
   const s = stripe();
   let customer = who.profile.stripe_customer_id;
+  if (customer) {
+    // A customer saved from test mode (or deleted in Stripe) doesn't exist in live mode: start a fresh one.
+    try { const c = await s.customers.retrieve(customer); if ((c as { deleted?: boolean }).deleted) customer = null; }
+    catch { customer = null; }
+  }
   if (!customer) {
     const c = await s.customers.create({ email: who.user.email, metadata: { user_id: who.user.id } });
     customer = c.id;
