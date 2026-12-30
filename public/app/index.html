@@ -101,6 +101,22 @@ button,input,select,textarea{font:inherit;color:inherit}
 .badge.t-plan{background:light-dark(#dcebff,#1b2d45)}.badge.t-parent{background:light-dark(#efe1ff,#33224a)}.badge.t-practice{background:light-dark(#e3f5ea,#15301f)}.badge.t-reminder{background:light-dark(#fff4d1,#3a2f10)}
 .btn.sm{min-height:40px;padding:8px 14px;font-size:14px}.nact a.x{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
 @keyframes sh{to{background-position:-200% 0}}
+.cweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:start}
+.cday{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:10px 8px;display:grid;gap:8px;min-height:150px;align-content:start}
+.cday.now{border-color:var(--red);box-shadow:inset 0 4px 0 var(--red)}
+.cday h4{margin:0;font-size:15px}.cday h4 span{color:var(--soft);font-weight:400}.cday h4 em{font-style:normal;font-size:12px;color:var(--red)}
+.cday ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.les{border:1.5px solid var(--line);border-left:5px solid #3b7dd8;border-radius:9px;background:var(--field);display:grid}
+.les.done{border-left-color:#1f6e43}.les.late{border-left-color:#e8920c}.les.can{opacity:.6}.les.can .lhit b,.les.can .lhit span{text-decoration:line-through}
+.lhit{border:0;background:none;text-align:left;padding:7px 8px 4px;display:grid;gap:1px;cursor:pointer;color:inherit;font:inherit;min-height:44px}
+.lhit b{font-size:13px}.lhit span{font-weight:700;font-size:14px}.lhit small{font-size:12px;color:var(--soft);overflow-wrap:anywhere}.lhit small.rep{color:#3b7dd8}
+.lact{display:flex;flex-wrap:wrap;gap:4px;padding:0 6px 7px}.lact em{font-style:normal;font-size:12px;color:var(--soft);padding:2px}.les.done .lact em{color:#1f6e43;font-weight:700}
+.x.hot{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.cadd{border:1.5px dashed var(--line);background:none;border-radius:9px;min-height:38px;cursor:pointer;color:var(--soft);font:inherit;font-size:13px}.cadd:hover{border-color:var(--red);color:var(--red)}
+.calnav{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.calnav h3{margin:0;font-size:20px}.calnav .note{flex-basis:100%}
+.calwarn{border:1.5px solid #e8920c;border-left-width:6px;border-radius:12px;padding:12px 14px;background:var(--paper);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.calf{max-width:760px}.todayl{list-style:none;margin:0;padding:0;display:grid;gap:6px}.todayl li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:10px;background:var(--field);border:1.5px solid var(--line)}.todayl li div{display:grid}.todayl small{color:var(--soft)}
+@media(max-width:900px){.cweek{grid-template-columns:minmax(0,1fr)}.cday{min-height:0;grid-template-columns:minmax(0,1fr)}.cday.none{grid-template-columns:auto 1fr;align-items:center}.cday.none .cadd{justify-self:end;padding:0 14px}}
 @media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.att li{flex-direction:column;align-items:flex-start}}
 </style>
@@ -237,7 +253,7 @@ label.auto{min-height:44px;display:flex;align-items:center;gap:10px}label.auto i
     <div class="send" id="send" hidden><b>Send to parents</b><div class="sbtn"><a id="mGmail" target="_blank" rel="noopener">Gmail</a><a id="mOut" target="_blank" rel="noopener">Outlook</a><a id="mApp">Email app</a><button type="button" id="mCopy">Copy email</button><button type="button" id="mPortal" hidden>Post to parent portal</button><button type="button" id="mPdf" hidden>Save as PDF</button><button type="button" id="mDoc" hidden>Save as Word</button></div><p class="note" id="mNote"></p></div>
     <span class="pen" id="pen">Sample</span>
     <article class="page" id="out"></article>
-    <div class="savebar" id="savebar" hidden><b>Save this</b><div class="sbx"><button type="button" class="btn" id="sPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>Save as PDF</button><button type="button" class="btn alt" id="sDoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M8.5 12l1.5 6 2-4 2 4 1.5-6"/></svg>Save as Word</button><button type="button" class="btn alt" id="sCopy">Copy text</button><button type="button" class="btn alt" id="sSlides" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/></svg>Make slides</button></div><p class="note" id="snote"></p></div>
+    <div class="savebar" id="savebar" hidden><b>Save this</b><div class="sbx"><button type="button" class="btn" id="sPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>Save as PDF</button><button type="button" class="btn alt" id="sDoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M8.5 12l1.5 6 2-4 2 4 1.5-6"/></svg>Save as Word</button><button type="button" class="btn alt" id="sCopy">Copy text</button><button type="button" class="btn alt" id="sSlides" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/></svg>Make slideshow</button></div><p class="note" id="snote"></p></div>
     <form class="refine" id="refine"><input id="rin" placeholder="Spotted a mistake or want a change? Describe it here" aria-label="Refine the result"><button class="btn" id="rgo">Refine</button></form>
   </section>
 </main>
@@ -301,6 +317,7 @@ details.card summary{cursor:pointer;min-height:28px}details.card form{display:gr
 <section class="work" id="pv" hidden aria-label="Pupils"></section>
 <section class="work" id="iv" hidden aria-label="Invoices"></section>
 <section class="work" id="ppv" hidden aria-label="Past papers"></section>
+<section id="cv" class="today" hidden aria-label="Calendar"></section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <style>
@@ -424,7 +441,7 @@ const SAMPLE=`### Objectives
 - Sign errors with **−b** when b is negative: insist on brackets, −(−4)
 - Dividing only part of the numerator by 2a`;
 
-const NAV=[["today","Today"],["pupils","Pupils"],["tools","AI tools"],["papers","Past papers"],["invoice","Invoices"]];
+const NAV=[["today","Today"],["calendar","Calendar"],["pupils","Pupils"],["tools","AI tools"],["papers","Past papers"],["invoice","Invoices"]];
 function tabs(){const cur=view==="tool"?"tools":view==="prep"?"today":view;$("#tabs").innerHTML=NAV.map(([k,n])=>`<button role="tab" data-k="${k}" aria-selected="${cur===k}">${n}</button>`).join("");
  const st=$("#subtabs");st.hidden=view!=="tool";st.innerHTML=Object.entries(TOOLS).map(([k,t])=>`<button type="button" data-t="${k}" aria-pressed="${k===tab}">${t.n}</button>`).join("")}
 const OLD_TOPIC_DEFAULTS=["Circle theorems","Solving quadratic equations by factorising and the formula","Why we flip the inequality sign when dividing by a negative"];
@@ -445,6 +462,7 @@ function form(){const t=TOOLS[tab];const fs=t.f;let h=`<p class="intro">${t.d}</
   <label class="btn alt" for="upIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg>Upload image</label><input class="vh" type="file" id="upIn" accept="image/*" multiple></div>
   <div class="thumbs" id="thumbs"></div><p id="cammsg" hidden></p></div>`;
  if(tab!=="ask")h+=`<label class="auto"><input type="checkbox" id="autochk"${store.get("td-auto",true)?" checked":""}> Automatically check every result for errors</label>`;
+ if(tab==="plan")h+=`<label class="auto"><input type="checkbox" id="mkslides"${store.get("td-mkslides",false)?" checked":""}> Also make a slideshow to teach from <span class="h">(uses 1 more AI request)</span></label>`;
  h+=`<div class="go"><button class="btn" id="gen">${t.btn||"Generate"}</button>${tab==="ask"?`<button class="btn alt" type="button" id="newchat">New chat</button>`:""}<button class="btn alt" type="button" id="stop" hidden>Stop</button><button class="btn alt" type="button" id="cp">Copy prompt</button></div><p class="note" id="aimsg"></p>`;
  $("#form").innerHTML=h;$("#otitle").textContent=t.n;$("#refine").hidden=$("#chk").hidden=tab==="ask";if(tab==="ask"){const q=$("#q");if(q){q.placeholder="Type your question… (Ctrl+Enter to send)";q.rows=4}}aiState();thumbs()}
 let photos=[],imgOK=null;
@@ -483,15 +501,15 @@ function status(t){$("#status").textContent=t;if(t&&view!=="tool")toast(t)}
 function aiState(){const m=$("#aimsg");if(!m)return;const g=$("#gen");
  if(sample===false){imgOK=false;g.disabled=true;$("#rgo").disabled=true;m.textContent="AI generation isn't available in this view. Refresh the page or sign in again."}
  else if(sample===null){m.textContent="Connecting…"}else m.textContent=""}
-async function run(msgs,title){if(!sample)return;shownMeta=null;ctl=new AbortController();$("#gen").disabled=true;$("#rgo").disabled=true;$("#stop").hidden=false;status("Thinking it through. The first words usually appear within 30 to 40 seconds…");let first=true;$("#audit").hidden=true;$("#pen").hidden=true;
+async function run(msgs,title){if(!sample)return;shownMeta=null;let wantSlides=false;ctl=new AbortController();$("#gen").disabled=true;$("#rgo").disabled=true;$("#stop").hidden=false;status("Thinking it through. The first words usually appear within 30 to 40 seconds…");let first=true;$("#audit").hidden=true;$("#pen").hidden=true;
  try{const r=await sample(msgs,{...imgOpts(),signal:ctl.signal,cache:false,onText:({text})=>{if(first){first=false;status("Writing…")}show(text,false)}});
   show(r.text,false);convo=[...msgs,{role:"assistant",content:r.text}];track(tab);status(r.truncated?"Stopped early: the answer was long. Ask it to continue.":"");
   let final=r.text;const ac=$("#autochk");let chk=null;if(ac&&ac.checked&&!r.truncated){const fx=await check(msgs);final=fx||final;const a=$("#audit");chk=a.hidden?null:(a.classList.contains("fixed")?"fixed":"clean")}
-  const h=store.get("td-hist",[]);h.unshift({k:tab,title,text:final,meta:{...writtenFor(),chk},at:new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})});store.set("td-hist",h.slice(0,25))}
+  const h=store.get("td-hist",[]);h.unshift({k:tab,title,text:final,meta:{...writtenFor(),chk},at:new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})});store.set("td-hist",h.slice(0,25));wantSlides=tab==="plan"&&!r.truncated&&!!($("#mkslides")&&$("#mkslides").checked)}
  catch(e){if(e&&e.text)show(e.text,false);
   status(e&&e.code==="too_long"?e.message:e&&e.code==="rate_limited"?"Too many requests just now. Wait a minute and try again.":e&&e.code==="not_granted"?"Your plan doesn't include this right now. See your account page.":e&&e.name==="AbortError"?"Stopped.":"Something went wrong. Try again.");
   if(e&&e.code==="not_granted"){sample=false;aiState()}}
- finally{$("#gen").disabled=sample===false;$("#rgo").disabled=sample===false;const s=$("#stop");if(s)s.hidden=true;ctl=null;saveBar();trustShow()}}
+ finally{$("#gen").disabled=sample===false;$("#rgo").disabled=sample===false;const s=$("#stop");if(s)s.hidden=true;ctl=null;saveBar();trustShow();if(wantSlides)makeSlides(true)}}
 const CHECK=`You are a meticulous UK senior examiner and subject specialist checking AI-written tutoring material before a tutor uses it with a pupil. Do not trust the draft.
 1. Re-solve every question, worked example and calculation yourself from scratch, step by step, before comparing with the draft's answer.
 2. Check mark allocations add up and match the mark scheme; method/accuracy marks are sensible.
@@ -615,10 +633,10 @@ function slidesOpen(){const n=slides.slides.length;
 async function makeSlides(force){if(!raw||curSample)return;
  if(slides&&slidesFor===raw&&!force){slidesOpen();return}
  if(!sample){status("AI isn't available in this view.");return}
- const b=$("#sSlides"),r2=$("#slRemake");b.disabled=r2.disabled=true;const was=b.lastChild.textContent;b.lastChild.textContent="Making slides…";status("Making slides from your lesson plan…");
+ const b=$("#sSlides"),r2=$("#slRemake");b.disabled=r2.disabled=true;const was=b.lastChild.textContent;b.lastChild.textContent="Making slideshow…";status("Making a slideshow from your lesson plan…");
  try{const r=await sample(`${SLIDES}\n\nLESSON PLAN:\n${raw}`,{cache:false});
   slides=parseSlides(r.text||"");slidesFor=raw;status("");slidesOpen();track&&track("slides")}
- catch(e){status(e&&e.message==="format"||e instanceof SyntaxError?"The slides didn't come back in the right shape. Press Make slides to try again.":e&&e.code==="rate_limited"?"Too many requests just now. Wait a minute and try again.":"Couldn't make the slides. Try again.")}
+ catch(e){status(e&&e.message==="format"||e instanceof SyntaxError?"The slides didn't come back in the right shape. Press Make slideshow to try again.":e&&e.code==="rate_limited"?"Too many requests just now. Wait a minute and try again.":"Couldn't make the slides. Try again.")}
  finally{b.disabled=r2.disabled=false;b.lastChild.textContent=was}}
 function presShow(){const n=slides.slides.length;pIdx=Math.max(0,Math.min(n-1,pIdx));const s=slides.slides[pIdx];
  $("#pslide").innerHTML=slideHtml(s,pIdx,n,slides.title);$("#pCount").textContent=`${pIdx+1} of ${n}`;
@@ -693,7 +711,7 @@ $("#refine").addEventListener("submit",e=>{e.preventDefault();const t=$("#rin").
  $("#rin").value="";run([...base,{role:"user",content:t+"\n\nReturn the full revised version."}],"Refined: "+t)});
 $("#form").addEventListener("click",e=>{if(e.target.id==="newchat"){if(ctl)ctl.abort();chat=[];store.set("td-chat",[]);chatRender();status("New chat started.");$("#q")&&$("#q").focus()}});
 $("#form").addEventListener("keydown",e=>{if(tab==="ask"&&e.target.id==="q"&&e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();ask()}});
-$("#form").addEventListener("change",e=>{if(e.target.id==="autochk")store.set("td-auto",e.target.checked);
+$("#form").addEventListener("change",e=>{if(e.target.id==="autochk")store.set("td-auto",e.target.checked);if(e.target.id==="mkslides")store.set("td-mkslides",e.target.checked);
  if(e.target.id==="pupilSel"){curPupil=e.target.value;store.set("td-pupil",curPupil);applyPupil(pById(curPupil));sendPanel()}
  if(e.target.id==="camIn"||e.target.id==="upIn"){addFiles(e.target.files).finally(()=>{e.target.value=""})}});
 $("#form").addEventListener("click",e=>{const r=e.target.closest("[data-rm]");if(!r)return;const p=photos.splice(+r.dataset.rm,1)[0];if(p)URL.revokeObjectURL(p.url);thumbs()});
@@ -727,10 +745,22 @@ const today=()=>ymd(new Date());
 const pd=s=>{const [y,m,d]=String(s||"").split("-").map(Number);return new Date(y||2000,(m||1)-1,d||1)};
 const fd=(s,o={day:"numeric",month:"short",year:"numeric"})=>s?pd(s).toLocaleDateString("en-GB",o):"";
 const LONG={day:"numeric",month:"long",year:"numeric"};
+let lessons=[],calWk=null,calEdit=null,calLog=null,calNew=null;
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const monOf=s=>{const d=pd(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)};
+const hm=m=>`${String(Math.floor(m/60)%24).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
+const toMin=t=>{const [h,m]=String(t||"").split(":").map(Number);return (h||0)*60+(m||0)};
+const lEnd=l=>hm(toMin(l.start)+(+l.mins||60));
+const lSort=(a,b)=>(a.date||"").localeCompare(b.date||"")||(a.start||"").localeCompare(b.start||"");
+const lOn=d=>lessons.filter(l=>l.date===d).sort(lSort);
+const lPast=l=>l.date<today()||(l.date===today()&&toMin(lEnd(l))<=new Date().getHours()*60+new Date().getMinutes());
+const PLACES=["Online","At the pupil's home","At my place","Other"];
+const unlogged=()=>lessons.filter(l=>l.status!=="done"&&l.status!=="cancelled"&&lPast(l)&&pById(l.pid));
+function clashes(l){const a=toMin(l.start),b=a+(+l.mins||60);return lessons.filter(x=>x.id!==l.id&&x.date===l.date&&x.status!=="cancelled"&&toMin(x.start)<b&&toMin(x.start)+(+x.mins||60)>a)}
 const gbp=n=>"£"+(Math.round((+n||0)*100)/100).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
 const pct=s=>{s=String(s||"");let m=s.match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);if(m&&+m[2]>0)return Math.min(100,+m[1]/+m[2]*100);m=s.match(/(\d+(?:\.\d+)?)\s*%/);return m?Math.min(100,+m[1]):null};
-const LSK={pupils:"td-pupils",sessions:"td-sessions",invoices:"td-invoices",notes:"td-notes",preps:"td-preps"};
-const arr=n=>n==="pupils"?pupils:n==="sessions"?sessions:n==="notes"?notes:n==="preps"?preps:invoices;
+const LSK={pupils:"td-pupils",sessions:"td-sessions",invoices:"td-invoices",notes:"td-notes",preps:"td-preps",lessons:"td-lessons"};
+const arr=n=>n==="pupils"?pupils:n==="sessions"?sessions:n==="notes"?notes:n==="preps"?preps:n==="lessons"?lessons:invoices;
 const base=()=>DB.doc(`data/users/${UID}/profile`);
 const pById=id=>pupils.find(p=>p.id===id);
 const pSess=id=>sessions.map((s,i)=>[s,i]).filter(([s])=>s.pid===id).sort(([a,ia],[b,ib])=>(b.date||"").localeCompare(a.date||"")||(b.at||"").localeCompare(a.at||"")||ib-ia).map(([s])=>s);
@@ -744,11 +774,11 @@ function twoStep(btn,fn,word){if(btn.classList.contains("sure")){fn();return}con
 async function dataInit(){
  try{const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);if(db&&user){const id=await user.id();if(id){DB=db;UID=id}}}catch(e){}
  if(DB){try{const to=new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),10000));
-   const [p,s,i,st,nt,pr]=await Promise.race([Promise.all([base().collection("pupils").get(),base().collection("sessions").get(),base().collection("invoices").get(),base().get(),base().collection("notes").get(),base().collection("preps").get()]),to]);
-   const m=q=>q.docs.map(d=>({...d.data(),id:d.id}));pupils=m(p);sessions=m(s);invoices=m(i);notes=m(nt);preps=m(pr);settings=(st.exists&&st.data().settings)||{};
+   const [p,s,i,st,nt,pr,ls]=await Promise.race([Promise.all([base().collection("pupils").get(),base().collection("sessions").get(),base().collection("invoices").get(),base().get(),base().collection("notes").get(),base().collection("preps").get(),base().collection("lessons").get()]),to]);
+   const m=q=>q.docs.map(d=>({...d.data(),id:d.id}));pupils=m(p);sessions=m(s);invoices=m(i);notes=m(nt);preps=m(pr);lessons=m(ls);settings=(st.exists&&st.data().settings)||{};
    storeWhere="Records are saved securely to your Tutor Desk account."}
   catch(e){DB=null}}
- if(!DB){pupils=store.get(LSK.pupils,[]);sessions=store.get(LSK.sessions,[]);notes=store.get(LSK.notes,[]);preps=store.get(LSK.preps,[]);invoices=store.get(LSK.invoices,[]);settings=store.get("td-settings",{});
+ if(!DB){pupils=store.get(LSK.pupils,[]);sessions=store.get(LSK.sessions,[]);notes=store.get(LSK.notes,[]);preps=store.get(LSK.preps,[]);lessons=store.get(LSK.lessons,[]);invoices=store.get(LSK.invoices,[]);settings=store.get("td-settings",{});
   storeWhere="We couldn't reach your account just now, so changes are being kept in this browser only. Refresh the page to reconnect."}
  dataReady=true;sortP();fillPupilSel();renderView()}
 function sortP(){pupils.sort((a,b)=>(a.name||"").localeCompare(b.name||""))}
@@ -782,8 +812,8 @@ function goTool(k,topic){view="tool";store.set("td-view2","tool");tab=k;store.se
 
 /* views */
 const XT=()=>[["pupils","Pupils"],...Object.entries(TOOLS).map(([k,t])=>[k,t.n]),["papers","Past papers"],["invoice","Invoices"]];
-function setView(){$("main.work").hidden=view!=="tool";$("#dv").hidden=view!=="today";$("#wv").hidden=view!=="prep";$("#pv").hidden=view!=="pupils";$("#iv").hidden=view!=="invoice";$("#ppv").hidden=view!=="papers";tabs();if(view!=="tool")renderView()}
-function renderView(){if(view==="today")renderToday();else if(view==="prep")renderPrep();else if(view==="pupils")renderPupils();else if(view==="invoice")renderInv();else if(view==="papers")renderPapers()}
+function setView(){$("main.work").hidden=view!=="tool";$("#dv").hidden=view!=="today";$("#wv").hidden=view!=="prep";$("#pv").hidden=view!=="pupils";$("#iv").hidden=view!=="invoice";$("#ppv").hidden=view!=="papers";$("#cv").hidden=view!=="calendar";tabs();if(view!=="tool")renderView()}
+function renderView(){if(view==="today")renderToday();else if(view==="prep")renderPrep();else if(view==="pupils")renderPupils();else if(view==="invoice")renderInv();else if(view==="papers")renderPapers();else if(view==="calendar")renderCal()}
 const opts=(list,cur)=>list.map(o=>`<option${o===cur?" selected":""}>${esc(o)}</option>`).join("");
 function profileForm(p){p=p||{};return `<form class="card" id="pform"><h3>${p.id?"Edit "+esc(p.name):"New pupil"}</h3>
  <label>First name<input id="p_name" required value="${esc(p.name||"")}" autocomplete="off"></label>
@@ -857,7 +887,7 @@ async function review(p){const out=$("#prevout");if(!sample){out.innerHTML=`<p c
 $("#pv").addEventListener("click",async e=>{const t=e.target;let b;
  if(b=t.closest("[data-p]")){noteTag="all";editNote=null;selP=b.dataset.p;store.set("td-selp",selP);renderPupils();return}
  if(t.id==="padd"){selP="new";renderPupils();$("#p_name").focus();return}
- if(t.id==="pdel"){twoStep(t,async()=>{const id=selP;for(const s of pSess(id))await del("sessions",s.id);for(const n of pNotes(id))await del("notes",n.id);await del("pupils",id);if(curPupil===id){curPupil="";store.set("td-pupil","")}selP="";store.set("td-selp","");fillPupilSel();renderPupils();toast("Pupil deleted.")});return}
+ if(t.id==="pdel"){twoStep(t,async()=>{const id=selP;for(const s of pSess(id))await del("sessions",s.id);for(const n of pNotes(id))await del("notes",n.id);for(const l of lessons.filter(x=>x.pid===id))await del("lessons",l.id);await del("pupils",id);if(curPupil===id){curPupil="";store.set("td-pupil","")}selP="";store.set("td-selp","");fillPupilSel();renderPupils();toast("Pupil deleted.")});return}
  if(b=t.closest("[data-sdel]")){twoStep(b,async()=>{await del("sessions",b.dataset.sdel);renderPupils()});return}
  if(t.id==="prev"){const p=pById(selP);if(p)review(p);return}
  if(b=t.closest("[data-ntag]")){noteTag=b.dataset.ntag;renderPupils();return}
@@ -1038,7 +1068,12 @@ function openTool(k){tab=k;store.set("td-tab",tab);view="tool";store.set("td-vie
  const last=store.get("td-hist",[]).find(h=>h.k===tab);if(last)showSaved(last);else{shownMeta=null;show(tab==="plan"?SAMPLE:"",tab==="plan")}if(tab==="ask")chatRender();status("");window.scrollTo(0,0)}
 function goView(v){view=v;store.set("td-view2",v);setView();window.scrollTo(0,0)}
 const daysAgo=d=>Math.round((pd(today())-pd(d))/864e5);
+function todayLessons(){const t=today(),tm=addD(t,1),ls=lessons.filter(l=>(l.date===t||l.date===tm)&&l.status!=="cancelled"&&pById(l.pid)).sort(lSort);
+ if(!ls.length)return lessons.length?"":`<section class="panel"><h3>Your lessons</h3><p class="empty">Put your lessons in the calendar to see today's here, plan them with AI and log them in a tap.</p><div class="qa"><button class="btn sm" data-a="go:calendar">Open the calendar</button></div></section>`;
+ return `<section class="panel"><h3>Today and tomorrow<small>${ls.filter(l=>l.date===t).length} lesson${ls.filter(l=>l.date===t).length===1?"":"s"} today</small></h3><ul class="todayl">${ls.map(l=>{const p=pById(l.pid),done=l.status==="done";
+  return `<li><div><b>${l.date===t?"Today":"Tomorrow"} ${esc(l.start)}–${esc(lEnd(l))} · ${esc(p.name)}</b><small>${esc(l.topic||"No topic planned yet")}${l.place?` · ${esc(l.place)}`:""}</small></div><span class="qa">${done?`<em class="note">✓ Logged</em>`:lPast(l)?`<button class="x hot" data-a="clog:${esc(l.id)}">Log it</button>`:`<button class="x" data-a="cplan:${esc(l.id)}">Plan with AI</button>`}<button class="x" data-a="cal:${esc(l.id)}">Edit</button></span></li>`}).join("")}</ul></section>`}
 function attention(){const out=[],t=today();
+ {const ul=unlogged();if(ul.length)out.push({lvl:2,txt:`${ul.length} past lesson${ul.length===1?" isn't":"s aren't"} logged`,sub:`${pById(ul[0].pid).name}, ${fd(ul[0].date,{weekday:"short",day:"numeric",month:"short"})} at ${ul[0].start}`,act:`clog:${ul[0].id}`,btn:"Log it"})}
  if(portalLinks)for(const p of pupils){const nu=portalUnread(p.id);if(nu.length)out.push({lvl:3,txt:`New comment from ${nu[0].parent_email} about ${p.name}`,sub:nu[0].body.slice(0,90)+(nu[0].body.length>90?"…":""),act:`pupil:${p.id}`,btn:"Read and reply"})}
  for(const i of invoices.filter(i=>!i.paid&&i.due&&i.due<t))out.push({lvl:3,txt:`${i.no} for ${i.pname} is ${daysAgo(i.due)} day${daysAgo(i.due)===1?"":"s"} overdue`,sub:gbp(i.total),act:`inv:${i.id}`,btn:"View invoice"});
  for(const p of pupils){const ss=pSess(p.id),sc=ss.filter(s=>pct(s.score)!=null);
@@ -1061,13 +1096,13 @@ function renderToday(){const el=$("#dv");
  const greet=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening",who=settings.name?`, ${esc(settings.name.split(" ")[0])}`:"";
  const line=pupils.length?`${wk.length} session${wk.length===1?"":"s"} this week${att.length?` and ${att.length} thing${att.length===1?"":"s"} that need${att.length===1?"s":""} you`:", and nothing needs your attention"}.`:"Set up in two minutes, then let the admin take care of itself.";
  el.innerHTML=`<div class="hero"><p class="date">${esc(n.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}))}</p><h2>${greet}${who}.</h2><p class="lede">${esc(line)}</p>
-  <div class="qa"><button class="btn" data-a="go:pupils">Log a session</button><button class="btn alt" data-a="tool:plan">Plan a lesson</button><button class="btn alt" data-a="tool:mark">Mark work</button><button class="btn alt" data-a="tool:ask">Ask AI</button></div></div>
+  <div class="qa"><button class="btn" data-a="go:pupils">Log a session</button><button class="btn alt" data-a="tool:plan">Plan a lesson</button><button class="btn alt" data-a="go:calendar">Calendar</button><button class="btn alt" data-a="tool:mark">Mark work</button><button class="btn alt" data-a="tool:ask">Ask AI</button></div></div>
  <div class="kpis">
   <div class="kpi"><span>Sessions this week</span><b>${wk.length}</b><small>${+hrs.toFixed(1)} hours this month</small></div>
   <div class="kpi"><span>Earned this month</span><b>${gbp(earned).replace(/\.00$/,"")}</b><small>${pupils.length} pupil${pupils.length===1?"":"s"}</small></div>
   <div class="kpi${owed?" warn":""}"><span>Unpaid invoices</span><b>${gbp(owed).replace(/\.00$/,"")}</b><small>${invoices.filter(i=>!i.paid).length} outstanding</small></div>
   <div class="kpi good"><span>Time saved by AI</span><b>${saved?+saved.toFixed(1)+" h":"0 h"}</b><small>${u.n||0} result${u.n===1?"":"s"} this month</small></div></div>
-${prepCard()}
+${todayLessons()}${prepCard()}
  <div class="dash">
   <section class="panel"><h3>Needs your attention</h3>${att.length?`<ul class="att">${att.slice(0,7).map(a=>`<li class="l${a.lvl}"><div><b>${esc(a.txt)}</b><small>${esc(a.sub)}</small></div><button class="x" data-a="${esc(a.act)}">${esc(a.btn)}</button></li>`).join("")}</ul>`:`<p class="empty">${pupils.length?"All clear. Everyone's been seen recently and nothing is overdue.":"Add a pupil and this list will flag missed sessions, falling scores and unpaid invoices."}</p>`}</section>
   <section class="panel">${left?`<h3>Getting started<small>${4-left} of 4 done</small></h3><div class="qa"><button class="btn sm" data-a="tour:1">Take the 60-second tour</button>${pupils.some(x=>x.sample)?"":`<button class="btn sm alt" data-a="sample:1">Add a sample pupil</button>`}</div><div class="prog"><i style="width:${(4-left)*25}%"></i></div><ol class="steps">${steps.map(s=>`<li class="${s[1]?"done":""}"><span>${esc(s[0])}</span>${s[1]?"<em>Done</em>":`<button class="x" data-a="${s[2]}">Start</button>`}</li>`).join("")}</ol>`
@@ -1083,8 +1118,101 @@ $("#dv").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  if(a==="pupil"){selP=id;store.set("td-selp",selP);goView("pupils")}
  if(a==="review"){selP=id;store.set("td-selp",selP);goView("pupils");const p=pById(id);if(p)review(p)}
  if(a==="inv"){invShow=id;goView("invoice")}
- if(a==="bill"){invP=id;store.set("td-invp",invP);goView("invoice")}});
+ if(a==="bill"){invP=id;store.set("td-invp",invP);goView("invoice")}
+ if(a==="cal")calOpen(id,"edit");
+ if(a==="clog")calOpen(id,"log");
+ if(a==="cplan"){const l=lessons.find(x=>x.id===id);if(l){curPupil=l.pid;store.set("td-pupil",curPupil);const last=pSess(l.pid)[0];goTool("plan",l.topic||(last&&(last.next||last.topic))||"")}}});
 $("#subtabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b)openTool(b.dataset.t)});
+
+
+/* ---------- calendar: planned lessons ---------- */
+function lessonForm(l){const isNew=!l.id,ser=l.series&&lessons.filter(x=>x.series===l.series&&x.date>l.date).length;
+ return `<form class="card calf" id="lform"><h3>${isNew?"Add a lesson":"Edit lesson"}</h3>
+ ${pupils.length?"":`<p class="empty">Add a pupil first, then you can put their lessons in the calendar. <button type="button" class="x" data-c="pupils">Add a pupil</button></p>`}
+ <div class="row"><label>Pupil<select id="l_pid" required>${pupils.map(p=>`<option value="${esc(p.id)}"${p.id===l.pid?" selected":""}>${esc(p.name)}</option>`).join("")}</select></label>
+  <label>Date<input type="date" id="l_date" required value="${esc(l.date||today())}"></label></div>
+ <div class="row"><label>Start time<input type="time" id="l_start" required step="300" value="${esc(l.start||"16:00")}"></label>
+  <label>Length<select id="l_mins">${[30,45,60,75,90,120].map(m=>`<option value="${m}"${m===(+l.mins||60)?" selected":""}>${m} min</option>`).join("")}</select></label></div>
+ <label>What you plan to cover <span class="h">(optional)</span><input id="l_topic" value="${esc(l.topic||"")}" placeholder="e.g. Simultaneous equations"></label>
+ <label>Where <span class="h">(optional)</span><select id="l_place"><option value="">Not set</option>${PLACES.map(p=>`<option${p===l.place?" selected":""}>${esc(p)}</option>`).join("")}</select></label>
+ <label>Notes <span class="h">(only you see these)</span><textarea id="l_notes" rows="2" placeholder="e.g. Bring the mock paper">${esc(l.notes||"")}</textarea></label>
+ ${isNew?`<label class="auto"><input type="checkbox" id="l_rep"${l.rep?" checked":""}> Repeat every week</label>
+  <label class="lrep"${l.rep?"":" hidden"}>For how many weeks<input type="number" id="l_weeks" min="2" max="52" value="${esc(l.weeks||12)}" inputmode="numeric"></label>`
+  :ser?`<label class="auto"><input type="checkbox" id="l_all"> Also change the ${ser} later lesson${ser===1?"":"s"} in this weekly series (pupil, time, length and place)</label>`:""}
+ <div class="qa"><button class="btn" ${pupils.length?"":"disabled"}>${isNew?"Add to calendar":"Save changes"}</button><button type="button" class="btn alt" data-c="close">Cancel</button>
+ ${isNew?"":`<button type="button" class="btn alt" data-c="${l.status==="cancelled"?"restore":"cancel"}:${esc(l.id)}">${l.status==="cancelled"?"Restore lesson":"Mark as cancelled"}</button><button type="button" class="btn alt" data-c="del:${esc(l.id)}">Delete</button>${ser?`<button type="button" class="btn alt" data-c="delser:${esc(l.id)}">Delete this and later</button>`:""}`}</div></form>`}
+function logForm(l){const p=pById(l.pid);return `<form class="card calf" id="clog" data-l="${esc(l.id)}"><h3>Log ${esc(p?p.name:"the")} lesson, ${esc(fd(l.date,{weekday:"short",day:"numeric",month:"short"}))}</h3>
+ <div class="row"><label>Topic covered<input id="c_topic" required value="${esc(l.topic||"")}" placeholder="e.g. Simultaneous equations"></label>
+  <label>Length<select id="c_mins">${[30,45,60,75,90,120].map(m=>`<option value="${m}"${m===(+l.mins||60)?" selected":""}>${m} min</option>`).join("")}</select></label></div>
+ <label>Score <span class="h">(optional, e.g. 31/40 or 72%)</span><input id="c_score"></label>
+ <label>How it went <span class="h">(parents see this if they have portal access)</span><textarea id="c_notes" rows="3" placeholder="What clicked, what didn't, homework set"></textarea></label>
+ <label>Next time<input id="c_next" placeholder="e.g. Elimination with negative coefficients"></label>
+ <div class="qa"><button class="btn">Save session</button><button type="button" class="btn alt" data-c="close">Cancel</button></div></form>`}
+function lessonCard(l){const p=pById(l.pid),done=l.status==="done",can=l.status==="cancelled",late=!done&&!can&&lPast(l);
+ return `<li class="les${done?" done":""}${can?" can":""}${late?" late":""}"><button type="button" class="lhit" data-c="edit:${esc(l.id)}" aria-label="Edit ${esc(p?p.name:"lesson")} at ${esc(l.start)}"><b>${esc(l.start)}–${esc(lEnd(l))}</b><span>${esc(p?p.name:"Removed pupil")}</span>${l.topic?`<small>${esc(l.topic)}</small>`:""}${l.place?`<small>${esc(l.place)}</small>`:""}${l.series?`<small class="rep">Weekly</small>`:""}</button>
+ <div class="lact">${can?`<em>Cancelled</em>`:done?`<em>✓ Logged</em>`:`${late?`<button type="button" class="x hot" data-c="log:${esc(l.id)}">Log it</button>`:""}<button type="button" class="x" data-c="plan:${esc(l.id)}">Plan</button>`}</div></li>`}
+function renderCal(){const el=$("#cv");if(!dataReady){el.innerHTML=`<p class="intro">Loading your calendar…</p>`;return}
+ const t=today();if(!calWk)calWk=monOf(t);const days=[...Array(7)].map((_,i)=>addD(calWk,i)),end=days[6];
+ const wk=lessons.filter(l=>l.date>=calWk&&l.date<=end&&l.status!=="cancelled");
+ const mins=wk.reduce((a,l)=>a+(+l.mins||60),0),money=wk.reduce((a,l)=>a+(+l.mins||60)/60*(+(pById(l.pid)?.rate)||0),0);
+ const sameM=pd(calWk).getMonth()===pd(end).getMonth();
+ const label=`${fd(calWk,sameM?{day:"numeric"}:{day:"numeric",month:"short"})} – ${fd(end,{day:"numeric",month:"short",year:"numeric"})}`;
+ const ul=unlogged();
+ const edit=calEdit==="new"?lessonForm(calNew||{}):calEdit?lessonForm(lessons.find(l=>l.id===calEdit)||{}):"";
+ const logL=calLog&&lessons.find(l=>l.id===calLog);
+ el.innerHTML=`<div class="hero"><h2>Calendar</h2><p class="lede">Put your lessons in, then log each one afterwards in a tap. Plan any lesson with AI from here.</p>
+ <div class="qa"><button class="btn" data-c="new">Add a lesson</button><button class="btn alt" data-c="ics">Add to my phone calendar</button></div></div>
+ ${ul.length?`<div class="calwarn"><b>${ul.length} past lesson${ul.length===1?" isn't":"s aren't"} logged yet.</b> Log ${ul.length===1?"it":"them"} so ${ul.length===1?"it shows":"they show"} on invoices and progress. <button type="button" class="x hot" data-c="log:${esc(ul[0].id)}">Log ${esc(pById(ul[0].pid).name)}, ${esc(fd(ul[0].date,{day:"numeric",month:"short"}))}</button></div>`:""}
+ ${edit}${logL?logForm(logL):""}
+ <div class="calnav"><button type="button" class="x" data-c="prev" aria-label="Previous week">‹ Previous</button><h3>${esc(label)}</h3><button type="button" class="x" data-c="next" aria-label="Next week">Next ›</button>${calWk!==monOf(t)?`<button type="button" class="x" data-c="this">This week</button>`:""}
+  <p class="note">${wk.length} lesson${wk.length===1?"":"s"} · ${+(mins/60).toFixed(1)} hours${money?` · about ${gbp(money).replace(/\.00$/,"")}`:""}</p></div>
+ <div class="cweek">${days.map(d=>{const ls=lOn(d);return `<section class="cday${d===t?" now":""}${ls.length?"":" none"}" aria-label="${esc(fd(d,{weekday:"long",day:"numeric",month:"long"}))}"><h4><span>${esc(pd(d).toLocaleDateString("en-GB",{weekday:"short"}))}</span> ${pd(d).getDate()}${d===t?` <em>Today</em>`:""}</h4>
+  ${ls.length?`<ul>${ls.map(lessonCard).join("")}</ul>`:""}<button type="button" class="cadd" data-c="add:${d}" aria-label="Add a lesson on ${esc(fd(d,{weekday:"long",day:"numeric",month:"long"}))}">+ Add</button></section>`}).join("")}</div>
+ <p class="note">${esc(storeWhere)} Lessons you add here are only a plan. Logging a lesson saves it as a session, ready for invoices and progress.</p>`;
+ const f=$("#lform")||$("#clog");if(f&&(calEdit||calLog)){f.scrollIntoView({block:"nearest"});const first=f.querySelector("input:not([type=checkbox]),select");if(first&&calLog)$("#c_notes").focus()}}
+function calOpen(id,mode){if(mode==="log"){calLog=id;calEdit=null}else{calEdit=id;calLog=null}const l=lessons.find(x=>x.id===id);if(l)calWk=monOf(l.date);goView("calendar")}
+function icsFile(){const e=s=>String(s||"").replace(/\\/g,"\\\\").replace(/([,;])/g,"\\$1").replace(/\n/g,"\\n");
+ const st=d=>d.replace(/-/g,""),tm=t=>t.replace(":","")+"00",now=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+ const up=lessons.filter(l=>l.date>=addD(today(),-7)&&l.status!=="cancelled").sort(lSort);
+ const ev=up.map(l=>{const p=pById(l.pid);return ["BEGIN:VEVENT",`UID:${l.id}@aitutordesk.co.uk`,`DTSTAMP:${now}`,`DTSTART:${st(l.date)}T${tm(l.start)}`,`DTEND:${st(l.date)}T${tm(lEnd(l))}`,
+  `SUMMARY:${e("Tutoring: "+(p?p.name:"lesson"))}`,l.topic||l.notes?`DESCRIPTION:${e([l.topic,l.notes].filter(Boolean).join("\n"))}`:"",l.place?`LOCATION:${e(l.place)}`:"","END:VEVENT"].filter(Boolean).join("\r\n")});
+ return {n:up.length,text:["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Tutor Desk//Calendar//EN","CALSCALE:GREGORIAN","X-WR-CALNAME:Tutor Desk lessons",...ev,"END:VCALENDAR"].join("\r\n")+"\r\n"}}
+$("#cv").addEventListener("change",e=>{if(e.target.id==="l_rep"){const r=$(".lrep");if(r)r.hidden=!e.target.checked}});
+$("#cv").addEventListener("click",async e=>{const b=e.target.closest("[data-c]");if(!b)return;const [a,id]=b.dataset.c.split(":");const l=id&&lessons.find(x=>x.id===id);
+ if(a==="prev"){calWk=addD(calWk,-7);renderCal();return}
+ if(a==="next"){calWk=addD(calWk,7);renderCal();return}
+ if(a==="this"){calWk=monOf(today());renderCal();return}
+ if(a==="pupils"){selP="new";store.set("td-selp",selP);goView("pupils");return}
+ if(a==="new"||a==="add"){calLog=null;calEdit="new";const last=[...lessons].sort(lSort).pop();calNew={date:a==="add"?id:(calWk===monOf(today())?today():calWk),start:"16:00",mins:60,pid:curPupil&&pById(curPupil)?curPupil:last?last.pid:(pupils[0]&&pupils[0].id)};renderCal();return}
+ if(a==="close"){calEdit=calLog=null;renderCal();return}
+ if(a==="edit"&&l){calLog=null;calEdit=l.id;renderCal();return}
+ if(a==="log"&&l){calEdit=null;calLog=l.id;calWk=monOf(l.date);renderCal();return}
+ if(a==="plan"&&l){curPupil=l.pid;store.set("td-pupil",curPupil);const last=pSess(l.pid)[0];goTool("plan",l.topic||(last&&(last.next||last.topic))||"");return}
+ if((a==="cancel"||a==="restore")&&l){if(await put("lessons",{...l,status:a==="cancel"?"cancelled":""})){calEdit=null;renderCal();toast(a==="cancel"?"Marked as cancelled.":"Lesson restored.")}return}
+ if(a==="del"&&l){twoStep(b,async()=>{await del("lessons",l.id);calEdit=null;renderCal();toast("Lesson deleted.")});return}
+ if(a==="delser"&&l){twoStep(b,async()=>{const go=lessons.filter(x=>x.series===l.series&&x.date>=l.date&&x.status!=="done");for(const x of go)await del("lessons",x.id);calEdit=null;renderCal();toast(`${go.length} lesson${go.length===1?"":"s"} deleted.`)},"delete them");return}
+ if(a==="ics"){const f=icsFile();if(!f.n){toast("Add some lessons first.");return}if(!dl){toast("Saving files isn't available in this view.");return}
+  try{const r=await dl.save({filename:"Tutor Desk lessons.ics",data:new Blob([f.text],{type:"text/calendar"})});toast(r&&r.status==="saved"?`Saved ${f.n} lesson${f.n===1?"":"s"}. Open the file to add them to your phone or Google calendar.`:"Sent.")}catch(err){toast("Couldn't save the file. Try again.")}}});
+$("#cv").addEventListener("submit",async e=>{e.preventDefault();const v=id=>(document.getElementById(id)?.value||"").trim();
+ if(e.target.id==="lform"){const pid=v("l_pid"),date=v("l_date"),start=v("l_start");
+  if(!pid){toast("Choose a pupil.");return}if(!date){$("#l_date").focus();return}if(!/^\d{2}:\d{2}$/.test(start)){$("#l_start").focus();toast("Add a start time.");return}
+  const old=calEdit!=="new"&&lessons.find(x=>x.id===calEdit);
+  const o={...(old||{}),pid,date,start,mins:+v("l_mins")||60,topic:v("l_topic"),place:v("l_place"),notes:v("l_notes")};
+  const made=[];
+  if(!old&&$("#l_rep")&&$("#l_rep").checked){const n=Math.max(2,Math.min(52,Math.round(+v("l_weeks")||12))),series=nid();
+   for(let i=0;i<n;i++){const x={...o,id:nid(),series,date:addD(date,7*i)};if(!(await put("lessons",x)))return;made.push(x)}}
+  else{if(!(await put("lessons",o)))return;made.push(o);
+   if(old&&old.series&&$("#l_all")&&$("#l_all").checked){for(const x of lessons.filter(x=>x.series===old.series&&x.date>old.date&&x.status!=="done"))await put("lessons",{...x,pid,start,mins:o.mins,place:o.place})}}
+  const c=made.flatMap(x=>clashes(x).map(y=>[x,y]));calEdit=null;calNew=null;calWk=monOf(date);renderCal();
+  const nm=pById(pid)?.name||"Lesson";
+  toast((made.length>1?`${made.length} weekly lessons added for ${nm}.`:old?"Lesson saved.":`Lesson added for ${nm}.`)+(c.length?` It overlaps ${pById(c[0][1].pid)?.name||"another lesson"} on ${fd(c[0][1].date,{day:"numeric",month:"short"})} at ${c[0][1].start}.`:""));return}
+ if(e.target.id==="clog"){const l=lessons.find(x=>x.id===e.target.dataset.l);if(!l)return;
+  if(!v("c_topic")){$("#c_topic").focus();toast("Add what you covered, e.g. Fractions of amounts.");return}
+  const sc=v("c_score");if(sc&&!/^\s*\d+(\.\d+)?\s*(\/\s*\d+(\.\d+)?|%)\s*$/.test(sc)){$("#c_score").focus();toast("Write the score like 31/40 or 72%, or leave it blank.");return}
+  const s={pid:l.pid,at:new Date().toISOString(),date:l.date,mins:+v("c_mins")||60,topic:v("c_topic"),score:sc,notes:v("c_notes"),next:v("c_next")};
+  if(!(await put("sessions",s)))return;
+  if(!(await put("lessons",{...l,status:"done",sid:s.id,topic:l.topic||s.topic})))return;
+  calLog=null;const nx=unlogged()[0];renderCal();toast(`Session saved to ${pById(l.pid)?.name||"the pupil"}'s record.`+(nx?" Next one is waiting.":""))}});
 
 /* ---------- week prep agent ---------- */
 let preps=[],prepRun=null,prepRunning=null,prog={},prepOpts=store.get("td-prepopts",{plan:true,par:true,prac:false,rem:true}),prepNew=false,prepSel=null;
