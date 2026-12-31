@@ -712,7 +712,8 @@ $("#refine").addEventListener("submit",e=>{e.preventDefault();const t=$("#rin").
 $("#form").addEventListener("click",e=>{if(e.target.id==="newchat"){if(ctl)ctl.abort();chat=[];store.set("td-chat",[]);chatRender();status("New chat started.");$("#q")&&$("#q").focus()}});
 $("#form").addEventListener("keydown",e=>{if(tab==="ask"&&e.target.id==="q"&&e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();ask()}});
 $("#form").addEventListener("change",e=>{if(e.target.id==="autochk")store.set("td-auto",e.target.checked);if(e.target.id==="mkslides")store.set("td-mkslides",e.target.checked);
- if(e.target.id==="pupilSel"){curPupil=e.target.value;store.set("td-pupil",curPupil);applyPupil(pById(curPupil));sendPanel()}
+ if(e.target.id==="pupilSel"){const prevP=curPupil;curPupil=e.target.value;if(prevP&&prevP!==curPupil)for(const id of ["who","good","next","areas"]){const el=document.getElementById(id);if(el&&el.tagName==="TEXTAREA")el.value=""}store.set("td-pupil",curPupil);applyPupil(pById(curPupil));
+  {const tp=$("#topic"),last=curPupil&&pSess(curPupil)[0],nx=last&&(last.next||last.topic);if(tp&&nx){tp.value=nx;store.set("td-f-"+tab,vals())}}sendPanel()}
  if(e.target.id==="camIn"||e.target.id==="upIn"){addFiles(e.target.files).finally(()=>{e.target.value=""})}});
 $("#form").addEventListener("click",e=>{const r=e.target.closest("[data-rm]");if(!r)return;const p=photos.splice(+r.dataset.rm,1)[0];if(p)URL.revokeObjectURL(p.url);thumbs()});
 for(const ev of ["dragover","dragleave","drop"])$("#form").addEventListener(ev,e=>{const c=e.target.closest&&e.target.closest("#cam");if(!c)return;e.preventDefault();
@@ -803,8 +804,8 @@ function fillPupilSel(){const w=$("#psw");if(w)w.innerHTML=pupilSelHtml()}
 function applyPupil(p){if(!p)return;const set=(id,v)=>{const el=document.getElementById(id);if(el&&v)el.value=v};
  set("subject",p.subject);syncSubj("subject");set("level",p.level);set("board",p.board);
  for(const id of ["who","good","next","period"]){const el=document.getElementById(id),f=TOOLS[tab].f.find(x=>x.id===id);if(el&&f&&el.value===f.v)el.value=""}
- if(tab==="report"){const el=$("#name");if(el)el.value=p.name;set("email",p.email);set("tutor",settings.name);
-  const ss=pSess(p.id);const pr=$("#period");if(pr&&!pr.value&&ss.length)pr.value=`${Math.min(ss.length,10)} sessions since ${fd(ss[Math.min(ss.length,10)-1].date,{day:"numeric",month:"long"})}`}
+ if(tab==="report"){const el=$("#name");if(el)el.value=p.name;{const em=$("#email");if(em)em.value=p.email||""}set("tutor",settings.name);
+  const ss=pSess(p.id),k=Math.min(ss.length,10);const pr=$("#period");if(pr)pr.value=k?`${k===1?"1 session":k+" sessions"} since ${fd(ss[k-1].date,{day:"numeric",month:"long"})}`:""}
  store.set("td-f-"+tab,vals())}
 function goTool(k,topic){view="tool";store.set("td-view2","tool");tab=k;store.set("td-tab",k);setView();form();applyPupil(pById(curPupil));
  if(topic&&$("#topic")){$("#topic").value=topic;store.set("td-f-"+tab,vals())}
