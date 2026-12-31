@@ -1251,7 +1251,7 @@ function reminderItem(i){const b=i.biz||settings,firm=!!i.reminded;
 async function runPrep(sel){if(!sample){toast("AI isn't available in this view.");return}if(!sel.length){toast("Choose at least one pupil.");return}
  prepRun={id:nid(),week:weekStart(),created:new Date().toISOString(),items:[],focus:{},pupils:sel};prog={};sel.forEach(id=>prog[id]="queued");
  prepRunning=new AbortController();prepNew=false;
- if(prepOpts.rem)for(const i of invoices.filter(i=>!i.paid&&i.due&&i.due<today()))prepRun.items.push(reminderItem(i));
+ if(prepOpts.rem)for(const i of invoices.filter(i=>!i.paid&&i.due&&i.due<today()&&sel.includes(i.pid)))prepRun.items.push(reminderItem(i));
  renderPrep();const q=[...sel];
  const worker=async()=>{while(q.length&&prepRunning&&!prepRunning.signal.aborted){const id=q.shift();prog[id]="working";renderPrep();
   let tries=0;for(;;){try{prepRun.items.push(...await prepPupil(id,prepOpts));prog[id]="done";break}
@@ -1298,7 +1298,7 @@ function renderPrep(){const el=$("#wv");if(!dataReady){el.innerHTML=`<p class="i
    <div class="go">${dr?`<button type="button" class="btn" data-pa="all">Approve all lesson plans</button>`:""}<button type="button" class="btn alt" data-pa="new">Run again</button></div></div>
    <p class="note">Prepared ${esc(new Date(prepRun.created).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}.</p>`}
    ${groups.map(id=>{const xs=it.filter(x=>x.pid===id),p=pById(id);if(!xs.length&&!prepRun.focus[id])return"";
-    return `<section class="wgroup"><h3>${esc(p?p.name:"Former pupil")}</h3>${prepRun.focus[id]?`<p class="focus"><b>Focus:</b> ${esc(prepRun.focus[id])}</p>`:""}<ul class="plist2">${xs.map(prepItem).join("")}</ul></section>`}).join("")}
+    return `<section class="wgroup"><h3>${esc(p?p.name:"Former pupil")}</h3>${prepRun.focus[id]?`<p class="focus"><b>Focus:</b> ${esc(prepRun.focus[id]).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*/g,"")}</p>`:""}<ul class="plist2">${xs.map(prepItem).join("")}</ul></section>`}).join("")}
    ${!it.length&&!prepRunning?`<p class="empty">Nothing was drafted. Check the pupils have records, then run again.</p>`:""}`}
  el.innerHTML=head+body}
 $("#wv").addEventListener("change",e=>{const t=e.target;
