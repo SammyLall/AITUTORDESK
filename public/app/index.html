@@ -753,7 +753,7 @@ const toMin=t=>{const [h,m]=String(t||"").split(":").map(Number);return (h||0)*6
 const lEnd=l=>hm(toMin(l.start)+(+l.mins||60));
 const lSort=(a,b)=>(a.date||"").localeCompare(b.date||"")||(a.start||"").localeCompare(b.start||"");
 const lOn=d=>lessons.filter(l=>l.date===d).sort(lSort);
-const lPast=l=>l.date<today()||(l.date===today()&&toMin(lEnd(l))<=new Date().getHours()*60+new Date().getMinutes());
+const lPast=l=>l.date<today()||(l.date===today()&&toMin(l.start)+(+l.mins||60)<=new Date().getHours()*60+new Date().getMinutes());
 const PLACES=["Online","At the pupil's home","At my place","Other"];
 const unlogged=()=>lessons.filter(l=>l.status!=="done"&&l.status!=="cancelled"&&lPast(l)&&pById(l.pid));
 function clashes(l){const a=toMin(l.start),b=a+(+l.mins||60);return lessons.filter(x=>x.id!==l.id&&x.date===l.date&&x.status!=="cancelled"&&toMin(x.start)<b&&toMin(x.start)+(+x.mins||60)>a)}
@@ -1126,6 +1126,9 @@ $("#subtabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");
 
 
 /* ---------- calendar: planned lessons ---------- */
+async function inBatches(items,fn,btn,word){let done=0,ok=true;const was=btn&&btn.textContent;if(btn)btn.disabled=true;
+ for(let i=0;i<items.length;i+=8){const r=await Promise.all(items.slice(i,i+8).map(fn));if(r.some(x=>x===false)){ok=false;break}done=Math.min(items.length,i+8);if(btn&&items.length>8)btn.textContent=`${word} ${done} of ${items.length}…`}
+ if(btn){btn.disabled=false;btn.textContent=was}return ok}
 function lessonForm(l){const isNew=!l.id,ser=l.series&&lessons.filter(x=>x.series===l.series&&x.date>l.date).length;
  return `<form class="card calf" id="lform"><h3>${isNew?"Add a lesson":"Edit lesson"}</h3>
  ${pupils.length?"":`<p class="empty">Add a pupil first, then you can put their lessons in the calendar. <button type="button" class="x" data-c="pupils">Add a pupil</button></p>`}
@@ -1190,7 +1193,7 @@ $("#cv").addEventListener("click",async e=>{const b=e.target.closest("[data-c]")
  if(a==="plan"&&l){curPupil=l.pid;store.set("td-pupil",curPupil);const last=pSess(l.pid)[0];goTool("plan",l.topic||(last&&(last.next||last.topic))||"");return}
  if((a==="cancel"||a==="restore")&&l){if(await put("lessons",{...l,status:a==="cancel"?"cancelled":""})){calEdit=null;renderCal();toast(a==="cancel"?"Marked as cancelled.":"Lesson restored.")}return}
  if(a==="del"&&l){twoStep(b,async()=>{await del("lessons",l.id);calEdit=null;renderCal();toast("Lesson deleted.")});return}
- if(a==="delser"&&l){twoStep(b,async()=>{const go=lessons.filter(x=>x.series===l.series&&x.date>=l.date&&x.status!=="done");for(const x of go)await del("lessons",x.id);calEdit=null;renderCal();toast(`${go.length} lesson${go.length===1?"":"s"} deleted.`)},"delete them");return}
+ if(a==="delser"&&l){twoStep(b,async()=>{const go=lessons.filter(x=>x.series===l.series&&x.date>=l.date&&x.status!=="done");await inBatches(go,x=>del("lessons",x.id),b,"Deleting");calEdit=null;renderCal();toast(`${go.length} lesson${go.length===1?"":"s"} deleted.`)},"delete them");return}
  if(a==="ics"){const f=icsFile();if(!f.n){toast("Add some lessons first.");return}if(!dl){toast("Saving files isn't available in this view.");return}
   try{const r=await dl.save({filename:"Tutor Desk lessons.ics",data:new Blob([f.text],{type:"text/calendar"})});toast(r&&r.status==="saved"?`Saved ${f.n} lesson${f.n===1?"":"s"}. Open the file to add them to your phone or Google calendar.`:"Sent.")}catch(err){toast("Couldn't save the file. Try again.")}}});
 $("#cv").addEventListener("submit",async e=>{e.preventDefault();const v=id=>(document.getElementById(id)?.value||"").trim();
@@ -1200,9 +1203,9 @@ $("#cv").addEventListener("submit",async e=>{e.preventDefault();const v=id=>(doc
   const o={...(old||{}),pid,date,start,mins:+v("l_mins")||60,topic:v("l_topic"),place:v("l_place"),notes:v("l_notes")};
   const made=[];
   if(!old&&$("#l_rep")&&$("#l_rep").checked){const n=Math.max(2,Math.min(52,Math.round(+v("l_weeks")||12))),series=nid();
-   for(let i=0;i<n;i++){const x={...o,id:nid(),series,date:addD(date,7*i)};if(!(await put("lessons",x)))return;made.push(x)}}
+   const xs=[...Array(n)].map((_,i)=>({...o,id:nid(),series,date:addD(date,7*i)}));if(!(await inBatches(xs,x=>put("lessons",x),e.submitter||$("#lform button.btn"),"Adding")))return;made.push(...xs)}
   else{if(!(await put("lessons",o)))return;made.push(o);
-   if(old&&old.series&&$("#l_all")&&$("#l_all").checked){for(const x of lessons.filter(x=>x.series===old.series&&x.date>old.date&&x.status!=="done"))await put("lessons",{...x,pid,start,mins:o.mins,place:o.place})}}
+   if(old&&old.series&&$("#l_all")&&$("#l_all").checked){await inBatches(lessons.filter(x=>x.series===old.series&&x.date>old.date&&x.status!=="done"),x=>put("lessons",{...x,pid,start,mins:o.mins,place:o.place}),e.submitter,"Saving")}}
   const c=made.flatMap(x=>clashes(x).map(y=>[x,y]));calEdit=null;calNew=null;calWk=monOf(date);renderCal();
   const nm=pById(pid)?.name||"Lesson";
   toast((made.length>1?`${made.length} weekly lessons added for ${nm}.`:old?"Lesson saved.":`Lesson added for ${nm}.`)+(c.length?` It overlaps ${pById(c[0][1].pid)?.name||"another lesson"} on ${fd(c[0][1].date,{day:"numeric",month:"short"})} at ${c[0][1].start}.`:""));return}
